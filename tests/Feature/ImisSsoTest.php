@@ -2,9 +2,12 @@
 
 namespace Tests\Feature;
 
+use App\Enums\EligibilityRequirement;
+use App\Enums\MemberStatus;
 use App\Enums\UserRole;
 use App\Models\AuditLog;
 use App\Models\FieldOffice;
+use App\Models\Member;
 use App\Models\Setting;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -68,6 +71,180 @@ class ImisSsoTest extends TestCase
         $this->assertTrue($user->is_active);
         Http::assertSent(fn ($r) => $r['token'] === 'abc' && $r['audience'] === 'proctad.test');
         $this->assertTrue(AuditLog::where('user_id', $user->id)->where('action', 'login')->exists());
+    }
+
+    public function test_a_csc_employee_cleared_as_test_administrator_is_registered_on_first_sign_in(): void
+    {
+        $regional = $this->regionalOffice();
+        $this->imis([
+            'role_code' => 'member', 'fname' => 'Atty. Ana', 'given_name' => 'Ana', 'lname' => 'Lopez', 'mname' => 'Reyes',
+            'suffix' => 'Jr.', 'sex' => 'female', 'position' => 'Attorney V', 'email' => 'ana@csc.test',
+        ]);
+
+        $this->post('/sso', ['sso_token' => 'abc'])->assertRedirect(route('dashboard'));
+
+        $user = User::where('imis_user_id', 7)->firstOrFail();
+        $member = Member::where('user_id', $user->id)->firstOrFail();
+        $this->assertSame('ANA', $member->first_name);          // not "Atty. Ana"
+        $this->assertSame('JR.', $member->suffix);
+        $this->assertSame('female', $member->sex);
+        $this->assertSame(mb_strtoupper(Member::CSC_AGENCY), $member->agency);
+        $this->assertSame($regional->id, $member->field_office_id);
+        $this->assertNull($member->mobile_number);
+        $this->assertSame(MemberStatus::Active, $member->status);
+        $this->assertNotNull($member->proctad_id);
+        $this->assertCount(\count(EligibilityRequirement::cases()), $member->requirements);
+        $this->assertTrue($member->isRegionWide());
+
+        // Signing in again neither duplicates nor changes the record.
+        $this->post('/sso', ['sso_token' => 'again'])->assertRedirect();
+        $this->assertSame(1, Member::where('user_id', $user->id)->count());
+        $this->assertSame($member->proctad_id, Member::where('user_id', $user->id)->value('proctad_id'));
+    }
+
+    public function test_an_existing_unlinked_record_is_adopted_not_duplicated(): void
+    {
+        $this->regionalOffice();
+        $old = Member::factory()->create(['user_id' => null, 'email' => 'ana@csc.test']);
+        $this->imis(['role_code' => 'member', 'email' => 'ana@csc.test']);
+
+        $this->post('/sso', ['sso_token' => 'abc'])->assertRedirect();
+
+        $this->assertSame(1, Member::count());
+        $this->assertSame(User::where('imis_user_id', 7)->value('id'), $old->fresh()->user_id);
+    }
+
+    /**
+     * Most legacy records of Commission employees were registered with a
+     * personal address, not the @csc.gov.ph one IMIS holds. The record is
+     * still theirs — adopted by name, with their office taken from IMIS.
+     */
+    public function test_an_employee_record_under_a_personal_email_is_adopted_by_name(): void
+    {
+        $regional = $this->regionalOffice();
+        $fieldOffice = FieldOffice::factory()->create();
+        $old = Member::factory()->create([
+            'user_id' => null, 'email' => 'ana.lopez@gmail.com',
+            'first_name' => 'Ana', 'middle_name' => 'Reyes', 'last_name' => 'Lopez',
+            'field_office_id' => $fieldOffice->id,
+        ]);
+        $this->imis(['role_code' => 'member', 'given_name' => 'Ana', 'lname' => 'Lopez', 'mname' => 'R.', 'email' => 'ana@csc.test']);
+
+        $this->post('/sso', ['sso_token' => 'abc'])->assertRedirect();
+
+        $this->assertSame(1, Member::count(), 'adopted, not duplicated');
+        $old->refresh();
+        $this->assertSame(User::where('imis_user_id', 7)->value('id'), $old->user_id);
+        $this->assertSame($regional->id, $old->field_office_id, 'office follows IMIS');
+    }
+
+    /**
+     * IMIS is the authority on its employees: each sign-in brings their
+     * PROCTAD record up to date — position, sex, and the birthday and mobile
+     * the person lookup adds — without blanking what IMIS does not hold.
+     */
+    public function test_each_sign_in_syncs_the_employee_record_from_imis(): void
+    {
+        $this->regionalOffice();
+        config([
+            'services.imis.directory_url' => 'https://imis.test/api/v1/proctad/users',
+            'services.imis.directory_token' => 'secret',
+        ]);
+        // Before imis(): fakes match in the order registered, and its catch-all
+        // would otherwise answer the person lookup too. A birthday, no mobile.
+        Http::fake(['imis.test/api/v1/proctad/users/7' => Http::response(['data' => ['id' => 7, 'birthday' => '1991-02-03', 'mobile' => null]])]);
+        $this->imis(['role_code' => 'member', 'given_name' => 'Ana', 'lname' => 'Lopez', 'email' => 'ana@csc.test', 'position' => 'HRS II', 'sex' => 'female']);
+        $this->post('/sso', ['sso_token' => 'first'])->assertRedirect();
+
+        $member = Member::firstOrFail();
+        $member->forceFill(['position' => 'OLD POSITION', 'mobile_number' => '09170000000', 'date_of_birth' => null])->save();
+
+        // Promoted in IMIS since.
+        $this->imis(['role_code' => 'member', 'given_name' => 'Ana', 'lname' => 'Lopez', 'email' => 'ana@csc.test', 'position' => 'HRS III', 'sex' => 'female']);
+        $this->post('/sso', ['sso_token' => 'again'])->assertRedirect();
+
+        $member->refresh();
+        $this->assertSame('HRS III', $member->position);
+        $this->assertSame('1991-02-03', $member->date_of_birth);
+        $this->assertSame('09170000000', $member->mobile_number, 'IMIS holds none, so ours is kept');
+        $this->assertSame(1, Member::count());
+    }
+
+    /** Staff who are also test administrators keep their record current too (an FO Admin promoted in IMIS). */
+    public function test_a_staff_members_existing_record_is_synced_at_sign_in(): void
+    {
+        $fo = FieldOffice::factory()->create(['imis_code' => 'LFO-I']);
+        $staff = User::factory()->create(['role' => UserRole::FoAdmin, 'username' => 'etcasinillo', 'email' => 'et@csc.test', 'field_office_id' => $fo->id]);
+        $record = Member::factory()->create(['user_id' => $staff->id, 'position' => 'ADMIN. ASST. III', 'field_office_id' => $fo->id]);
+        $this->imis([
+            'username' => 'etcasinillo', 'email' => 'et@csc.test', 'role_code' => 'fo_admin',
+            'office_code' => 'LFO-I', 'office_type' => 'field_office', 'position' => 'Administrative Officer II',
+        ]);
+
+        $this->post('/sso', ['sso_token' => 'abc'])->assertRedirect();
+
+        $this->assertSame('ADMINISTRATIVE OFFICER II', mb_strtoupper($record->fresh()->position));
+        $this->assertSame(1, Member::count(), 'synced, nothing created');
+    }
+
+    /**
+     * Legacy's employee table imported Commission staff as plain member
+     * accounts. Username and email both matching is that same employee, so
+     * IMIS may give the account its staff role — an email alone still cannot.
+     */
+    public function test_an_imported_employee_account_takes_its_imis_staff_role(): void
+    {
+        $regional = $this->regionalOffice();
+        $imported = User::factory()->create(['role' => UserRole::Member, 'username' => 'gqcaparroso', 'email' => 'gq@csc.test']);
+        $this->imis(['username' => 'gqcaparroso', 'email' => 'gq@csc.test', 'role_code' => 'esd_admin']);
+
+        $this->post('/sso', ['sso_token' => 'abc'])->assertRedirect(route('dashboard'));
+
+        $imported->refresh();
+        $this->assertSame(7, $imported->imis_user_id);
+        $this->assertSame(UserRole::EsdAdmin, $imported->role);
+        $this->assertSame($regional->id, $imported->field_office_id);
+    }
+
+    /** A namesake at another agency is someone else, and is never adopted. */
+    public function test_an_external_namesake_is_not_adopted(): void
+    {
+        $this->regionalOffice();
+        $external = Member::factory()->create([
+            'user_id' => null, 'first_name' => 'Ana', 'last_name' => 'Lopez', 'field_office_id' => null,
+        ]);
+        $this->imis(['role_code' => 'member', 'given_name' => 'Ana', 'lname' => 'Lopez', 'email' => 'ana@csc.test']);
+
+        $this->post('/sso', ['sso_token' => 'abc'])->assertRedirect();
+
+        $this->assertNull($external->fresh()->user_id);
+        $this->assertSame(2, Member::count());
+    }
+
+    /** Two employee records fit: neither is guessed at, and no third is made. */
+    public function test_an_ambiguous_name_match_links_nothing_and_creates_nothing(): void
+    {
+        $this->regionalOffice();
+        $office = FieldOffice::factory()->create();
+        Member::factory()->count(2)->create([
+            'user_id' => null, 'first_name' => 'Ana', 'middle_name' => null, 'last_name' => 'Lopez', 'field_office_id' => $office->id,
+        ]);
+        $this->imis(['role_code' => 'member', 'given_name' => 'Ana', 'lname' => 'Lopez', 'email' => 'ana@csc.test']);
+
+        $this->post('/sso', ['sso_token' => 'abc'])->assertRedirect(route('dashboard'));
+
+        $this->assertSame(2, Member::count());
+        $this->assertSame(0, Member::whereNotNull('user_id')->count());
+    }
+
+    public function test_staff_are_not_registered_as_test_administrators_on_sign_in(): void
+    {
+        $this->regionalOffice();
+        $this->imis(['role_code' => 'esd_admin']);
+
+        $this->post('/sso', ['sso_token' => 'abc'])->assertRedirect();
+
+        $this->assertSame(0, Member::count());
     }
 
     public function test_the_imis_photo_is_shown_as_the_avatar_and_kept_when_imis_has_none(): void

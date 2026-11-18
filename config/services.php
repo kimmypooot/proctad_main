@@ -39,6 +39,11 @@ return [
         'sso_url' => env('IMIS_SSO_URL'),
         // Where "Back to IMIS" goes; defaults to the root of the SSO host.
         'portal_url' => env('IMIS_PORTAL_URL'),
+        // IMIS GET /api/v1/proctad/users (the staff who hold a ProCTAD role) and
+        // the bearer token it expects. Either unset = the Users page lists the
+        // local accounts only.
+        'directory_url' => env('IMIS_DIRECTORY_URL'),
+        'directory_token' => env('IMIS_DIRECTORY_TOKEN'),
         // This app's own host[:port], as registered in IMIS (SSO_HUB_HOSTS).
         'audience' => env('IMIS_SSO_AUDIENCE', parse_url((string) env('APP_URL'), PHP_URL_HOST).(parse_url((string) env('APP_URL'), PHP_URL_PORT) ? ':'.parse_url((string) env('APP_URL'), PHP_URL_PORT) : '')),
         // The key IMIS generated for this system's Executive Dashboard feed

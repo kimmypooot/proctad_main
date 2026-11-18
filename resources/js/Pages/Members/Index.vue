@@ -12,7 +12,9 @@ import BaseTable from '@/Components/BaseTable.vue';
 import DashboardPageHeader from '@/Components/DashboardPageHeader.vue';
 import EmptyState from '@/Components/EmptyState.vue';
 import SelectInput from '@/Components/SelectInput.vue';
+import IconButton from '@/Components/IconButton.vue';
 import TextInput from '@/Components/TextInput.vue';
+import UserAvatar from '@/Components/UserAvatar.vue';
 import { useToasts } from '@/Composables/useToasts';
 import { messageFor, SessionExpiredError } from '@/Composables/useJsonFetch';
 
@@ -25,6 +27,8 @@ const props = defineProps({
     viewMemberId: { type: Number, default: null },
     /** ?register=<user id> — open the create form seeded from that account. */
     registerAccountId: { type: Number, default: null },
+    /** IMIS-cleared test administrators not in the registry: a count, and the list when asked for. */
+    unregistered: { type: Object, default: () => ({ count: 0, people: [] }) },
     can: { type: Object, required: true },
 });
 
@@ -84,6 +88,10 @@ const status = ref(props.filters.status ?? '');
 const fieldOfficeId = ref(props.filters.field_office_id ?? '');
 const loading = ref(false);
 
+// The "cleared in IMIS, not registered yet" list is a view over the registry,
+// not part of it, so it is toggled from a chip and kept in the address bar.
+const showUnregistered = ref(new URLSearchParams(window.location.search).get('unregistered') === '1');
+
 let debounce = null;
 
 const applyFilters = () => {
@@ -91,10 +99,11 @@ const applyFilters = () => {
         search: search.value || undefined,
         status: status.value || undefined,
         field_office_id: fieldOfficeId.value || undefined,
+        unregistered: showUnregistered.value ? 1 : undefined,
     }, {
         preserveState: true,
         replace: true,
-        only: ['members', 'filters'],
+        only: ['members', 'filters', 'unregistered'],
         onStart: () => (loading.value = true),
         onFinish: () => (loading.value = false),
     });
@@ -105,6 +114,22 @@ watch(search, () => {
     debounce = setTimeout(applyFilters, 350);
 });
 watch([status, fieldOfficeId], applyFilters);
+
+const toggleUnregistered = () => {
+    showUnregistered.value = !showUnregistered.value;
+    applyFilters();
+};
+
+/* A cleared person who has already signed in has an account to register against,
+ * exactly as the Users page does it. One who has not has nothing to link yet. */
+const registerPerson = (person) => {
+    registeringAccountId.value = person.user_id;
+    showCreateModal.value = true;
+};
+
+/* Region-wide members have no single center; saying so beats a bare dash. */
+const placeLabel = (member) => member.testing_center?.name
+    ?? (member.region_wide ? 'Region-wide (Region VIII)' : '—');
 
 // Bulk ID card download — selection resets whenever the underlying rows change
 // (new filters/page) so a stale selection can't silently apply to a new list.
@@ -226,6 +251,53 @@ const downloadSelectedIdCards = async () => {
             />
         </BaseCard>
 
+        <!-- People IMIS has cleared who are not in the registry yet -->
+        <div v-if="unregistered.count > 0" class="mt-3">
+            <button
+                type="button"
+                class="inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors"
+                :class="showUnregistered
+                    ? 'border-brand-300 bg-brand-100 text-brand-900'
+                    : 'border-brand-200 bg-brand-50 text-brand-800 hover:bg-brand-100'"
+                :aria-pressed="showUnregistered"
+                @click="toggleUnregistered"
+            >
+                {{ unregistered.count }} cleared in IMIS, not registered yet
+                <span v-if="showUnregistered" class="text-brand-600">✕</span>
+            </button>
+        </div>
+
+        <BaseCard v-if="showUnregistered && unregistered.people.length" padding="sm" class="mt-3">
+            <p class="mb-3 max-w-3xl text-xs leading-relaxed text-slate-500">
+                IMIS has given these employees the test administrator role, but they have no registry
+                record, so no PROCTAD ID and no assignments. Someone who has signed in can be registered
+                from here; the rest get an account the first time they open PROCTAD from IMIS.
+            </p>
+            <ul class="divide-y divide-slate-100">
+                <li v-for="person in unregistered.people" :key="person.key" class="flex items-center gap-3 py-2">
+                    <span class="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-brand-100 text-xs font-semibold text-brand-700">
+                        <UserAvatar :src="person.photo_url" :name="person.name" />
+                    </span>
+                    <div class="min-w-0 flex-1">
+                        <p class="truncate text-sm font-medium text-slate-900" :title="person.name">{{ person.name }}</p>
+                        <p class="truncate text-xs text-slate-500">
+                            {{ [person.position, person.office_label].filter(Boolean).join(' · ') || person.email }}
+                        </p>
+                    </div>
+                    <BaseBadge v-if="person.region_wide" variant="accent" class="hidden sm:inline-flex">Region-wide</BaseBadge>
+                    <BaseBadge :variant="person.user_id ? 'warning' : 'neutral'">
+                        {{ person.user_id ? 'Signed in, no record' : 'Not signed in yet' }}
+                    </BaseBadge>
+                    <IconButton
+                        v-if="person.user_id && can.create"
+                        icon="user-plus"
+                        label="Register as test administrator"
+                        @click="registerPerson(person)"
+                    />
+                </li>
+            </ul>
+        </BaseCard>
+
         <!-- Bulk actions -->
         <div
             v-if="selectedIds.length"
@@ -266,8 +338,8 @@ const downloadSelectedIdCards = async () => {
                         </th>
                         <th class="px-3 py-2">PROCTAD ID</th>
                         <th class="px-3 py-2">Name</th>
-                        <th class="hidden px-3 py-2 md:table-cell">Agency</th>
-                        <th class="hidden px-3 py-2 sm:table-cell">Testing Center</th>
+                        <th class="hidden px-3 py-2 md:table-cell">Type / Agency</th>
+                        <th class="hidden px-3 py-2 sm:table-cell">Serves</th>
                         <th class="hidden px-3 py-2 xl:table-cell">Last Exam Served</th>
                         <th class="px-3 py-2">Status</th>
                     </tr>
@@ -292,15 +364,26 @@ const downloadSelectedIdCards = async () => {
                                 {{ member.proctad_id }}
                             </button>
                         </td>
-                        <td class="px-3 py-2 font-medium text-slate-900">
-                            <button @click="viewMember(member.id)" class="hover:underline text-left">
-                                {{ member.name }}
-                            </button>
-                            <p class="text-xs font-normal text-slate-400 sm:hidden">{{ member.testing_center?.name ?? member.field_office?.name ?? '—' }}</p>
+                        <td class="max-w-[16rem] px-3 py-2">
+                            <div class="flex items-center gap-3">
+                                <span class="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-brand-100 text-xs font-semibold text-brand-700">
+                                    <UserAvatar :src="member.photo_url" :name="member.name" />
+                                </span>
+                                <div class="min-w-0">
+                                    <button class="block max-w-full truncate text-left font-medium text-slate-900 hover:underline" :title="member.name" @click="viewMember(member.id)">
+                                        {{ member.name }}
+                                    </button>
+                                    <p class="truncate text-xs font-normal text-slate-500" :title="member.email">{{ member.email }}</p>
+                                    <p class="truncate text-xs font-normal text-slate-400 sm:hidden">{{ placeLabel(member) }}</p>
+                                </div>
+                            </div>
                         </td>
-                        <td class="hidden max-w-[14rem] truncate px-3 py-2 text-slate-600 md:table-cell" :title="member.agency">{{ member.agency }}</td>
+                        <td class="hidden max-w-[14rem] px-3 py-2 md:table-cell">
+                            <BaseBadge :variant="member.is_csc ? 'accent' : 'neutral'">{{ member.is_csc ? 'CSC employee' : 'External' }}</BaseBadge>
+                            <p class="mt-1 truncate text-xs text-slate-500" :title="member.agency">{{ member.agency }}</p>
+                        </td>
                         <td class="hidden max-w-[10rem] px-3 py-2 text-slate-600 sm:table-cell" :title="member.field_office?.name ?? ''">
-                            <p class="truncate">{{ member.testing_center?.name ?? '—' }}</p>
+                            <p class="truncate">{{ placeLabel(member) }}</p>
                             <p v-if="member.needs_testing_center" class="text-xs text-amber-600">Needs a testing center</p>
                             <p v-else class="truncate text-xs text-slate-400">{{ member.field_office?.name ?? '—' }}</p>
                         </td>

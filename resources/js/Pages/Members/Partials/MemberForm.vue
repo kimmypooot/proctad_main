@@ -20,7 +20,13 @@ const props = defineProps({
     /** True when the record belongs to a Commission employee, whose reach comes
      * from their employment record rather than a testing center. */
     isEmployee: { type: Boolean, default: false },
+    /** Fields filled from IMIS (a Commission employee's record). Locked: IMIS is
+     * the authority on them, and every IMIS sign-in rewrites them anyway. */
+    imisFields: { type: Array, default: () => [] },
 });
+
+const fromImis = (field) => props.imisFields.includes(field);
+const IMIS_HINT = 'From IMIS — kept in sync at each IMIS sign-in.';
 
 const sexOptions = [
     { value: 'male', label: 'Male' },
@@ -76,6 +82,8 @@ const maxDateOfBirth = (() => {
                 label="First Name"
                 required
                 uppercase
+                :disabled="fromImis('first_name')"
+                :hint="fromImis('first_name') ? IMIS_HINT : null"
                 :error="form.errors.first_name"
             />
             <TextInput
@@ -84,6 +92,7 @@ const maxDateOfBirth = (() => {
                 label="Middle Name"
                 optional
                 uppercase
+                :disabled="fromImis('middle_name')"
                 :error="form.errors.middle_name"
             />
             <TextInput
@@ -92,6 +101,7 @@ const maxDateOfBirth = (() => {
                 label="Last Name"
                 required
                 uppercase
+                :disabled="fromImis('last_name')"
                 :error="form.errors.last_name"
             />
             <div class="grid grid-cols-2 gap-5">
@@ -102,6 +112,7 @@ const maxDateOfBirth = (() => {
                     optional
                     uppercase
                     placeholder="JR., III"
+                    :disabled="fromImis('suffix')"
                     :error="form.errors.suffix"
                 />
                 <SelectInput
@@ -110,6 +121,7 @@ const maxDateOfBirth = (() => {
                     label="Sex"
                     required
                     :options="sexOptions"
+                    :disabled="fromImis('sex')"
                     :error="form.errors.sex"
                 />
             </div>
@@ -123,8 +135,9 @@ const maxDateOfBirth = (() => {
                 type="date"
                 optional
                 :max="maxDateOfBirth"
+                :disabled="fromImis('date_of_birth')"
                 :error="form.errors.date_of_birth"
-                hint="Used to tell apart members who share a name — add it when you have it."
+                :hint="fromImis('date_of_birth') ? IMIS_HINT : 'Used to tell apart members who share a name — add it when you have it.'"
             />
         </div>
 
@@ -148,7 +161,9 @@ const maxDateOfBirth = (() => {
                 required
                 inputmode="tel"
                 placeholder="09171234567"
+                :disabled="fromImis('mobile_number')"
                 :error="form.errors.mobile_number"
+                :hint="fromImis('mobile_number') ? 'From IMIS (their PDS) — kept in sync at each IMIS sign-in.' : null"
             />
         </div>
 
@@ -160,6 +175,7 @@ const maxDateOfBirth = (() => {
                 required
                 uppercase
                 placeholder="e.g. DEPED DIVISION OFFICE"
+                :disabled="fromImis('agency')"
                 :error="form.errors.agency"
             />
             <TextInput
@@ -168,6 +184,8 @@ const maxDateOfBirth = (() => {
                 label="Position"
                 optional
                 uppercase
+                :disabled="fromImis('position')"
+                :hint="fromImis('position') ? IMIS_HINT : null"
                 :error="form.errors.position"
             />
         </div>

@@ -15,8 +15,10 @@ use App\Notifications\MemberRequirementReviewed;
 use App\Support\Workspace;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Storage;
+use Inertia\Testing\AssertableInertia;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
@@ -578,6 +580,67 @@ class MemberTest extends TestCase
     }
 
     /**
+     * IMIS is the authority on its employees, so registering one as a test
+     * administrator takes their details from it — sex, birthday, PDS mobile,
+     * position — and says which, so the form locks them.
+     */
+    public function test_registering_an_imis_employee_prefills_their_details_from_imis(): void
+    {
+        config([
+            'services.imis.directory_url' => 'https://imis.test/api/v1/proctad/users',
+            'services.imis.directory_token' => 'secret',
+        ]);
+        Http::fake(['imis.test/api/v1/proctad/users/41' => Http::response(['data' => [
+            'id' => 41, 'username' => 'otelia', 'given_name' => 'Otelia Fe', 'fname' => 'Atty. Otelia Fe',
+            'mname' => 'Ramos', 'lname' => 'Aguillon', 'suffix' => '', 'sex' => 'female',
+            'position' => 'Attorney V', 'birthday' => '1985-03-09', 'mobile' => '0951 815 9848 / 09069681944',
+            'role_code' => 'member', 'office_code' => 'LSD', 'office_type' => 'regional_support_unit',
+        ]])]);
+
+        $admin = $this->staff(UserRole::FoAdmin, $this->leyte);
+        // An employee IMIS cleared as a test administrator holds the member role.
+        $employee = User::factory()->create(['role' => UserRole::Member, 'imis_user_id' => 41]);
+
+        $this->actingAs($admin)
+            ->getJson("/members/create?user={$employee->id}")
+            ->assertOk()
+            ->assertJsonPath('account.first_name', 'Otelia Fe')      // not "Atty. Otelia Fe"
+            ->assertJsonPath('account.sex', 'female')
+            ->assertJsonPath('account.date_of_birth', '1985-03-09')
+            ->assertJsonPath('account.mobile_number', '09518159848')  // the first of two, unspaced
+            ->assertJsonPath('account.position', 'Attorney V')
+            ->assertJsonPath('account.agency', Member::CSC_AGENCY)
+            ->assertJsonPath('account.is_employee', true)
+            ->assertJsonFragment(['imis_fields' => ['first_name', 'middle_name', 'last_name', 'sex', 'date_of_birth', 'mobile_number', 'agency', 'position']]);
+    }
+
+    /** A staff account not yet signed in through IMIS is found in its directory by username. */
+    public function test_an_employee_not_yet_linked_to_imis_is_found_by_username(): void
+    {
+        config([
+            'services.imis.directory_url' => 'https://imis.test/api/v1/proctad/users',
+            'services.imis.directory_token' => 'secret',
+        ]);
+        $row = ['id' => 52, 'username' => 'rdelacruz', 'fname' => 'Rosa', 'given_name' => 'Rosa', 'mname' => '', 'lname' => 'Dela Cruz',
+            'email' => 'rdelacruz@csc.test', 'position' => 'Director II', 'sex' => 'female', 'photo_url' => null,
+            'role_code' => 'field_director', 'office_code' => 'LFO-I', 'office_type' => 'field_office', 'office_name' => 'Leyte FO I'];
+        Http::fake([
+            'imis.test/api/v1/proctad/users/52' => Http::response(['data' => $row + ['birthday' => null, 'mobile' => null]]),
+            'imis.test/api/v1/proctad/users' => Http::response(['data' => [$row]]),
+        ]);
+
+        $admin = $this->staff(UserRole::FoAdmin, $this->leyte);
+        $director = $this->staff(UserRole::FieldDirector, $this->leyte);
+        $director->forceFill(['username' => 'rdelacruz'])->save();
+
+        $this->actingAs($admin)
+            ->getJson("/members/create?user={$director->id}")
+            ->assertOk()
+            ->assertJsonPath('account.position', 'Director II')
+            ->assertJsonPath('account.sex', 'female');
+    }
+
+    /**
      * Staff entering a colleague's record often do not have their birth date to
      * hand; self-registration still requires it (see RegistrationTest), because
      * there the person filling the form is the person it describes.
@@ -657,7 +720,7 @@ class MemberTest extends TestCase
 
         $this->actingAs($admin)
             ->get('/members')
-            ->assertInertia(fn (\Inertia\Testing\AssertableInertia $page) => $page
+            ->assertInertia(fn (AssertableInertia $page) => $page
                 ->where('members.data.0.needs_testing_center', false)
                 ->etc());
     }

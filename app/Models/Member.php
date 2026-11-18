@@ -2,9 +2,11 @@
 
 namespace App\Models;
 
+use App\Enums\AssignmentStatus;
 use App\Enums\MemberStatus;
 use App\Enums\UserRole;
 use App\Models\Concerns\Auditable;
+use App\Support\PersonName;
 use Database\Factories\MemberFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
@@ -57,6 +59,18 @@ class Member extends Model
         });
     }
 
+    /**
+     * Match a PROCTAD ID as someone presents it: the current ID, or the
+     * pre-standardisation one an imported member still has on printed ID
+     * cards and QR codes (PROCTAD-2026-2A90C, now PROCTAD-CSCRO8-2A90C).
+     */
+    public function scopeWhereProctadCode(Builder $query, string $code): Builder
+    {
+        return $query->where(fn (Builder $q) => $q
+            ->where('proctad_id', $code)
+            ->orWhere('legacy_proctad_id', $code));
+    }
+
     public static function generateProctadId(): string
     {
         do {
@@ -70,30 +84,21 @@ class Member extends Model
         return $id;
     }
 
-    /** Default display format: "Last Name, First Name Middle Name Suffix". */
+    /** Default display format: "LAST, FIRST M. SUFFIX" — the middle name as its initial. */
     protected function name(): Attribute
     {
-        return Attribute::get(function () {
-            $given = trim(collect([$this->first_name, $this->middle_name, $this->suffix])->filter()->implode(' '));
-
-            return trim(collect([$this->last_name, $given])->filter()->implode(', '));
-        });
+        return Attribute::get(fn () => PersonName::lastFirst($this->first_name, $this->middle_name, $this->last_name, $this->suffix));
     }
 
     /**
-     * "First Middle Last Suffix" — kept separate from the `name` accessor
-     * above for the few contexts that must not change format: certificates
-     * (which already have their own per-type formatting in
-     * CertificateService), ID cards, and email greetings.
+     * "FIRST M. LAST SUFFIX" — kept separate from the `name` accessor above
+     * for the contexts that read first-name-first: ID cards and email
+     * greetings. (Certificates format their own, per type, in
+     * CertificateService.)
      */
     public function nameFirstLast(): string
     {
-        return trim(collect([
-            $this->first_name,
-            $this->middle_name,
-            $this->last_name,
-            $this->suffix,
-        ])->filter()->implode(' '));
+        return PersonName::firstLast($this->first_name, $this->middle_name, $this->last_name, $this->suffix);
     }
 
     /**
@@ -266,6 +271,29 @@ class Member extends Model
     public function assignments(): HasMany
     {
         return $this->hasMany(ExamAssignment::class);
+    }
+
+    /**
+     * The assignment that already holds this member on the day of `$examination`,
+     * in a different examination — null when they are free.
+     *
+     * A person cannot proctor two venues on one day, which is the case that
+     * matters most for region-wide members, who can be placed at any field
+     * office and so are the ones two offices might both reach for. An assignment
+     * holds the person while it is pending or confirmed; one they declined, that
+     * was cancelled or lapsed, or that they were marked absent from, does not.
+     * The same examination is excluded because the one-assignment-per-
+     * examination rule already speaks to it.
+     */
+    public function sameDayAssignment(Examination $examination): ?ExamAssignment
+    {
+        return $this->assignments()
+            ->where('examination_id', '!=', $examination->id)
+            ->whereIn('status', [AssignmentStatus::Pending, AssignmentStatus::Confirmed])
+            ->whereNull('marked_absent_at')
+            ->whereHas('examination', fn (Builder $q) => $q->whereDate('exam_date', $examination->exam_date))
+            ->with('examination:id,title,exam_date', 'examinationSchool.school:id,name')
+            ->first();
     }
 
     /**

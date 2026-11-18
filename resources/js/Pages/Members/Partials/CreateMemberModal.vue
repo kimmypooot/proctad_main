@@ -74,9 +74,13 @@ const fetchCreateData = async () => {
             form.email = json.account.email ?? '';
             form.mobile_number = json.account.mobile_number ?? '';
             form.field_office_id = json.account.field_office_id ?? '';
-            // Set for staff accounts only, and still editable — see
-            // Member::CSC_AGENCY.
+            // Set for Commission employees — see Member::CSC_AGENCY.
             form.agency = json.account.agency ?? '';
+            // For an IMIS-managed account these come from IMIS (and arrive
+            // locked — see `imis_fields`); otherwise they are simply blank.
+            form.sex = json.account.sex ?? '';
+            form.date_of_birth = json.account.date_of_birth ?? '';
+            form.position = json.account.position ?? '';
         }
 
         loaded.value = true;
@@ -143,6 +147,9 @@ const submit = () => {
                     <strong>{{ account.role_label }}</strong> account — as a test administrator.
                     They keep that account and role, and gain the PROCTAD workspace switcher.
                     The email is locked so the record attaches to the login they already use.
+                    <template v-if="account.imis_fields?.length">
+                        Their details are filled from IMIS and locked — IMIS keeps them current.
+                    </template>
                 </p>
 
                 <FormErrorSummary
@@ -157,6 +164,7 @@ const submit = () => {
                     :testing-centers="testingCenters"
                     :email-locked="account !== null"
                     :is-employee="account?.is_employee ?? false"
+                    :imis-fields="account?.imis_fields ?? []"
                 />
 
                 <div class="mt-8 flex justify-end gap-3 pb-1">

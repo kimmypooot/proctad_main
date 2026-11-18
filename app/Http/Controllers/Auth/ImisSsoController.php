@@ -5,15 +5,15 @@ namespace App\Http\Controllers\Auth;
 use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
 use App\Models\AuditLog;
-use App\Models\FieldOffice;
 use App\Models\User;
+use App\Services\ImisAccounts;
+use App\Services\ImisMemberRegistrar;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
 use Throwable;
@@ -94,13 +94,15 @@ class ImisSsoController extends Controller
             return $this->refuse('You have not been given a ProCTAD role in IMIS. Please contact your administrator.');
         }
 
-        $office = $this->fieldOffice($imis);
+        $accounts = app(ImisAccounts::class);
+
+        $office = $accounts->fieldOffice($imis);
 
         if ($role->isFieldOfficeScoped() && $office === null) {
             return $this->refuse('Your IMIS office does not match a ProCTAD field office. Please contact your administrator.');
         }
 
-        $user = $this->account($imis, $role);
+        $user = $accounts->find($imis, $role);
 
         if ($user === false) {
             return $this->refuse('Your account clashes with an existing ProCTAD account. Please contact your administrator.');
@@ -110,37 +112,14 @@ class ImisSsoController extends Controller
             return $this->refuse('This account cannot sign in at the moment. Please contact your administrator.');
         }
 
-        $user ??= new User;
-        $first = trim((string) ($imis['fname'] ?? ''));
-        $last = trim((string) ($imis['lname'] ?? ''));
-
-        $user->forceFill([
-            'imis_user_id' => $imis['id'],
-            'name' => trim("{$first} {$last}") ?: $imis['username'],
-            'first_name' => $first ?: null,
-            'middle_name' => ($imis['mname'] ?? '') ?: null,
-            'last_name' => $last ?: null,
-            'username' => $imis['username'],
-            'email' => $imis['email'],
-            'role' => $role,
-            // Regional roles can have no office; keep what is known if IMIS has none.
-            'field_office_id' => $office?->id ?? ($role->isFieldOfficeScoped() ? null : $user->field_office_id),
-            // Keeps the current photo when IMIS has none to give.
-            'google_avatar' => $this->photoUrl($imis) ?? $user->google_avatar,
-            'last_login_at' => now(),
-        ]);
-
-        if (! $user->exists) {
-            // A stub never signs in with a password; the value is unguessable.
-            $user->forceFill([
-                'password' => Str::random(64),
-                'must_change_password' => false,
-                'is_active' => true,
-                'email_verified_at' => now(),
-            ]);
-        }
+        $user = $accounts->fill($user ?: null, $imis, $role, $office);
+        $user->forceFill(['last_login_at' => now()]);
 
         $user->save();
+
+        // IMIS clears CSC RO VIII employees as test administrators with the
+        // `member` role; their registry record is made here, not by an admin.
+        app(ImisMemberRegistrar::class)->register($user, $imis);
 
         AuditLog::create([
             'user_id' => $user->id,
@@ -169,53 +148,6 @@ class ImisSsoController extends Controller
         }
 
         return redirect()->intended(route('dashboard'));
-    }
-
-    /**
-     * The staff account for this IMIS user: by its IMIS id, else an unlinked
-     * account with the same username or email. Null when there is none (one is
-     * created); false when the match is a member and IMIS grants a staff role,
-     * which must never promote a member on a matching email, or when the
-     * username/email is taken by an account linked to a different IMIS user.
-     */
-    private function account(array $imis, UserRole $role): User|false|null
-    {
-        if ($linked = User::where('imis_user_id', $imis['id'])->first()) {
-            return $linked;
-        }
-
-        $matches = User::where(fn ($query) => $query->where('username', $imis['username'])->orWhere('email', $imis['email']))->get();
-
-        if ($matches->isEmpty()) {
-            return null;
-        }
-
-        $match = $matches->first();
-
-        return $matches->count() === 1 && $match->imis_user_id === null && ($match->role->isStaff() || ! $role->isStaff()) ? $match : false;
-    }
-
-    /**
-     * The person's IMIS photo (a public URL on the IMIS host), kept in
-     * `google_avatar`, which both the header and the profile already show.
-     * Only an http(s) URL that fits the column; IMIS is the only writer for
-     * linked accounts, so there is no Google avatar to clobber.
-     */
-    private function photoUrl(array $imis): ?string
-    {
-        $url = $imis['photo_url'] ?? null;
-
-        return is_string($url) && strlen($url) <= 255 && preg_match('#^https?://#i', $url) ? $url : null;
-    }
-
-    /** The PROCTAD field office for the person's IMIS unit. */
-    private function fieldOffice(array $imis): ?FieldOffice
-    {
-        return match ($imis['office_type'] ?? null) {
-            'regional_support_unit' => FieldOffice::where('is_regional', true)->first(),
-            'field_office', 'satellite_office' => FieldOffice::where('imis_code', $imis['office_code'] ?? '')->first(),
-            default => null,
-        };
     }
 
     private function refuse(string $message): RedirectResponse

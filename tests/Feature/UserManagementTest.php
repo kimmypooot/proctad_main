@@ -18,6 +18,14 @@ class UserManagementTest extends TestCase
 {
     use RefreshDatabase;
 
+    /** These cover local accounts; the IMIS-managed path is in UsersImisDirectoryTest. */
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        config(['services.imis.sso_url' => null, 'services.imis.directory_url' => null]);
+    }
+
     public function test_index_is_restricted_to_super_admin_and_esd_admin(): void
     {
         $admin = User::factory()->create(['role' => UserRole::SuperAdmin]);
@@ -149,8 +157,9 @@ class UserManagementTest extends TestCase
         $target->refresh();
         $this->assertSame('Cruz', $target->last_name);
         $this->assertSame('Reyes', $target->middle_name);
-        // The display name is rebuilt from the parts rather than left stale.
-        $this->assertSame('Maria Reyes Cruz Jr.', $target->name);
+        // The display name is rebuilt from the parts rather than left stale,
+        // with the middle name shown as its initial; the full one is kept.
+        $this->assertSame('Maria R. Cruz Jr.', $target->name);
     }
 
     public function test_updating_a_user_requires_a_name(): void

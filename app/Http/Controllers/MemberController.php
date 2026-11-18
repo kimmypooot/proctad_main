@@ -13,8 +13,11 @@ use App\Models\Member;
 use App\Models\TestingCenter;
 use App\Models\User;
 use App\Services\IdCardPdfService;
+use App\Services\ImisDirectory;
 use App\Services\PerformanceRatingCalculator;
+use App\Support\ImisMemberProfile;
 use App\Support\MemberIdCard;
+use App\Support\PersonName;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -43,7 +46,7 @@ class MemberController extends Controller
         'Content-Security-Policy' => "default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'; sandbox",
     ];
 
-    public function index(Request $request): Response
+    public function index(Request $request, ImisDirectory $directory): Response
     {
         Gate::authorize('viewAny', Member::class);
 
@@ -51,7 +54,7 @@ class MemberController extends Controller
         $regionWide = $user->role->isRegionWide();
 
         $members = Member::query()
-            ->with('fieldOffice:id,name,code', 'testingCenter:id,name', 'user.fieldOffice:id,is_regional')
+            ->with('fieldOffice:id,name,code', 'testingCenter:id,name', 'user:id,role,imis_user_id,google_avatar,field_office_id', 'user.fieldOffice:id,is_regional')
             ->with(['assignments' => fn ($q) => $q
                 ->whereNotNull('attendance_confirmed_at')
                 ->with('examination:id,title,exam_date')])
@@ -67,6 +70,7 @@ class MemberController extends Controller
                 $term = $request->string('search')->trim();
                 $q->where(fn ($q) => $q
                     ->where('proctad_id', 'like', "%{$term}%")
+                    ->orWhere('legacy_proctad_id', 'like', "%{$term}%")
                     ->orWhere('first_name', 'like', "%{$term}%")
                     ->orWhere('last_name', 'like', "%{$term}%")
                     ->orWhere('agency', 'like', "%{$term}%"));
@@ -80,8 +84,23 @@ class MemberController extends Controller
             ->withQueryString()
             ->through(fn (Member $member) => $this->presentForList($member));
 
+        /*
+         * People IMIS has cleared as test administrators who are not in the
+         * registry yet. Only for those who can register them and who see the
+         * whole region; a field office's staff see their own pool through the
+         * list above. `null` = IMIS is off or unreachable, so nothing to add.
+         */
+        $unregistered = $regionWide && $user->can('create', Member::class)
+            ? $directory->unregisteredMembers($request->boolean('refresh'))
+            : null;
+
         return Inertia::render('Members/Index', [
             'members' => $members,
+            'unregistered' => [
+                'count' => $unregistered?->count() ?? 0,
+                // Listed only on request; the registry stays the default view.
+                'people' => $unregistered !== null && $request->boolean('unregistered') ? $unregistered : [],
+            ],
             'filters' => $request->only('search', 'status', 'field_office_id'),
             'fieldOffices' => $regionWide ? FieldOffice::orderBy('name')->get(['id', 'name', 'code']) : null,
             'statuses' => $this->statusOptions(),
@@ -113,7 +132,7 @@ class MemberController extends Controller
      * address has to arrive unchanged; the form locks it for exactly that
      * reason, and a typo would mint a duplicate account instead.
      */
-    public function create(Request $request): JsonResponse
+    public function create(Request $request, ImisDirectory $directory): JsonResponse
     {
         Gate::authorize('create', Member::class);
 
@@ -121,8 +140,24 @@ class MemberController extends Controller
             ? User::find($request->integer('user'))
             : null;
 
+        // A Commission employee: a staff account, or one IMIS manages (an
+        // employee IMIS cleared as a test administrator holds the member role).
+        $isEmployee = $account !== null && ($account->role?->isStaff() || $account->imis_user_id !== null);
+
+        // IMIS is the authority on its employees' details, so the form takes
+        // them from there — name, sex, birthday, mobile, position — rather
+        // than asking for them again. Those fields arrive locked: every IMIS
+        // sign-in rewrites them anyway (ImisMemberRegistrar).
+        // Found by the account's link, or by username/email for an employee who
+        // has not signed in through IMIS yet.
+        $imisId = $account !== null ? $directory->idFor($account) : null;
+        $fromImis = $imisId !== null && ($person = $directory->person($imisId)) !== null
+            ? ImisMemberProfile::attributes($person)
+            : [];
+        $isEmployee = $isEmployee || $fromImis !== [];
+
         return response()->json([
-            'account' => $account ? [
+            'account' => $account ? array_merge([
                 'id' => $account->id,
                 'first_name' => $account->first_name,
                 'middle_name' => $account->middle_name,
@@ -132,16 +167,15 @@ class MemberController extends Controller
                 'mobile_number' => $account->mobile_number,
                 'role_label' => $account->role?->label(),
                 'field_office_id' => $account->field_office_id,
-                // Staff registering as test administrators work for the
-                // Commission, so their agency is known — prefill it instead of
-                // asking someone to retype it in a different form each time.
-                // Still editable: it is a suggestion, not a locked field like
-                // the email, which has to match for the record to link.
-                'agency' => $account->role?->isStaff() ? Member::CSC_AGENCY : null,
+                // Employees work for the Commission, so their agency is known —
+                // prefilled instead of retyped in a different form each time.
+                'agency' => $isEmployee ? Member::CSC_AGENCY : null,
                 // Employees serve through their employment record, so the form
                 // stops demanding a testing center for them (StoreMemberRequest).
-                'is_employee' => (bool) $account->role?->isStaff(),
-            ] : null,
+                'is_employee' => $isEmployee,
+            ], $fromImis, [
+                'imis_fields' => array_keys($fromImis),
+            ]) : null,
             'fieldOffices' => $this->assignableFieldOffices($request->user()),
             'testingCenters' => $this->assignableTestingCenters($request->user()),
         ]);
@@ -331,12 +365,7 @@ class MemberController extends Controller
     private function resolveAccount(array $validated): User
     {
         return User::firstOrCreate(['email' => $validated['email']], [
-            'name' => trim(collect([
-                $validated['first_name'],
-                $validated['middle_name'] ?? null,
-                $validated['last_name'],
-                $validated['suffix'] ?? null,
-            ])->filter()->implode(' ')),
+            'name' => PersonName::firstLast($validated['first_name'], $validated['middle_name'] ?? null, $validated['last_name'], $validated['suffix'] ?? null),
             'first_name' => $validated['first_name'],
             'middle_name' => $validated['middle_name'] ?? null,
             'last_name' => $validated['last_name'],
@@ -486,9 +515,18 @@ class MemberController extends Controller
             'last_name' => $member->last_name,
             'email' => $member->email,
             'mobile_number' => $member->mobile_number,
-            'agency' => $member->agency,
+            // The Commission's own name was typed in several casings; show one.
+            'agency' => strcasecmp(trim((string) $member->agency), Member::CSC_AGENCY) === 0
+                ? Member::CSC_AGENCY
+                : $member->agency,
             'field_office' => $member->fieldOffice?->only('id', 'name', 'code'),
             'testing_center' => $member->testingCenter?->only('id', 'name'),
+            // Serves anywhere in Region VIII, so a blank center is not "unplaced".
+            'region_wide' => $member->isRegionWide(),
+            // A CSC employee (signs in through IMIS) versus an external test
+            // administrator (Google sign-in, their own agency).
+            'is_csc' => $member->user?->imis_user_id !== null || $member->user?->role->isStaff() === true,
+            'photo_url' => $member->user?->google_avatar,
             // Surfaces the members left unplaced by the testing-center backfill:
             // their office handles several centers, so no center could be
             // derived and staff have to choose one.
@@ -498,7 +536,14 @@ class MemberController extends Controller
             // is the normal state for them too, and the field is optional for
             // both (StoreMemberRequest). Flagging it asked staff to fix
             // something that was not broken.
+            //
+            // Nor is any Commission employee, whatever their role: the `member`
+            // role is IMIS's grant to a CSC RO VIII employee who proctors, so
+            // keying this on staff roles alone flagged exactly the people it
+            // was meant to leave out, region-wide ones included.
             'needs_testing_center' => $member->testing_center_id === null
+                && ! $member->isRegionWide()
+                && $member->user?->imis_user_id === null
                 && $member->user?->role->isStaff() !== true,
             'status' => $member->status->value,
             'status_label' => $member->status->label(),

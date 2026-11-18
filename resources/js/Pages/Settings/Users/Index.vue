@@ -2,7 +2,9 @@
 import { computed, ref, watch } from 'vue';
 import { Head, router, useForm, usePage } from '@inertiajs/vue3';
 import DashboardLayout from '@/Layouts/DashboardLayout.vue';
+import BaseAlert from '@/Components/BaseAlert.vue';
 import BaseBadge from '@/Components/BaseBadge.vue';
+import UserAvatar from '@/Components/UserAvatar.vue';
 import BaseButton from '@/Components/BaseButton.vue';
 import BaseCard from '@/Components/BaseCard.vue';
 import BaseModal from '@/Components/BaseModal.vue';
@@ -21,6 +23,12 @@ import ViewMemberModal from '@/Pages/Members/Partials/ViewMemberModal.vue';
 const props = defineProps({
     users: { type: Object, required: true },
     tab: { type: String, required: true },
+    // 'imis' when the staff tab is IMIS's own list, 'local' for this app's rows.
+    source: { type: String, default: 'local' },
+    directoryDown: { type: Boolean, default: false },
+    imisPortalUrl: { type: String, default: null },
+    /** { last: { at, by, updated, unchanged, clashes } | null, changes: string[] } — null when IMIS is off. */
+    imisSync: { type: Object, default: null },
     filters: { type: Object, default: () => ({}) },
     roles: { type: Array, required: true },
     creatableRoles: { type: Array, required: true },
@@ -53,6 +61,9 @@ const fieldOfficeHint = 'Required for Field Office roles — without one they se
  */
 const tab = ref(props.tab);
 const isMembers = computed(() => tab.value === 'members');
+// IMIS sign-in is on, so staff are added and edited in IMIS, not here.
+const imisOn = computed(() => !!props.imisPortalUrl);
+const rowKey = (user, prefix = '') => `${prefix}${user.key ?? user.id}`;
 
 const tabs = computed(() => [
     { key: 'staff', label: `Staff Accounts (${props.counts.staff})` },
@@ -79,7 +90,7 @@ const applyFilters = () => router.get('/users', {
 }, {
     preserveState: true,
     replace: true,
-    only: ['users', 'filters', 'tab'],
+    only: ['users', 'filters', 'tab', 'source', 'directoryDown'],
     onStart: () => (loading.value = true),
     onFinish: () => (loading.value = false),
 });
@@ -102,9 +113,62 @@ const switchTab = () => {
     applyFilters();
 };
 
+/* A member with no testing center is not unplaced if they are region-wide:
+ * regional-office employees serve anywhere in Region VIII. */
+const centerLabel = (user) => user.member?.testing_center?.name
+    ?? (user.region_wide ? 'Region-wide (Region VIII)' : '—');
+
+const togglePending = () => {
+    linked.value = linked.value === 'pending' ? '' : 'pending';
+};
+
 const toggleUnlinked = () => {
     linked.value = linked.value === 'unlinked' ? '' : 'unlinked';
 };
+
+/*
+ * --- Activate / deactivate (IMIS-managed accounts) ---
+ *
+ * The one thing PROCTAD still decides about someone IMIS manages: whether they
+ * may sign in here. Confirmed first because it locks a real person out.
+ */
+const togglingUser = ref(null);
+const toggleForm = useForm({ is_active: true });
+
+const confirmToggle = () => {
+    toggleForm.is_active = !togglingUser.value.is_active;
+    toggleForm.put(`/users/${togglingUser.value.id}`, {
+        preserveScroll: true,
+        onSuccess: () => (togglingUser.value = null),
+    });
+};
+
+const refreshDirectory = () => router.get('/users', { refresh: 1 }, {
+    preserveScroll: true,
+    replace: true,
+    onStart: () => (loading.value = true),
+    onFinish: () => (loading.value = false),
+});
+
+/*
+ * Pull the latest from IMIS, the hub: every employee's account (name, role,
+ * office) and test-administrator record (name, sex, birthday, mobile, position,
+ * office). Also runs nightly; this is for when an admin knows IMIS just changed.
+ */
+const syncForm = useForm({});
+const syncFromImis = () => syncForm
+    .transform(() => ({ tab: tab.value }))
+    .post('/users/sync-imis', { preserveScroll: true, onSuccess: () => (showSyncChanges.value = true) });
+
+const lastSyncLabel = computed(() => {
+    const last = props.imisSync?.last;
+    if (!last) return 'Not yet synced from IMIS.';
+
+    const when = new Date(last.at).toLocaleString('en-PH', { dateStyle: 'medium', timeStyle: 'short' });
+
+    return `Last synced from IMIS ${when} by ${last.by} — ${last.updated} updated, ${last.unchanged} already current.`;
+});
+const showSyncChanges = ref(false);
 
 /* --- Create --- */
 const showCreate = ref(false);
@@ -189,10 +253,29 @@ const openMemberRecord = (user) => {
     showMemberModal.value = true;
 };
 
+/*
+ * Someone IMIS lists is registered straight from IMIS — it holds everything
+ * the record needs, so there is nothing to fill in, only to confirm. The form
+ * is for accounts IMIS does not know (external test administrators).
+ */
+const registeringImis = ref(null);
+const imisRegisterForm = useForm({});
+
 const openMemberRegistration = (user) => {
+    if (user.imis_id) {
+        registeringImis.value = user;
+
+        return;
+    }
+
     registeringAccountId.value = user.id;
     showRegisterModal.value = true;
 };
+
+const confirmImisRegistration = () => imisRegisterForm.post(`/users/imis/${registeringImis.value.imis_id}/register-member`, {
+    preserveScroll: true,
+    onFinish: () => (registeringImis.value = null),
+});
 
 /*
  * Registering links the new record to the account on this row, so the row's own
@@ -212,9 +295,32 @@ const onMemberRegistered = () => {
             title="User Accounts"
             :subtitle="isMembers
                 ? 'Sign-in accounts for test administrators. Their registry details live on the Members page.'
-                : 'Commission staff accounts. New accounts receive an emailed link to set their own password.'"
+                : imisOn
+                    ? 'Commission staff, as managed in IMIS. Their name, role and office come from IMIS.'
+                    : 'Commission staff accounts. New accounts receive an emailed link to set their own password.'"
         >
-            <template v-if="can.create && !isMembers" #actions>
+            <template v-if="imisSync" #actions>
+                <BaseButton
+                    variant="outline"
+                    size="sm"
+                    icon="arrow-path"
+                    :loading="syncForm.processing"
+                    :disabled="syncForm.processing || loading"
+                    @click="syncFromImis"
+                >
+                    {{ syncForm.processing ? 'Syncing from IMIS…' : 'Sync from IMIS' }}
+                </BaseButton>
+                <a
+                    v-if="imisPortalUrl"
+                    :href="imisPortalUrl"
+                    target="_blank"
+                    rel="noopener"
+                    class="inline-flex items-center rounded-lg bg-brand-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-brand-700"
+                >
+                    Manage in IMIS
+                </a>
+            </template>
+            <template v-else-if="can.create && !isMembers" #actions>
                 <BaseButton variant="primary" size="sm" icon="user-plus" @click="openCreate">
                     Add User
                 </BaseButton>
@@ -229,6 +335,29 @@ const onMemberRegistered = () => {
                 @update:model-value="switchTab"
             />
         </div>
+
+        <div v-if="imisSync" class="mt-4 text-xs text-slate-500" role="status">
+            {{ lastSyncLabel }}
+            <template v-if="imisSync.changes.length">
+                <button type="button" class="ml-1 font-medium text-brand-700 underline" @click="showSyncChanges = !showSyncChanges">
+                    {{ showSyncChanges ? 'Hide' : 'Show' }} what changed
+                </button>
+                <ul v-if="showSyncChanges" class="mt-2 max-h-64 list-disc space-y-0.5 overflow-y-auto rounded-lg border border-slate-200 bg-white py-2 pl-7 pr-3 text-slate-600">
+                    <li v-for="(change, i) in imisSync.changes" :key="i">{{ change }}</li>
+                </ul>
+            </template>
+        </div>
+
+        <BaseAlert v-if="!isMembers && directoryDown" variant="warning" title="IMIS could not be reached" class="mt-4">
+            Showing only the staff who have already signed in to PROCTAD. People who
+            have not yet opened it, and any changes made in IMIS today, will appear once
+            the connection is back.
+            <button type="button" class="font-medium underline" @click="refreshDirectory">Try again</button>
+        </BaseAlert>
+        <BaseAlert v-else-if="!isMembers && source === 'imis'" variant="info" class="mt-4">
+            Read from IMIS. Someone shown as <strong>Not signed in yet</strong> gets
+            their PROCTAD account the first time they open the system from IMIS.
+        </BaseAlert>
 
         <!-- Filters -->
         <BaseCard padding="sm" class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -262,6 +391,31 @@ const onMemberRegistered = () => {
             it is a queue that should drain to zero and then disappear, not an
             ongoing part of the workflow.
         -->
+        <!--
+            Employees IMIS has cleared as test administrators (its "regional"
+            role) who have not opened PROCTAD yet, so have no account here.
+            They get one, with the right reach, the first time they sign in.
+        -->
+        <div v-if="isMembers && counts.pending > 0" class="mt-3">
+            <button
+                type="button"
+                class="inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors"
+                :class="linked === 'pending'
+                    ? 'border-brand-300 bg-brand-100 text-brand-900'
+                    : 'border-brand-200 bg-brand-50 text-brand-800 hover:bg-brand-100'"
+                :aria-pressed="linked === 'pending'"
+                @click="togglePending"
+            >
+                {{ counts.pending }} cleared in IMIS, not signed in yet
+                <span v-if="linked === 'pending'" class="text-brand-600">✕</span>
+            </button>
+            <p v-if="linked === 'pending'" class="mt-2 max-w-2xl text-xs leading-relaxed text-slate-500">
+                Read from IMIS. Regional-office employees can be assigned to any examination
+                in Region VIII; those placed in a field office serve that office's testing centers.
+                Their PROCTAD account is created when they first open the system from IMIS.
+            </p>
+        </div>
+
         <div v-if="isMembers && counts.unlinked > 0" class="mt-3">
             <button
                 type="button"
@@ -295,18 +449,26 @@ const onMemberRegistered = () => {
         <div v-if="users.data.length" class="mt-6 space-y-3 md:hidden" :class="{ 'opacity-50': loading }">
             <BaseCard
                 v-for="user in users.data"
-                :key="`m-${user.id}`"
+                :key="rowKey(user, 'm-')"
                 padding="sm"
             >
                 <div class="flex items-start justify-between gap-2">
-                    <div class="min-w-0">
-                        <p class="truncate font-medium text-slate-900" :title="user.name">{{ user.name }}</p>
-                        <p class="truncate text-xs text-slate-500" :title="user.email">{{ user.email }}</p>
+                    <div class="flex min-w-0 items-center gap-3">
+                        <span class="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-brand-100 text-xs font-semibold text-brand-700">
+                            <UserAvatar :src="user.photo_url" :name="user.name" />
+                        </span>
+                        <div class="min-w-0">
+                            <p class="truncate font-medium text-slate-900" :title="user.name">{{ user.name }}</p>
+                            <p class="truncate text-xs text-slate-500" :title="user.email">{{ user.email }}</p>
+                            <p v-if="user.position" class="truncate text-xs text-slate-400" :title="user.position">{{ user.position }}</p>
+                        </div>
                     </div>
                     <div class="flex shrink-0 flex-col items-end gap-1">
                         <BaseBadge :variant="user.is_active ? 'success' : 'neutral'">
                             {{ user.is_active ? 'Active' : 'Deactivated' }}
                         </BaseBadge>
+                        <BaseBadge v-if="user.signed_in === false" variant="neutral">Not signed in yet</BaseBadge>
+                        <BaseBadge v-if="user.office_unmapped" variant="warning" title="Their IMIS office matches no PROCTAD field office, so sign-in is refused">Office not mapped</BaseBadge>
                         <BaseBadge v-if="user.must_change_password" variant="warning">Password pending</BaseBadge>
                         <BaseBadge v-if="user.has_member_record === false" variant="warning">No PROCTAD record</BaseBadge>
                         <BaseBadge v-if="!isMembers && user.member" variant="accent">Test administrator</BaseBadge>
@@ -316,12 +478,12 @@ const onMemberRegistered = () => {
                 <dl class="mt-2 space-y-1 text-xs text-slate-500">
                     <template v-if="isMembers">
                         <div class="flex gap-1"><dt class="font-medium text-slate-400">PROCTAD ID:</dt><dd class="text-slate-600">{{ user.member?.proctad_id ?? '—' }}</dd></div>
-                        <div class="flex gap-1"><dt class="font-medium text-slate-400">Testing Center:</dt><dd class="text-slate-600">{{ user.member?.testing_center?.name ?? '—' }}</dd></div>
+                        <div class="flex gap-1"><dt class="font-medium text-slate-400">Testing Center:</dt><dd class="text-slate-600">{{ centerLabel(user) }}</dd></div>
                         <div v-if="user.member" class="flex gap-1"><dt class="font-medium text-slate-400">Member status:</dt><dd class="text-slate-600">{{ user.member.status_label }}</dd></div>
                     </template>
                     <template v-else>
                         <div class="flex gap-1"><dt class="font-medium text-slate-400">Role:</dt><dd class="text-slate-600">{{ user.role_label }}</dd></div>
-                        <div v-if="user.field_office?.name" class="flex gap-1"><dt class="font-medium text-slate-400">Field Office:</dt><dd class="text-slate-600">{{ user.field_office.name }}</dd></div>
+                        <div v-if="user.office_label ?? user.field_office?.name" class="flex gap-1"><dt class="font-medium text-slate-400">Office:</dt><dd class="text-slate-600">{{ user.office_label ?? user.field_office.name }}</dd></div>
                     </template>
                     <div class="flex gap-1"><dt class="font-medium text-slate-400">Last login:</dt><dd class="text-slate-600">{{ user.last_login_at ?? 'Never' }}</dd></div>
                 </dl>
@@ -338,8 +500,20 @@ const onMemberRegistered = () => {
                         label="Register as test administrator"
                         @click="openMemberRegistration(user)"
                     />
-                    <IconButton icon="pencil" label="Edit" @click="openEdit(user)" />
-                    <IconButton icon="key" label="Reset Password" :disabled="resetForm.processing" @click="resettingUser = user" />
+                    <template v-if="user.managed">
+                        <IconButton
+                            v-if="user.id"
+                            :icon="user.is_active ? 'x-circle' : 'check-circle'"
+                            :label="user.is_active ? 'Deactivate' : 'Reactivate'"
+                            :variant="user.is_active ? 'danger' : 'default'"
+                            :disabled="user.id === currentUserId"
+                            @click="togglingUser = user"
+                        />
+                    </template>
+                    <template v-else>
+                        <IconButton icon="pencil" label="Edit" @click="openEdit(user)" />
+                        <IconButton icon="key" label="Reset Password" :disabled="resetForm.processing" @click="resettingUser = user" />
+                    </template>
                 </div>
             </BaseCard>
         </div>
@@ -368,23 +542,31 @@ const onMemberRegistered = () => {
                     { label: 'Actions', align: 'center' },
                 ]"
         >
-                    <tr v-for="user in users.data" :key="user.id" class="transition-colors hover:bg-brand-50/40">
-                        <td class="max-w-[12rem] px-3 py-2 sm:max-w-[14rem]">
-                            <p class="truncate font-medium text-slate-900" :title="user.name">{{ user.name }}</p>
-                            <p class="truncate text-xs text-slate-500" :title="user.email">{{ user.email }}</p>
-                            <p class="truncate text-xs text-slate-400 xl:hidden">
-                                {{ isMembers ? user.member?.testing_center?.name ?? '—' : user.field_office?.name ?? '—' }}
-                            </p>
+                    <tr v-for="user in users.data" :key="rowKey(user)" class="transition-colors hover:bg-brand-50/40">
+                        <td class="max-w-[14rem] px-3 py-2 sm:max-w-[18rem]">
+                            <div class="flex items-center gap-3">
+                                <span class="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-brand-100 text-xs font-semibold text-brand-700">
+                                    <UserAvatar :src="user.photo_url" :name="user.name" />
+                                </span>
+                                <div class="min-w-0">
+                                    <p class="truncate font-medium text-slate-900" :title="user.name">{{ user.name }}</p>
+                                    <p class="truncate text-xs text-slate-500" :title="user.email">{{ user.email }}</p>
+                                    <p v-if="user.position" class="truncate text-xs text-slate-400" :title="user.position">{{ user.position }}</p>
+                                    <p class="truncate text-xs text-slate-400 xl:hidden">
+                                        {{ isMembers ? centerLabel(user) : user.office_label ?? user.field_office?.name ?? '—' }}
+                                    </p>
+                                </div>
+                            </div>
                         </td>
                         <template v-if="isMembers">
                             <td class="whitespace-nowrap px-3 py-2 font-mono text-xs text-slate-600">{{ user.member?.proctad_id ?? '—' }}</td>
-                            <td class="hidden max-w-[10rem] truncate px-3 py-2 text-slate-600 xl:table-cell" :title="user.member?.testing_center?.name ?? ''">
-                                {{ user.member?.testing_center?.name ?? '—' }}
+                            <td class="hidden max-w-[10rem] truncate px-3 py-2 text-slate-600 xl:table-cell" :title="centerLabel(user)">
+                                {{ centerLabel(user) }}
                             </td>
                         </template>
                         <template v-else>
                             <td class="max-w-[8rem] truncate px-3 py-2 text-slate-600">{{ user.role_label }}</td>
-                            <td class="hidden max-w-[10rem] truncate px-3 py-2 text-slate-600 xl:table-cell" :title="user.field_office?.name ?? ''">{{ user.field_office?.name ?? '—' }}</td>
+                            <td class="hidden max-w-[10rem] truncate px-3 py-2 text-slate-600 xl:table-cell" :title="user.office_label ?? user.field_office?.name ?? ''">{{ user.office_label ?? user.field_office?.name ?? '—' }}</td>
                         </template>
                         <td class="hidden whitespace-nowrap px-3 py-2 text-slate-600 md:table-cell">{{ user.last_login_at ?? 'Never' }}</td>
                         <td class="px-3 py-2">
@@ -397,6 +579,8 @@ const onMemberRegistered = () => {
                                 <BaseBadge v-if="user.member && user.member.status !== 'active'" variant="warning">
                                     {{ user.member.status_label }}
                                 </BaseBadge>
+                                <BaseBadge v-if="user.signed_in === false" variant="neutral">Not signed in yet</BaseBadge>
+                                <BaseBadge v-if="user.office_unmapped" variant="warning" title="Their IMIS office matches no PROCTAD field office, so sign-in is refused">Office not mapped</BaseBadge>
                                 <BaseBadge v-if="user.must_change_password" variant="warning">Password pending</BaseBadge>
                                 <BaseBadge v-if="user.has_member_record === false" variant="warning">No PROCTAD record</BaseBadge>
                                 <!-- Dual-hat accounts (Workspace switcher): each tab
@@ -439,13 +623,27 @@ const onMemberRegistered = () => {
                                     label="Register as test administrator"
                                     @click="openMemberRegistration(user)"
                                 />
-                                <IconButton icon="pencil" label="Edit" @click="openEdit(user)" />
-                                <IconButton
-                                    icon="key"
-                                    label="Reset Password"
-                                    :disabled="resetForm.processing"
-                                    @click="resettingUser = user"
-                                />
+                                <!-- IMIS owns name/role/office/password, so a managed
+                                     account offers only whether it may sign in here. -->
+                                <template v-if="user.managed">
+                                    <IconButton
+                                        v-if="user.id"
+                                        :icon="user.is_active ? 'x-circle' : 'check-circle'"
+                                        :label="user.is_active ? 'Deactivate' : 'Reactivate'"
+                                        :variant="user.is_active ? 'danger' : 'default'"
+                                        :disabled="user.id === currentUserId"
+                                        @click="togglingUser = user"
+                                    />
+                                </template>
+                                <template v-else>
+                                    <IconButton icon="pencil" label="Edit" @click="openEdit(user)" />
+                                    <IconButton
+                                        icon="key"
+                                        label="Reset Password"
+                                        :disabled="resetForm.processing"
+                                        @click="resettingUser = user"
+                                    />
+                                </template>
                             </div>
                         </td>
                     </tr>
@@ -480,6 +678,37 @@ const onMemberRegistered = () => {
                 <BaseButton variant="outline" size="sm" @click="resettingUser = null">Cancel</BaseButton>
                 <BaseButton size="sm" icon="envelope" :loading="resetForm.processing" @click="confirmReset">
                     Send reset link
+                </BaseButton>
+            </template>
+        </BaseModal>
+
+        <!-- Deactivate / reactivate an IMIS-managed account -->
+        <BaseModal
+            :show="!!togglingUser"
+            :title="togglingUser?.is_active ? 'Deactivate account' : 'Reactivate account'"
+            @close="togglingUser = null"
+        >
+            <p class="text-sm leading-relaxed text-slate-600">
+                <template v-if="togglingUser?.is_active">
+                    <strong>{{ togglingUser?.name }}</strong> will no longer be able to sign in to PROCTAD.
+                </template>
+                <template v-else>
+                    <strong>{{ togglingUser?.name }}</strong> will be able to sign in to PROCTAD again.
+                </template>
+            </p>
+            <p class="mt-3 rounded-lg bg-slate-50 p-3 text-xs text-slate-500">
+                This only affects PROCTAD. Their IMIS account, name, role and office are unchanged
+                and are managed in IMIS.
+            </p>
+            <template #footer>
+                <BaseButton variant="outline" size="sm" @click="togglingUser = null">Cancel</BaseButton>
+                <BaseButton
+                    size="sm"
+                    :variant="togglingUser?.is_active ? 'accent' : 'primary'"
+                    :loading="toggleForm.processing"
+                    @click="confirmToggle"
+                >
+                    {{ togglingUser?.is_active ? 'Deactivate' : 'Reactivate' }}
                 </BaseButton>
             </template>
         </BaseModal>
@@ -604,5 +833,36 @@ const onMemberRegistered = () => {
             @close="showRegisterModal = false"
             @saved="onMemberRegistered"
         />
+
+        <BaseModal :show="!!registeringImis" title="Register test administrator" @close="registeringImis = null">
+            <template v-if="registeringImis">
+                <p class="text-sm leading-relaxed text-slate-600">
+                    Register <strong>{{ registeringImis.name }}</strong> as a test administrator? Their record is made
+                    from IMIS — name, sex, birthday, mobile number and position — and kept current at each IMIS
+                    sign-in. Nothing needs to be filled in.
+                </p>
+                <dl class="mt-4 grid grid-cols-[auto,1fr] gap-x-4 gap-y-1 rounded-lg bg-slate-50 p-3 text-sm">
+                    <dt class="text-slate-400">Position</dt>
+                    <dd class="text-slate-700">{{ registeringImis.position || '—' }}</dd>
+                    <dt class="text-slate-400">Office</dt>
+                    <dd class="text-slate-700">{{ registeringImis.office_label ?? registeringImis.field_office?.name ?? '—' }}</dd>
+                    <dt class="text-slate-400">Email</dt>
+                    <dd class="text-slate-700">{{ registeringImis.email }}</dd>
+                </dl>
+            </template>
+            <template #footer>
+                <BaseButton variant="outline" size="sm" @click="registeringImis = null">Cancel</BaseButton>
+                <BaseButton
+                    variant="primary"
+                    size="sm"
+                    icon="user-plus"
+                    :loading="imisRegisterForm.processing"
+                    :disabled="imisRegisterForm.processing"
+                    @click="confirmImisRegistration"
+                >
+                    Register from IMIS
+                </BaseButton>
+            </template>
+        </BaseModal>
     </DashboardLayout>
 </template>

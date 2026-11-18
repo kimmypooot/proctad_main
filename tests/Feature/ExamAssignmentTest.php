@@ -11,6 +11,7 @@ use App\Models\AuditLog;
 use App\Models\ExamAssignment;
 use App\Models\Examination;
 use App\Models\ExaminationSchool;
+use App\Models\ExamRoom;
 use App\Models\FieldOffice;
 use App\Models\Member;
 use App\Models\School;
@@ -147,6 +148,85 @@ class ExamAssignmentTest extends TestCase
         $this->actingAs($admin)->delete("/assignments/{$assignment->id}")->assertForbidden();
     }
 
+    /** A second examination on the same day, run by another office. */
+    private function otherExamSameDay(Member $member, array $assignment = []): Examination
+    {
+        $other = Examination::factory()->create(['title' => 'Samar CSE', 'exam_date' => $this->exam->exam_date]);
+        ExamAssignment::factory()->create([
+            'examination_id' => $other->id,
+            'member_id' => $member->id,
+            'examination_school_id' => ExaminationSchool::factory()->create([
+                'examination_id' => $other->id,
+                'school_id' => School::factory()->forFieldOffice($this->samar->id)->create(['name' => 'Samar State U'])->id,
+            ])->id,
+        ] + $assignment);
+
+        return $other;
+    }
+
+    public function test_a_member_cannot_be_assigned_twice_on_the_same_day(): void
+    {
+        $esd = User::factory()->create(['role' => UserRole::EsdAdmin]);
+        $member = Member::factory()->create();
+        $this->otherExamSameDay($member);
+
+        $response = $this->actingAs($esd)->post("/examinations/{$this->exam->id}/assignments", [
+            'member_id' => $member->id,
+            'role' => ExamRole::Proctor->value,
+        ])->assertSessionHasErrors('member_id');
+
+        // Names where they already are, so the assigner knows who to talk to.
+        $this->assertStringContainsString('Samar CSE', session('errors')->first('member_id'));
+        $this->assertStringContainsString('Samar State U', session('errors')->first('member_id'));
+        $this->assertSame(0, ExamAssignment::where('examination_id', $this->exam->id)->count());
+    }
+
+    public function test_an_assignment_that_no_longer_holds_the_member_does_not_block_that_day(): void
+    {
+        $esd = User::factory()->create(['role' => UserRole::EsdAdmin]);
+        $declined = Member::factory()->create();
+        $absent = Member::factory()->create();
+        $this->otherExamSameDay($declined, ['status' => AssignmentStatus::Declined]);
+        $this->otherExamSameDay($absent, ['marked_absent_at' => now()]);
+
+        foreach ([$declined, $absent] as $member) {
+            $this->actingAs($esd)->post("/examinations/{$this->exam->id}/assignments", [
+                'member_id' => $member->id,
+                'role' => ExamRole::Proctor->value,
+            ])->assertSessionHasNoErrors();
+        }
+    }
+
+    public function test_an_assignment_on_another_day_does_not_block(): void
+    {
+        $esd = User::factory()->create(['role' => UserRole::EsdAdmin]);
+        $member = Member::factory()->create();
+        $other = Examination::factory()->create(['exam_date' => $this->exam->exam_date->copy()->addDay()]);
+        ExamAssignment::factory()->create(['examination_id' => $other->id, 'member_id' => $member->id]);
+
+        $this->actingAs($esd)->post("/examinations/{$this->exam->id}/assignments", [
+            'member_id' => $member->id,
+            'role' => ExamRole::Proctor->value,
+        ])->assertSessionHasNoErrors();
+    }
+
+    public function test_bulk_assign_skips_members_already_held_that_day_and_says_where(): void
+    {
+        $admin = User::factory()->create(['role' => UserRole::SuperAdmin]);
+        $free = Member::factory()->create();
+        $busy = Member::factory()->create();
+        $this->otherExamSameDay($busy);
+
+        $this->actingAs($admin)->post("/examinations/{$this->exam->id}/assignments/bulk", [
+            'member_ids' => [$free->id, $busy->id],
+            'role' => ExamRole::Proctor->value,
+        ])->assertRedirect();
+
+        $this->assertDatabaseHas('exam_assignments', ['examination_id' => $this->exam->id, 'member_id' => $free->id]);
+        $this->assertDatabaseMissing('exam_assignments', ['examination_id' => $this->exam->id, 'member_id' => $busy->id]);
+        $this->assertStringContainsString('already assigned that day to Samar CSE', session('success'));
+    }
+
     public function test_bulk_assign_deploys_multiple_members_and_skips_already_assigned(): void
     {
         $admin = User::factory()->create(['role' => UserRole::SuperAdmin]);
@@ -250,8 +330,8 @@ class ExamAssignmentTest extends TestCase
     public function test_assign_room_updates_only_the_room_link(): void
     {
         $admin = User::factory()->create(['role' => UserRole::SuperAdmin]);
-        $venue = \App\Models\ExaminationSchool::factory()->create(['examination_id' => $this->exam->id]);
-        $room = \App\Models\ExamRoom::factory()->create(['examination_school_id' => $venue->id]);
+        $venue = ExaminationSchool::factory()->create(['examination_id' => $this->exam->id]);
+        $room = ExamRoom::factory()->create(['examination_school_id' => $venue->id]);
         $assignment = ExamAssignment::factory()->create([
             'examination_id' => $this->exam->id,
             'examination_school_id' => $venue->id,

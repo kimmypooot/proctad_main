@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Enums\AssignmentStatus;
 use App\Enums\BlacklistStatus;
+use App\Enums\CertificateType;
 use App\Enums\ConfirmationAction;
 use App\Enums\ExamRole;
 use App\Enums\ExamRoleGroup;
@@ -21,11 +22,13 @@ use App\Models\User;
 use App\Services\AlternateActivator;
 use App\Services\AssignmentConfirmationSender;
 use App\Services\AssignmentResponder;
+use App\Services\CertificateService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 class ExamAssignmentController extends Controller
 {
@@ -336,6 +339,11 @@ class ExamAssignmentController extends Controller
             'This member is blacklisted and cannot be assigned.',
         );
 
+        // One venue per person per day, whichever office runs the other one.
+        if ($held = $member->sameDayAssignment($examination)) {
+            throw ValidationException::withMessages(['member_id' => $this->sameDayMessage($member, $held)]);
+        }
+
         $assignment = $examination->assignments()->create([
             'member_id' => $member->id,
             'role' => $validated['role'],
@@ -407,8 +415,17 @@ class ExamAssignmentController extends Controller
         // staff is decided later via Step 3 (see RoomAssignmentPanel).
         $assigned = 0;
         $assignedIds = [];
+        $busy = [];
         foreach ($members as $member) {
             if (in_array($member->id, $alreadyAssigned, true)) {
+                continue;
+            }
+
+            // Held that day by another examination: skipped, and named in the
+            // result with where they are, rather than failing the whole batch.
+            if ($held = $member->sameDayAssignment($examination)) {
+                $busy[$member->id] = $this->sameDayPlace($held);
+
                 continue;
             }
 
@@ -416,7 +433,7 @@ class ExamAssignmentController extends Controller
                 'member_id' => $member->id,
                 'role' => $validated['role'],
                 'field_office_id' => $member->field_office_id,
-            'testing_center_id' => $member->testing_center_id,
+                'testing_center_id' => $member->testing_center_id,
                 'examination_school_id' => $validated['examination_school_id'] ?? null,
             ]);
             $this->syncCoveredSchools($assignment, $validated['covered_school_ids'] ?? []);
@@ -440,10 +457,28 @@ class ExamAssignmentController extends Controller
 
         $skippedIds = array_diff($validated['member_ids'], $assignedIds);
         if ($skippedIds) {
-            $message .= ' Skipped '.count($skippedIds).': '.$this->describeSkippedMembers($skippedIds, $alreadyAssigned, $user).'.';
+            $message .= ' Skipped '.count($skippedIds).': '.$this->describeSkippedMembers($skippedIds, $alreadyAssigned, $user, $busy).'.';
         }
 
         return back()->with('success', $message);
+    }
+
+    /** Where a held member is: "<exam> (<venue>)" for the same-day message. */
+    private function sameDayPlace(ExamAssignment $held): string
+    {
+        $venue = $held->examinationSchool?->school?->name;
+
+        return $held->examination->title.($venue ? " ({$venue})" : '');
+    }
+
+    private function sameDayMessage(Member $member, ExamAssignment $held): string
+    {
+        return sprintf(
+            '%s is already assigned on %s to %s. A test administrator can serve only one examination a day.',
+            $member->name,
+            $held->examination->exam_date->format('M d, Y'),
+            $this->sameDayPlace($held),
+        );
     }
 
     /**
@@ -452,7 +487,7 @@ class ExamAssignmentController extends Controller
      * already assigned or ineligible" message, which gave no way to tell
      * which member was skipped or why.
      */
-    private function describeSkippedMembers(array $skippedIds, array $alreadyAssigned, User $user): string
+    private function describeSkippedMembers(array $skippedIds, array $alreadyAssigned, User $user, array $busy = []): string
     {
         $blacklistedIds = Blacklist::whereIn('member_id', $skippedIds)
             ->where('status', BlacklistStatus::Active)
@@ -464,12 +499,13 @@ class ExamAssignmentController extends Controller
             ->get(['id', 'first_name', 'middle_name', 'last_name', 'suffix', 'status', 'field_office_id', 'testing_center_id'])
             ->keyBy('id');
 
-        $descriptions = collect($skippedIds)->map(function ($id) use ($skippedMembers, $alreadyAssigned, $blacklistedIds, $user) {
+        $descriptions = collect($skippedIds)->map(function ($id) use ($skippedMembers, $alreadyAssigned, $blacklistedIds, $user, $busy) {
             $member = $skippedMembers->get($id);
             $name = $member?->name ?? "member #{$id}";
 
             $reason = match (true) {
                 in_array($id, $alreadyAssigned, true) => 'already assigned',
+                isset($busy[$id]) => 'already assigned that day to '.$busy[$id],
                 in_array($id, $blacklistedIds, true) => 'blacklisted',
                 $member === null => 'not found',
                 $member->status !== MemberStatus::Active => 'inactive',
@@ -866,12 +902,12 @@ class ExamAssignmentController extends Controller
     public function requestDesignationOrder(
         Request $request,
         ExamAssignment $assignment,
-        \App\Services\CertificateService $certificates,
+        CertificateService $certificates,
     ): RedirectResponse {
         Gate::authorize('update', $assignment);
 
         $certificate = $certificates->generatePending(
-            \App\Enums\CertificateType::DesignationOrder,
+            CertificateType::DesignationOrder,
             $assignment,
             $request->user(),
         );

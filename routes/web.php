@@ -71,6 +71,12 @@ Route::get('/application-process', fn () => Inertia::render('ApplicationProcess'
 Route::get('/faqs', fn () => Inertia::render('Faqs'))->name('faqs');
 Route::get('/contact', fn () => Inertia::render('Contact'))->name('contact');
 Route::get('/privacy-policy', fn () => Inertia::render('PrivacyPolicy'))->name('privacy');
+
+// Preview of the shared design system (@cscro8/ui) in both themes — a review
+// aid for the IMIS design adaptation. Local development only.
+if (app()->environment('local')) {
+    Route::get('/dev/design-system', fn () => Inertia::render('Dev/DesignSystem'))->name('dev.design-system');
+}
 Route::get('/terms-and-conditions', fn () => Inertia::render('Terms'))->name('terms');
 Route::get('/maintenance', fn () => Inertia::render('Maintenance'))->name('maintenance');
 
@@ -499,6 +505,12 @@ Route::middleware(['auth', 'password.changed'])->group(function () {
         Route::put('/users/{user}', [UserController::class, 'update'])->name('users.update');
         Route::post('/users/{user}/send-password-reset', [UserController::class, 'sendPasswordReset'])
             ->name('users.send-password-reset');
+        // Pull the latest from IMIS, the hub, now (also run nightly).
+        Route::post('/users/sync-imis', [UserController::class, 'syncImis'])->name('users.sync-imis');
+        // One click: IMIS holds everything a Commission employee's record needs.
+        Route::post('/users/imis/{imisId}/register-member', [UserController::class, 'registerImisMember'])
+            ->whereNumber('imisId')
+            ->name('users.imis.register-member');
 
         Route::get('/designations', [DesignationController::class, 'index'])->name('designations.index');
         Route::post('/designations', [DesignationController::class, 'store'])->name('designations.store');

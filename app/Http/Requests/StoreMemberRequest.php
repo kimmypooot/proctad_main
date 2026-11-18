@@ -83,8 +83,11 @@ class StoreMemberRequest extends FormRequest
     {
         $email = $this->input('email');
 
-        return is_string($email)
-            && User::where('email', $email)->first()?->role->isStaff() === true;
+        $account = is_string($email) ? User::where('email', $email)->first() : null;
+
+        // An employee IMIS cleared as a test administrator holds the member
+        // role, so the IMIS link says it as surely as a staff role does.
+        return $account !== null && ($account->role->isStaff() || $account->imis_user_id !== null);
     }
 
     /**
