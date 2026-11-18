@@ -119,7 +119,7 @@ class CertificatePagesTest extends TestCase
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
                 ->component('Approvals/Index')
-                ->has('pending', 2));
+                ->has('pending.data', 2));
     }
 
     /**
@@ -161,7 +161,7 @@ class CertificatePagesTest extends TestCase
                 $this->actingAs($user)
                     ->get('/approvals')
                     ->assertOk()
-                    ->assertInertia(fn (Assert $page) => $page->has('pending', $expected));
+                    ->assertInertia(fn (Assert $page) => $page->has('pending.data', $expected));
             }
         }
     }
@@ -194,7 +194,7 @@ class CertificatePagesTest extends TestCase
         foreach ([UserRole::DirectorIv, UserRole::DirectorIii] as $role) {
             $this->actingAs(User::factory()->create(['role' => $role]))
                 ->get('/approvals')
-                ->assertInertia(fn (Assert $page) => $page->has('pending', 1));
+                ->assertInertia(fn (Assert $page) => $page->has('pending.data', 1));
         }
     }
 
@@ -219,7 +219,7 @@ class CertificatePagesTest extends TestCase
         $this->actingAs($esdAdmin)
             ->get('/approvals')
             ->assertOk()
-            ->assertInertia(fn (Assert $page) => $page->has('pending', 1));
+            ->assertInertia(fn (Assert $page) => $page->has('pending.data', 1));
 
         $this->actingAs($esdAdmin)
             ->post("/certificates/{$certificate->id}/approve")
@@ -245,6 +245,44 @@ class CertificatePagesTest extends TestCase
 
         $this->assertSame(CertificateStatus::Released, $inScope->fresh()->status);
         $this->assertSame(CertificateStatus::Pending, $outOfScope->fresh()->status);
+    }
+
+    /**
+     * An imported backlog runs to thousands, so a bulk action can cover every
+     * request matching the filters rather than only the ticked page — and it
+     * still never reaches past the approver's own queue.
+     */
+    public function test_bulk_approve_can_cover_every_match_of_the_filters(): void
+    {
+        $fo = FieldOffice::factory()->create();
+        $otherFo = FieldOffice::factory()->create();
+        $fieldDirector = User::factory()->create(['role' => UserRole::FieldDirector, 'field_office_id' => $fo->id]);
+
+        $appearances = collect(range(1, 3))->map(fn () => $this->certificate(CertificateType::Appearance, CertificateStatus::Pending, $fo->id));
+        $designation = $this->certificate(CertificateType::DesignationOrder, CertificateStatus::Pending, $fo->id);
+        $outOfScope = $this->certificate(CertificateType::Appearance, CertificateStatus::Pending, $otherFo->id);
+
+        $this->actingAs($fieldDirector)
+            ->post('/certificates/bulk-approve', ['all_matching' => true, 'type' => 'appearance'])
+            ->assertRedirect();
+
+        $appearances->each(fn (Certificate $c) => $this->assertSame(CertificateStatus::Released, $c->fresh()->status));
+        $this->assertSame(CertificateStatus::Pending, $designation->fresh()->status, 'filtered out by type');
+        $this->assertSame(CertificateStatus::Pending, $outOfScope->fresh()->status, 'outside the approver\'s queue');
+    }
+
+    /** Approved in bulk and waiting for the worker: out of the queue, so not approved twice. */
+    public function test_a_certificate_queued_for_release_leaves_the_queue(): void
+    {
+        $admin = User::factory()->create(['role' => UserRole::SuperAdmin]);
+        $queued = $this->certificate(CertificateType::Appearance, CertificateStatus::Pending);
+        $queued->update(['release_queued_at' => now()]);
+        $this->certificate(CertificateType::Appearance, CertificateStatus::Pending);
+
+        $this->actingAs($admin)->get('/approvals')
+            ->assertInertia(fn (Assert $page) => $page
+                ->has('pending.data', 1)
+                ->where('releasing', 1));
     }
 
     public function test_bulk_disapprove_requires_a_shared_remarks_and_applies_to_all(): void
@@ -287,7 +325,7 @@ class CertificatePagesTest extends TestCase
         $theirs->update(['requested_by' => $someoneElse->id]);
 
         $this->actingAs($director)->get('/approvals')->assertInertia(function (Assert $page) use ($own, $theirs) {
-            $rows = collect($page->toArray()['props']['pending']);
+            $rows = collect($page->toArray()['props']['pending']['data']);
 
             $this->assertTrue($rows->firstWhere('id', $own->id)['self_requested']);
             $this->assertFalse($rows->firstWhere('id', $theirs->id)['self_requested']);

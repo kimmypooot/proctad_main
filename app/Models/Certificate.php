@@ -12,13 +12,14 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
+use Illuminate\Support\Carbon;
 
 #[Fillable([
     'certificate_no', 'type', 'member_id', 'field_office_id', 'testing_center_id',
     'certifiable_type', 'certifiable_id', 'status', 'requested_by',
     'approved_by', 'approved_at', 'disapproval_remarks',
     'signatory_name', 'signatory_position', 'signatory_signature_path',
-    'pdf_path', 'released_at',
+    'pdf_path', 'released_at', 'release_queued_at',
 ])]
 class Certificate extends Model
 {
@@ -31,6 +32,7 @@ class Certificate extends Model
             'status' => CertificateStatus::class,
             'approved_at' => 'datetime',
             'released_at' => 'datetime',
+            'release_queued_at' => 'datetime',
         ];
     }
 
@@ -85,7 +87,7 @@ class Certificate extends Model
      * of Month Year" line, which needs the ordinal-day format rather than the
      * 'M d, Y' string sourceDate() returns.
      */
-    public function sourceDateRaw(): ?\Illuminate\Support\Carbon
+    public function sourceDateRaw(): ?Carbon
     {
         $source = $this->certifiable;
 
@@ -130,6 +132,8 @@ class Certificate extends Model
 
         return $query
             ->where('status', CertificateStatus::Pending)
+            // Approved in bulk and waiting for the worker — no longer a decision.
+            ->whereNull('release_queued_at')
             ->whereIn('type', $types)
             ->when(
                 ! $user->role->isRegionWide(),

@@ -1,12 +1,13 @@
 <script setup>
 import { computed, ref } from 'vue';
-import { Head, useForm } from '@inertiajs/vue3';
+import { Head, router, useForm } from '@inertiajs/vue3';
 import DashboardLayout from '@/Layouts/DashboardLayout.vue';
 import AppIcon from '@/Components/AppIcon.vue';
 import BaseBadge from '@/Components/BaseBadge.vue';
 import BaseButton from '@/Components/BaseButton.vue';
 import BaseCard from '@/Components/BaseCard.vue';
 import BaseModal from '@/Components/BaseModal.vue';
+import BasePagination from '@/Components/BasePagination.vue';
 import BaseTable from '@/Components/BaseTable.vue';
 import DashboardPageHeader from '@/Components/DashboardPageHeader.vue';
 import EmptyState from '@/Components/EmptyState.vue';
@@ -17,64 +18,90 @@ import TextArea from '@/Components/TextArea.vue';
 import TextInput from '@/Components/TextInput.vue';
 
 const props = defineProps({
-    pending: { type: Array, required: true },
+    /** Paginated: the queue can hold thousands (an imported backlog). */
+    pending: { type: Object, required: true },
+    filters: { type: Object, default: () => ({}) },
+    stats: { type: Object, required: true },
+    releasing: { type: Number, default: 0 },
     types: { type: Array, required: true },
     testingCenters: { type: Array, default: null },
 });
 
-/* --- Filters (client-side; the queue is a bounded work list, not paginated) --- */
-const search = ref('');
-const typeFilter = ref('');
-const testingCenterFilter = ref('');
+const rows = computed(() => props.pending.data);
 
-const filtered = computed(() => props.pending.filter((c) => {
-    if (typeFilter.value && c.type !== typeFilter.value) return false;
-    if (testingCenterFilter.value && String(c.testing_center_id) !== testingCenterFilter.value) return false;
-    if (search.value) {
-        const needle = search.value.toLowerCase();
-        const haystack = `${c.member.name} ${c.member.proctad_id}`.toLowerCase();
-        if (!haystack.includes(needle)) return false;
-    }
-    return true;
-}));
+/* --- Filters (server-side) --- */
+const search = ref(props.filters.search ?? '');
+const typeFilter = ref(props.filters.type ?? '');
+const testingCenterFilter = ref(props.filters.testing_center_id ? String(props.filters.testing_center_id) : '');
+const loading = ref(false);
+
+const filterParams = () => ({
+    search: search.value || undefined,
+    type: typeFilter.value || undefined,
+    testing_center_id: testingCenterFilter.value || undefined,
+});
+
+const applyFilters = () => {
+    clearSelection();
+    router.get('/approvals', filterParams(), {
+        preserveState: true,
+        preserveScroll: true,
+        replace: true,
+        only: ['pending', 'filters'],
+        onStart: () => (loading.value = true),
+        onFinish: () => (loading.value = false),
+    });
+};
+
+let debounce = null;
+const onSearchInput = () => {
+    clearTimeout(debounce);
+    debounce = setTimeout(applyFilters, 350);
+};
 
 const hasActiveFilters = computed(() => !!(search.value || typeFilter.value || testingCenterFilter.value));
 const resetFilters = () => {
     search.value = '';
     typeFilter.value = '';
     testingCenterFilter.value = '';
+    applyFilters();
 };
-
-/* --- Stats --- */
-const oldestWaitingDays = computed(() => props.pending.reduce((max, c) => Math.max(max, c.waiting_days), 0));
-const typeCounts = computed(() => props.types.map((t) => ({
-    ...t,
-    count: props.pending.filter((c) => c.type === t.value).length,
-})));
 
 const waitingVariant = (days) => (days >= 5 ? 'warning' : days >= 2 ? 'brand' : 'neutral');
 
 /* --- Bulk selection --- */
-const selected = ref([]);
-const allFilteredSelected = computed(() => filtered.value.length > 0 && filtered.value.every((c) => selected.value.includes(c.id)));
+// A Set: each row asks "is this one ticked?" on every render, which an array
+// answered by scanning the whole selection.
+const selected = ref(new Set());
+// Every request matching the filters, across all pages — not just the ticked rows.
+const allMatching = ref(false);
+const selectedCount = computed(() => (allMatching.value ? props.pending.total : selected.value.size));
 
-const toggleSelectAllFiltered = () => {
-    const ids = filtered.value.map((c) => c.id);
-    selected.value = allFilteredSelected.value
-        ? selected.value.filter((id) => !ids.includes(id))
-        : [...new Set([...selected.value, ...ids])];
+const allOnPageSelected = computed(() => rows.value.length > 0 && rows.value.every((c) => selected.value.has(c.id)));
+
+const toggleSelectPage = () => {
+    allMatching.value = false;
+    const next = new Set(selected.value);
+    rows.value.forEach((c) => (allOnPageSelected.value ? next.delete(c.id) : next.add(c.id)));
+    selected.value = next;
 };
 
 const toggleOne = (id) => {
-    const index = selected.value.indexOf(id);
-    if (index === -1) {
-        selected.value.push(id);
-    } else {
-        selected.value.splice(index, 1);
-    }
+    allMatching.value = false;
+    const next = new Set(selected.value);
+    next.has(id) ? next.delete(id) : next.add(id);
+    selected.value = next;
 };
 
-const clearSelection = () => (selected.value = []);
+function clearSelection() {
+    selected.value = new Set();
+    allMatching.value = false;
+}
+
+/** What a bulk action covers: the ticked rows, or every match of the filters. */
+const bulkPayload = () => (allMatching.value
+    ? { all_matching: true, ...filterParams() }
+    : { certificate_ids: [...selected.value] });
 
 /* --- PDF preview --- */
 const previewing = ref(null);
@@ -86,10 +113,16 @@ const approveForm = useForm({});
 
 const openApprove = (certificate) => (approving.value = certificate);
 
+const forget = (id) => {
+    const next = new Set(selected.value);
+    next.delete(id);
+    selected.value = next;
+};
+
 const confirmApprove = () => approveForm.post(`/certificates/${approving.value.id}/approve`, {
     preserveScroll: true,
     onSuccess: () => {
-        selected.value = selected.value.filter((id) => id !== approving.value.id);
+        forget(approving.value.id);
         approving.value = null;
     },
 });
@@ -106,28 +139,29 @@ const openDisapprove = (certificate) => {
 const confirmDisapprove = () => disapproveForm.post(`/certificates/${disapproving.value.id}/disapprove`, {
     preserveScroll: true,
     onSuccess: () => {
-        selected.value = selected.value.filter((id) => id !== disapproving.value.id);
+        forget(disapproving.value.id);
         disapproving.value = null;
     },
 });
 
 /* --- Bulk approve/disapprove --- */
 const showBulkApprove = ref(false);
-const bulkApproveForm = useForm({ certificate_ids: [] });
+const bulkApproveForm = useForm({});
 
 const confirmBulkApprove = () => {
-    bulkApproveForm.certificate_ids = selected.value;
-    bulkApproveForm.post('/certificates/bulk-approve', {
-        preserveScroll: true,
-        onSuccess: () => {
-            selected.value = [];
-            showBulkApprove.value = false;
-        },
-    });
+    bulkApproveForm
+        .transform(() => bulkPayload())
+        .post('/certificates/bulk-approve', {
+            preserveScroll: true,
+            onSuccess: () => {
+                clearSelection();
+                showBulkApprove.value = false;
+            },
+        });
 };
 
 const showBulkDisapprove = ref(false);
-const bulkDisapproveForm = useForm({ certificate_ids: [], remarks: '' });
+const bulkDisapproveForm = useForm({ remarks: '' });
 
 const openBulkDisapprove = () => {
     showBulkDisapprove.value = true;
@@ -136,14 +170,15 @@ const openBulkDisapprove = () => {
 };
 
 const confirmBulkDisapprove = () => {
-    bulkDisapproveForm.certificate_ids = selected.value;
-    bulkDisapproveForm.post('/certificates/bulk-disapprove', {
-        preserveScroll: true,
-        onSuccess: () => {
-            selected.value = [];
-            showBulkDisapprove.value = false;
-        },
-    });
+    bulkDisapproveForm
+        .transform((data) => ({ ...bulkPayload(), remarks: data.remarks }))
+        .post('/certificates/bulk-disapprove', {
+            preserveScroll: true,
+            onSuccess: () => {
+                clearSelection();
+                showBulkDisapprove.value = false;
+            },
+        });
 };
 </script>
 
@@ -156,19 +191,24 @@ const confirmBulkDisapprove = () => {
             subtitle="Certificate and Designation Order requests awaiting your decision — oldest first."
         />
 
-        <template v-if="pending.length">
+        <div v-if="releasing" class="mt-6 flex items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800" role="status">
+            <AppIcon name="clock" class="h-4 w-4 shrink-0" />
+            {{ releasing }} approved certificate(s) are being released and emailed in the background.
+        </div>
+
+        <template v-if="stats.total">
             <!-- Stats -->
             <div class="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-                <StatCard compact label="Total Pending" :value="pending.length" icon="clipboard-check" />
+                <StatCard compact label="Total Pending" :value="stats.total" icon="clipboard-check" />
                 <StatCard
                     compact
                     label="Longest Waiting"
-                    :value="`${oldestWaitingDays.toFixed(2)} days`"
+                    :value="`${Number(stats.oldest_waiting_days).toFixed(2)} days`"
                     icon="clock"
-                    :accent="oldestWaitingDays >= 5 ? 'amber' : 'brand'"
+                    :accent="stats.oldest_waiting_days >= 5 ? 'amber' : 'brand'"
                 />
                 <StatCard
-                    v-for="type in typeCounts"
+                    v-for="type in stats.by_type"
                     :key="type.value"
                     compact
                     :label="type.label"
@@ -180,12 +220,13 @@ const confirmBulkDisapprove = () => {
 
             <!-- Filters -->
             <BaseCard padding="sm" class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                <TextInput v-model="search" label="Search" placeholder="Member name or PROCTAD ID" />
+                <TextInput v-model="search" label="Search" placeholder="Member name or PROCTAD ID" @input="onSearchInput" />
                 <SelectInput
                     v-model="typeFilter"
                     label="Type"
                     placeholder="All types"
                     :options="[{ value: '', label: 'All types' }, ...types]"
+                    @update:model-value="applyFilters"
                 />
                 <SelectInput
                     v-if="testingCenters"
@@ -193,16 +234,31 @@ const confirmBulkDisapprove = () => {
                     label="Testing Center"
                     placeholder="All testing centers"
                     :options="[{ value: '', label: 'All testing centers' }, ...testingCenters.map((tc) => ({ value: String(tc.id), label: tc.name }))]"
+                    @update:model-value="applyFilters"
                 />
             </BaseCard>
             <div v-if="hasActiveFilters" class="mt-2 flex items-center justify-between text-sm text-slate-500">
-                <span>{{ filtered.length }} of {{ pending.length }} request(s)</span>
+                <span>{{ pending.total }} of {{ stats.total }} request(s) match</span>
                 <BaseButton variant="link" size="sm" @click="resetFilters">Clear filters</BaseButton>
             </div>
 
+            <!-- Offer the whole match once the page is ticked: an imported backlog
+                 runs to thousands, and approving it page by page is not workable. -->
+            <div
+                v-if="allOnPageSelected && pending.total > rows.length && !allMatching"
+                class="mt-4 rounded-lg border border-slate-200 bg-white px-4 py-2 text-center text-sm text-slate-600"
+            >
+                All {{ rows.length }} on this page are selected.
+                <BaseButton variant="link" size="sm" @click="allMatching = true">
+                    Select all {{ pending.total }} matching request(s)
+                </BaseButton>
+            </div>
+
             <!-- Bulk action bar -->
-            <div v-if="selected.length" class="sticky top-2 z-10 mt-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-brand-200 bg-brand-50 px-4 py-3 shadow-sm">
-                <p class="text-sm font-medium text-brand-800">{{ selected.length }} request(s) selected</p>
+            <div v-if="selectedCount" class="sticky top-2 z-10 mt-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-brand-200 bg-brand-50 px-4 py-3 shadow-sm">
+                <p class="text-sm font-medium text-brand-800">
+                    {{ selectedCount }} request(s) selected<span v-if="allMatching"> — every match across all pages</span>
+                </p>
                 <div class="flex flex-wrap gap-2">
                     <BaseButton variant="outline" size="sm" @click="clearSelection">Clear</BaseButton>
                     <BaseButton variant="outline" size="sm" @click="openBulkDisapprove">
@@ -215,16 +271,16 @@ const confirmBulkDisapprove = () => {
             </div>
 
             <!-- Queue table -->
-            <BaseTable v-if="filtered.length" class="mt-4">
+            <BaseTable v-if="rows.length" class="mt-4" :class="{ 'opacity-60': loading }">
                 <template #head>
                         <tr>
                             <th class="w-8 px-3 py-2">
                                 <input
                                     type="checkbox"
                                     class="h-4 w-4 rounded border-slate-300 text-brand-600 accent-brand-600"
-                                    :checked="allFilteredSelected"
-                                    aria-label="Select all certificates awaiting approval"
-                                    @change="toggleSelectAllFiltered"
+                                    :checked="allOnPageSelected"
+                                    aria-label="Select all requests on this page"
+                                    @change="toggleSelectPage"
                                 >
                             </th>
                             <th class="px-3 py-2">Member</th>
@@ -235,12 +291,12 @@ const confirmBulkDisapprove = () => {
                             <th class="px-3 py-2 text-center">Actions</th>
                         </tr>
                 </template>
-                        <tr v-for="certificate in filtered" :key="certificate.id" class="transition-colors hover:bg-brand-50/40">
+                        <tr v-for="certificate in rows" :key="certificate.id" class="transition-colors hover:bg-brand-50/40">
                             <td class="px-3 py-2">
                                 <input
                                     type="checkbox"
                                     class="h-4 w-4 rounded border-slate-300 text-brand-600 accent-brand-600"
-                                    :checked="selected.includes(certificate.id)"
+                                    :checked="allMatching || selected.has(certificate.id)"
                                     :aria-label="`Select ${certificate.type_label} for ${certificate.member.name}`"
                                     @change="toggleOne(certificate.id)"
                                 >
@@ -286,7 +342,8 @@ const confirmBulkDisapprove = () => {
                             </td>
                         </tr>
             </BaseTable>
-            <div v-else class="mt-4">
+            <BasePagination v-if="rows.length" class="mt-4" :links="pending.links" />
+            <div v-if="!rows.length" class="mt-4">
                 <EmptyState
                     icon="clipboard-check"
                     title="No requests match your filters"
@@ -354,8 +411,9 @@ const confirmBulkDisapprove = () => {
         <!-- Approve modal (bulk) -->
         <BaseModal :show="showBulkApprove" title="Approve & release selected" @close="showBulkApprove = false">
             <p class="text-sm leading-relaxed text-slate-600 text-justify indent-6">
-                Approve and immediately release <strong>{{ selected.length }}</strong> request(s)? Each certificate
-                number is minted, its PDF rendered, and emailed to the member right away — this cannot be undone.
+                Approve <strong>{{ selectedCount }}</strong> request(s)? They leave this queue now and are released in
+                the background: each certificate number is minted, its PDF rendered and emailed to the member within
+                a few minutes. This cannot be undone.
             </p>
             <template #footer>
                 <BaseButton variant="outline" size="sm" @click="showBulkApprove = false">Cancel</BaseButton>
@@ -366,7 +424,7 @@ const confirmBulkDisapprove = () => {
                     :disabled="bulkApproveForm.processing"
                     @click="confirmBulkApprove" icon="check-circle"
                 >
-                    Approve & Release {{ selected.length }}
+                    Approve & Release {{ selectedCount }}
                 </BaseButton>
             </template>
         </BaseModal>
@@ -403,7 +461,7 @@ const confirmBulkDisapprove = () => {
         <!-- Disapprove modal (bulk) -->
         <BaseModal :show="showBulkDisapprove" title="Disapprove selected requests" @close="showBulkDisapprove = false">
             <p class="text-sm leading-relaxed text-slate-600 text-justify indent-6">
-                Disapproving <strong>{{ selected.length }}</strong> request(s) requires one shared reason, applied to
+                Disapproving <strong>{{ selectedCount }}</strong> request(s) requires one shared reason, applied to
                 all of them. Each requester will be able to see this remark.
             </p>
             <TextArea
@@ -423,7 +481,7 @@ const confirmBulkDisapprove = () => {
                     :disabled="bulkDisapproveForm.processing"
                     @click="confirmBulkDisapprove"
                 >
-                    Disapprove {{ selected.length }}
+                    Disapprove {{ selectedCount }}
                 </BaseButton>
             </template>
         </BaseModal>
