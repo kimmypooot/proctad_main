@@ -1,6 +1,6 @@
 <script setup>
 import { ref, useId } from 'vue';
-import AppIcon from './AppIcon.vue';
+import Icon from '@cscro8/ui/Components/UI/Icon.vue';
 
 const props = defineProps({
     /** Array of { question, answer } */
@@ -33,23 +33,23 @@ const onLeave = (el) => {
 </script>
 
 <template>
-    <div class="divide-y divide-slate-200 rounded-xl border border-slate-200 bg-white">
+    <div class="divide-y divide-border rounded-lg border border-border bg-surface">
         <div v-for="(item, index) in items" :key="index">
             <h3>
                 <button
                     :id="`${uid}-trigger-${index}`"
                     type="button"
-                    class="flex w-full items-center justify-between gap-4 px-5 py-4 text-left transition-colors duration-200 hover:bg-slate-50 sm:px-6 sm:py-5"
+                    class="flex w-full items-center justify-between gap-4 px-5 py-4 text-left transition-colors duration-200 hover:bg-surface-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus-ring sm:px-6 sm:py-5"
                     :aria-expanded="openIndex === index"
                     :aria-controls="`${uid}-panel-${index}`"
                     @click="toggle(index)"
                 >
-                    <span class="text-sm font-semibold text-slate-900 sm:text-base">
+                    <span class="text-sm font-semibold text-text sm:text-base">
                         {{ item.question }}
                     </span>
-                    <AppIcon
+                    <Icon
                         name="chevron-down"
-                        class="h-5 w-5 shrink-0 text-brand-600 transition-transform duration-200"
+                        class="shrink-0 text-link transition-transform duration-200 ease-standard"
                         :class="{ 'rotate-180': openIndex === index }"
                     />
                 </button>
@@ -68,7 +68,7 @@ const onLeave = (el) => {
                     role="region"
                     :aria-labelledby="`${uid}-trigger-${index}`"
                 >
-                    <p class="px-5 pb-5 text-sm leading-relaxed text-slate-600 sm:px-6 sm:pb-6">
+                    <p class="px-5 pb-5 text-sm leading-relaxed text-text-muted sm:px-6 sm:pb-6">
                         {{ item.answer }}
                     </p>
                 </div>

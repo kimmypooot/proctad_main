@@ -18,12 +18,12 @@ const offset = computed(() => circumference.value * (1 - clamped.value / 100));
 // Static class map — Tailwind's content scanner needs literal class strings,
 // so this can't be built from a template-interpolated color name.
 const strokeClasses = {
-    brand: 'stroke-brand-500',
-    accent: 'stroke-accent-500',
-    amber: 'stroke-amber-500',
+    brand: 'stroke-primary',
+    accent: 'stroke-danger',
+    amber: 'stroke-warning',
 };
 
-const strokeClass = computed(() => (clamped.value >= 100 ? 'stroke-emerald-500' : strokeClasses[props.color] ?? strokeClasses.brand));
+const strokeClass = computed(() => (clamped.value >= 100 ? 'stroke-success' : strokeClasses[props.color] ?? strokeClasses.brand));
 </script>
 
 <template>
@@ -34,7 +34,7 @@ const strokeClass = computed(() => (clamped.value >= 100 ? 'stroke-emerald-500' 
                 :cy="size / 2"
                 :r="radius"
                 fill="none"
-                class="stroke-slate-100"
+                class="stroke-surface-muted"
                 :stroke-width="strokeWidth"
             />
             <circle
@@ -50,6 +50,6 @@ const strokeClass = computed(() => (clamped.value >= 100 ? 'stroke-emerald-500' 
                 class="transition-[stroke-dashoffset] duration-500 ease-out"
             />
         </svg>
-        <span class="absolute text-sm font-bold text-slate-900">{{ Math.round(clamped) }}%</span>
+        <span class="absolute text-sm font-bold tabular-nums text-text">{{ Math.round(clamped) }}%</span>
     </div>
 </template>

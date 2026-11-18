@@ -1,7 +1,9 @@
 <script setup>
 import { computed, ref, useId } from 'vue';
-import AppIcon from './AppIcon.vue';
-import Tooltip from './Tooltip.vue';
+import Icon from '@cscro8/ui/Components/UI/Icon.vue';
+import Tooltip from '@cscro8/ui/Components/UI/Tooltip.vue';
+import HelperText from '@cscro8/ui/Components/Forms/HelperText.vue';
+import InputError from '@cscro8/ui/Components/Forms/InputError.vue';
 
 const model = defineModel({ type: [String, Number], default: '' });
 
@@ -73,23 +75,29 @@ const describedBy = computed(() => {
 });
 </script>
 
+<!--
+    The field in the shared kit's look (@cscro8/ui): `form-control` (edge,
+    surface, hover and focus, the red edge on aria-invalid), the kit's label,
+    helper text and error line. PROCTAD's behaviour is kept — uppercase as
+    typed, the password eye, the tooltip, `name` for the error summary.
+-->
 <template>
     <div>
-        <label :for="id" class="mb-1.5 inline-flex items-center gap-1 text-sm font-medium text-slate-700">
+        <label :for="id" class="mb-1 inline-flex items-center gap-1 text-sm font-medium text-text">
             {{ label }}
-            <span v-if="required" class="text-accent-600" aria-hidden="true">*</span>
-            <span v-if="optional" class="font-normal text-slate-400">(optional)</span>
-            <Tooltip v-if="tooltip" :text="tooltip" position="top" wrap class="-ml-0.5">
-                <AppIcon name="information-circle" class="h-4 w-4 text-slate-400" />
+            <span v-if="required" class="text-danger-fg" aria-hidden="true">*</span>
+            <span v-if="optional" class="font-normal text-text-muted">(optional)</span>
+            <Tooltip v-if="tooltip" :label="tooltip" class="-ml-0.5">
+                <Icon name="information-circle" size="sm" class="text-text-muted" />
             </Tooltip>
         </label>
 
         <div class="relative">
-            <AppIcon
+            <Icon
                 v-if="icon"
                 :name="icon"
-                class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
-                aria-hidden="true"
+                size="sm"
+                class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-text-muted"
             />
 
             <input
@@ -107,34 +115,23 @@ const describedBy = computed(() => {
                 :maxlength="maxlength ?? undefined"
                 :aria-invalid="!!error || undefined"
                 :aria-describedby="describedBy"
-                class="block w-full rounded-lg border bg-white px-4 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-offset-0 min-h-[2.75rem] disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-500"
-                :class="[
-                    error
-                        ? 'border-accent-400 focus:border-accent-500 focus:ring-accent-200'
-                        : 'border-slate-300 focus:border-brand-500 focus:ring-brand-100',
-                    isPassword ? 'pr-12' : '',
-                    icon ? 'pl-10' : '',
-                    inputClass,
-                ]"
+                class="form-control block w-full px-3 py-2 placeholder:text-text-muted/70 max-sm:min-h-11"
+                :class="[isPassword ? 'pr-11' : '', icon ? 'pl-9' : '', inputClass]"
             >
 
             <button
                 v-if="isPassword"
                 type="button"
-                class="absolute inset-y-0 right-0 flex w-11 items-center justify-center text-slate-400 transition-colors hover:text-slate-600"
+                class="absolute inset-y-0 right-0 flex w-10 items-center justify-center rounded-r-md text-text-muted transition-colors hover:text-text focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
                 :aria-label="showPassword ? 'Hide password' : 'Show password'"
                 :aria-pressed="showPassword"
                 @click="showPassword = !showPassword"
             >
-                <AppIcon :name="showPassword ? 'eye-slash' : 'eye'" class="h-5 w-5" />
+                <Icon :name="showPassword ? 'eyeSlash' : 'eye'" size="md" />
             </button>
         </div>
 
-        <p v-if="error" :id="`${id}-error`" class="mt-1.5 text-sm text-accent-600" role="alert">
-            {{ error }}
-        </p>
-        <p v-else-if="hint" :id="`${id}-hint`" class="mt-1.5 text-sm text-slate-500">
-            {{ hint }}
-        </p>
+        <InputError v-if="error" :id="`${id}-error`" :message="error" />
+        <HelperText v-else-if="hint" :id="`${id}-hint`">{{ hint }}</HelperText>
     </div>
 </template>

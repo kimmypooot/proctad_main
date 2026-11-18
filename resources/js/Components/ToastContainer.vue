@@ -1,7 +1,7 @@
 <script setup>
 import { computed } from 'vue';
 import { useToasts } from '@/Composables/useToasts';
-import AppIcon from './AppIcon.vue';
+import Icon from '@cscro8/ui/Components/UI/Icon.vue';
 
 const { toasts, dismiss, pause, resume } = useToasts();
 
@@ -18,12 +18,18 @@ const placement = computed(() => (props.position === 'bottom'
     ? 'bottom-4 sm:bottom-4 sm:right-4'
     : 'top-20 sm:top-20 sm:right-4'));
 
-const config = {
-    info: { icon: 'information-circle', classes: 'bg-brand-50 border-brand-200 text-brand-800', iconColor: 'text-brand-600' },
-    success: { icon: 'check-circle', classes: 'bg-emerald-50 border-emerald-200 text-emerald-800', iconColor: 'text-emerald-600' },
-    warning: { icon: 'exclamation-triangle', classes: 'bg-amber-50 border-amber-200 text-amber-800', iconColor: 'text-amber-600' },
-    error: { icon: 'x-circle', classes: 'bg-accent-50 border-accent-200 text-accent-800', iconColor: 'text-accent-600' },
+/*
+ * The shared kit's toast (@cscro8/ui DialogHost): a card on the surface with
+ * the menu shadow, the icon in a tinted round chip, a short title over the
+ * message. Same titles and icons as IMIS's, so a notice reads alike in both.
+ */
+const styles = {
+    success: { icon: 'checkCircle', title: 'Done', chip: 'bg-success-bg text-success-fg' },
+    info: { icon: 'info', title: 'Notice', chip: 'bg-info-bg text-info-fg' },
+    warning: { icon: 'exclamation', title: 'Heads up', chip: 'bg-warning-bg text-warning-fg' },
+    error: { icon: 'xCircle', title: 'Something went wrong', chip: 'bg-danger-bg text-danger-fg' },
 };
+const styleFor = (variant) => styles[variant] ?? styles.info;
 
 /**
  * Only errors interrupt. `role="alert"` is assertive — it cuts a screen reader
@@ -40,60 +46,43 @@ const roleFor = (variant) => (variant === 'error' ? 'alert' : 'status');
 <template>
     <Teleport to="body">
         <div
-            class="pointer-events-none fixed inset-x-0 z-50 flex flex-col items-end gap-2 p-4 sm:inset-x-auto"
+            class="pointer-events-none fixed inset-x-0 z-toast flex flex-col items-end gap-2 p-4 sm:inset-x-auto"
             :class="placement"
         >
-            <TransitionGroup :name="position === 'bottom' ? 'toast-up' : 'toast'">
+            <TransitionGroup
+                enter-active-class="transition duration-200 ease-out motion-reduce:transition-none"
+                :enter-from-class="position === 'bottom' ? 'translate-y-2 opacity-0' : '-translate-y-2 opacity-0'"
+                leave-active-class="transition duration-150 motion-reduce:transition-none"
+                leave-to-class="opacity-0"
+                move-class="transition duration-200 motion-reduce:transition-none"
+            >
                 <div
                     v-for="toast in toasts"
                     :key="toast.id"
-                    class="pointer-events-auto flex w-full max-w-sm items-start gap-3 rounded-lg border p-4 shadow-lg sm:w-96"
-                    :class="config[toast.variant]?.classes ?? config.info.classes"
+                    class="pointer-events-auto flex w-full max-w-sm items-start gap-3 rounded-xl border border-border bg-surface p-3.5 pr-3 text-sm shadow-menu sm:w-96"
                     :role="roleFor(toast.variant)"
                     @mouseenter="pause(toast.id)"
                     @mouseleave="resume(toast.id)"
                     @focusin="pause(toast.id)"
                     @focusout="resume(toast.id)"
                 >
-                    <AppIcon
-                        :name="config[toast.variant]?.icon ?? config.info.icon"
-                        class="h-5 w-5 shrink-0"
-                        :class="config[toast.variant]?.iconColor ?? config.info.iconColor"
-                    />
-                    <p class="min-w-0 flex-1 text-sm leading-relaxed">{{ toast.message }}</p>
+                    <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full" :class="styleFor(toast.variant).chip" aria-hidden="true">
+                        <Icon :name="styleFor(toast.variant).icon" size="sm" />
+                    </span>
+                    <div class="min-w-0 flex-1 pt-0.5">
+                        <p class="font-semibold text-text">{{ styleFor(toast.variant).title }}</p>
+                        <p class="mt-0.5 leading-relaxed text-text-muted">{{ toast.message }}</p>
+                    </div>
                     <button
                         type="button"
-                        class="-my-1 -mr-1 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md opacity-60 transition-opacity hover:opacity-100"
-                        aria-label="Dismiss"
+                        class="shrink-0 rounded-md p-1 text-text-muted hover:bg-surface-muted hover:text-text focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring max-sm:p-2"
+                        aria-label="Dismiss notification"
                         @click="dismiss(toast.id)"
                     >
-                        <AppIcon name="x-mark" class="h-4 w-4" />
+                        <Icon name="close" size="sm" />
                     </button>
                 </div>
             </TransitionGroup>
         </div>
     </Teleport>
 </template>
-
-<style scoped>
-.toast-enter-active,
-.toast-leave-active {
-    transition: opacity 0.2s ease, transform 0.2s ease;
-}
-.toast-enter-from,
-.toast-leave-to {
-    opacity: 0;
-    transform: translateY(-8px);
-}
-
-/* Bottom-anchored toasts slide up from the edge they sit on. */
-.toast-up-enter-active,
-.toast-up-leave-active {
-    transition: opacity 0.2s ease, transform 0.2s ease;
-}
-.toast-up-enter-from,
-.toast-up-leave-to {
-    opacity: 0;
-    transform: translateY(8px);
-}
-</style>

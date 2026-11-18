@@ -1,7 +1,6 @@
 <script setup>
 import { onBeforeUnmount, ref, watch } from 'vue';
-import AppIcon from './AppIcon.vue';
-import Tooltip from './Tooltip.vue';
+import Icon from '@cscro8/ui/Components/UI/Icon.vue';
 
 const props = defineProps({
     show: { type: Boolean, default: false },
@@ -104,7 +103,7 @@ onBeforeUnmount(() => {
             leave-to-class="opacity-0"
         >
             <div v-if="show" class="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4">
-                <div class="fixed inset-0 bg-slate-900/60" aria-hidden="true" @click="emit('close')" />
+                <div class="fixed inset-0 bg-black/50 backdrop-blur-[2px]" aria-hidden="true" @click="emit('close')" />
 
                 <!--
                     The panel is a flex column with a capped height: header and footer stay
@@ -124,28 +123,26 @@ onBeforeUnmount(() => {
                     aria-modal="true"
                     :aria-label="title ?? 'Dialog'"
                     tabindex="-1"
-                    class="relative flex max-h-[92dvh] w-full flex-col rounded-t-xl bg-white shadow-xl animate-fade-up sm:max-h-[calc(100dvh-2rem)] sm:rounded-xl"
+                    class="relative flex max-h-[92dvh] w-full flex-col overflow-hidden rounded-t-lg bg-surface shadow-modal animate-rise focus:outline-none motion-reduce:animate-none sm:max-h-[calc(100dvh-2rem)] sm:animate-pop sm:rounded-lg"
                     :class="widths[maxWidth]"
                 >
-                    <div v-if="title" class="flex shrink-0 items-center justify-between border-b border-slate-200 px-6 py-4">
-                        <h2 class="text-base font-semibold text-slate-900">{{ title }}</h2>
-                        <Tooltip text="Close" position="bottom">
-                            <button
-                                type="button"
-                                class="-mr-2 inline-flex h-10 w-10 items-center justify-center rounded-lg text-slate-400 transition-colors hover:text-slate-600 sm:h-8 sm:w-8"
-                                aria-label="Close dialog"
-                                @click="emit('close')"
-                            >
-                                <AppIcon name="x-mark" class="h-5 w-5" />
-                            </button>
-                        </Tooltip>
+                    <div v-if="title" class="flex shrink-0 items-center justify-between gap-4 bg-brand px-5 py-3 text-white">
+                        <h2 class="text-base font-semibold">{{ title }}</h2>
+                        <button
+                            type="button"
+                            class="-mr-1 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-md text-white/85 transition-colors hover:bg-white/15 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring-on-dark sm:h-8 sm:w-8"
+                            aria-label="Close dialog"
+                            @click="emit('close')"
+                        >
+                            <Icon name="close" size="sm" />
+                        </button>
                     </div>
-                    <div class="flex-1 overflow-y-auto overscroll-contain px-6 py-5">
+                    <div class="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-5">
                         <slot />
                     </div>
                     <div
                         v-if="$slots.footer"
-                        class="flex shrink-0 justify-end gap-3 border-t border-slate-200 px-6 py-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:pb-4"
+                        class="flex shrink-0 justify-end gap-3 border-t border-border bg-surface px-5 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:pb-3"
                     >
                         <slot name="footer" />
                     </div>

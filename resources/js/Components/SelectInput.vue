@@ -1,6 +1,8 @@
 <script setup>
 import { computed, useId } from 'vue';
-import AppIcon from './AppIcon.vue';
+import Icon from '@cscro8/ui/Components/UI/Icon.vue';
+import HelperText from '@cscro8/ui/Components/Forms/HelperText.vue';
+import InputError from '@cscro8/ui/Components/Forms/InputError.vue';
 
 const model = defineModel({ type: [String, Number], default: '' });
 
@@ -15,6 +17,7 @@ const props = defineProps({
     required: { type: Boolean, default: false },
     optional: { type: Boolean, default: false },
     placeholder: { type: String, default: 'Select an option' },
+    disabled: { type: Boolean, default: false },
 });
 
 const id = useId();
@@ -38,11 +41,11 @@ const grouped = computed(() => {
 
 <template>
     <div>
-        <label :for="id" class="mb-1.5 block text-sm font-medium text-slate-700">
+        <label :for="id" class="mb-1 block text-sm font-medium text-text">
             <slot name="label">
                 {{ label }}
-                <span v-if="required" class="text-accent-600" aria-hidden="true">*</span>
-                <span v-if="optional" class="font-normal text-slate-400">(optional)</span>
+                <span v-if="required" class="text-danger-fg" aria-hidden="true">*</span>
+                <span v-if="optional" class="font-normal text-text-muted">(optional)</span>
             </slot>
         </label>
 
@@ -52,12 +55,10 @@ const grouped = computed(() => {
                 v-model="model"
                 :name="name ?? undefined"
                 :required="required"
+                :disabled="disabled"
                 :aria-invalid="!!error || undefined"
                 :aria-describedby="error ? `${id}-error` : undefined"
-                class="block w-full appearance-none rounded-lg border bg-white px-4 py-2.5 pr-10 text-sm text-slate-900 transition-colors duration-200 focus:outline-none focus:ring-2 min-h-[2.75rem]"
-                :class="error
-                    ? 'border-accent-400 focus:border-accent-500 focus:ring-accent-200'
-                    : 'border-slate-300 focus:border-brand-500 focus:ring-brand-100'"
+                class="form-control block w-full appearance-none px-3 py-2 pr-9 max-sm:min-h-11"
             >
                 <!-- Selectable on an optional field, so a value can be taken
                      back out again. Disabled elsewhere, where the placeholder is
@@ -77,14 +78,10 @@ const grouped = computed(() => {
                     </option>
                 </template>
             </select>
-            <AppIcon name="chevron-down" class="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+            <Icon name="chevron-down" size="sm" class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-text-muted" />
         </div>
 
-        <p v-if="error" :id="`${id}-error`" class="mt-1.5 text-sm text-accent-600" role="alert">
-            {{ error }}
-        </p>
-        <p v-else-if="hint" class="mt-1.5 text-sm text-slate-500">
-            {{ hint }}
-        </p>
+        <InputError v-if="error" :id="`${id}-error`" :message="error" />
+        <HelperText v-else-if="hint">{{ hint }}</HelperText>
     </div>
 </template>

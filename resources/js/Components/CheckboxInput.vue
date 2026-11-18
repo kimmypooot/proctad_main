@@ -1,5 +1,6 @@
 <script setup>
 import { useId } from 'vue';
+import InputError from '@cscro8/ui/Components/Forms/InputError.vue';
 
 const model = defineModel({ type: Boolean, default: false });
 
@@ -24,14 +25,12 @@ const id = useId();
                 :disabled="disabled"
                 :aria-invalid="!!error || undefined"
                 :aria-describedby="error ? `${id}-error` : undefined"
-                class="mt-0.5 h-5 w-5 shrink-0 rounded border-slate-300 text-brand-600 accent-brand-600 focus:ring-2 focus:ring-brand-100"
+                class="mt-0.5 h-4 w-4 shrink-0 rounded-sm border-border-strong text-link accent-primary focus:ring-2 focus:ring-focus-ring"
             >
-            <span class="text-sm leading-relaxed text-slate-600">
+            <span class="text-sm leading-relaxed text-text">
                 <slot />
             </span>
         </label>
-        <p v-if="error" :id="`${id}-error`" class="mt-1.5 text-sm text-accent-600" role="alert">
-            {{ error }}
-        </p>
+        <InputError v-if="error" :id="`${id}-error`" :message="error" />
     </div>
 </template>

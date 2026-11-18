@@ -1,6 +1,24 @@
+<script setup>
+import { computed, useAttrs } from 'vue';
+import Spinner from '@cscro8/ui/Components/UI/Spinner.vue';
+
+/**
+ * The shared kit's spinner (@cscro8/ui) — a faint track with an arc that turns
+ * and stretches. Callers size it by class (`h-8 w-8 text-slate-300`); the size
+ * is read from that and the rest of the class (the colour) passes through.
+ */
+defineOptions({ inheritAttrs: false });
+
+const attrs = useAttrs();
+
+const size = computed(() => {
+    const match = /(?:^|\s)h-(\d+(?:\.\d+)?)/.exec(String(attrs.class ?? ''));
+    const rem = match ? parseFloat(match[1]) : 5;
+
+    return rem <= 4 ? 'sm' : rem <= 6 ? 'md' : 'lg';
+});
+</script>
+
 <template>
-    <svg class="animate-spin" viewBox="0 0 24 24" fill="none" role="status" aria-label="Loading">
-        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" />
-        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 0 1 8-8V0C5.373 0 0 5.373 0 12h4Zm2 5.291A7.962 7.962 0 0 1 4 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647Z" />
-    </svg>
+    <Spinner :size="size" label="Loading" :class="attrs.class" />
 </template>

@@ -3,11 +3,11 @@ import { computed } from 'vue';
 import TableSkeleton from './TableSkeleton.vue';
 
 /**
- * The canonical data table chrome — the `overflow-x-auto` bordered surface, the
- * `bg-slate-50` uppercase header, the `divide-y` body, and the `hover:bg-brand-50/40`
- * row transition — that was hand-repeated across ~39 raw <table> blocks. Row cells
- * stay in the caller (columns differ too much to abstract); BaseTable owns the wrapper
- * and header so every table stays visually in lockstep.
+ * The data table in the shared kit's look (@cscro8/ui): `table-card` (the
+ * bordered, scrolling surface) and `data-table` (muted uppercase header,
+ * hairline rows, the soft hover, the brand tint on a row marked
+ * `data-selected`) — the same table IMIS shows. Row cells stay in the caller
+ * (columns differ too much to abstract); BaseTable owns the wrapper and header.
  *
  * Two ways to declare the header:
  *   - pass `columns` (array of { label, class?, align?, srLabel? }) for the common case, or
@@ -41,15 +41,14 @@ const skeletonCols = computed(() => props.skeletonColumns ?? props.columns.lengt
 </script>
 
 <template>
-    <div class="overflow-x-auto" :class="bare ? '' : 'rounded-xl border border-slate-200 bg-white'">
-        <table class="min-w-full divide-y divide-slate-200 text-sm">
-            <thead class="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+    <div :class="bare ? 'overflow-x-auto' : 'table-card'">
+        <table class="data-table min-w-full">
+            <thead>
                 <slot name="head">
                     <tr>
                         <th
                             v-for="(col, i) in columns"
                             :key="i"
-                            class="px-3 py-2"
                             :class="[col.class, col.align ? alignClass[col.align] : '']"
                         >
                             <span v-if="col.srLabel" class="sr-only">{{ col.label }}</span>
@@ -58,7 +57,7 @@ const skeletonCols = computed(() => props.skeletonColumns ?? props.columns.lengt
                     </tr>
                 </slot>
             </thead>
-            <tbody class="divide-y divide-slate-100">
+            <tbody>
                 <TableSkeleton v-if="loading" :rows="skeletonRows" :columns="skeletonCols" />
                 <slot v-else />
             </tbody>

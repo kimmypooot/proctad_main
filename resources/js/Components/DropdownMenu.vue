@@ -17,7 +17,7 @@ const props = defineProps({
     /** Horizontal edge the panel aligns to. */
     align: { type: String, default: 'right', validator: (v) => ['left', 'right'].includes(v) },
     /** Panel-specific classes (width, margin-top, rounding, padding) — the rest is shared. */
-    panelClass: { type: String, default: 'mt-2 w-64 rounded-xl' },
+    panelClass: { type: String, default: 'mt-2 w-64 rounded-lg' },
     /** Focus the first item on open (true for menus; false for a scrollable panel like notifications). */
     autoFocus: { type: Boolean, default: true },
 });
@@ -101,7 +101,7 @@ const setTrigger = (el) => (triggerRef.value = el);
             ref="panelRef"
             role="menu"
             tabindex="-1"
-            class="absolute z-40 border border-slate-200 bg-white shadow-lg focus:outline-none"
+            class="absolute z-50 max-h-[calc(100dvh-5rem)] overflow-y-auto border border-border bg-surface shadow-menu focus:outline-none"
             :class="[panelClass, align === 'right' ? 'right-0' : 'left-0']"
             @keydown="onKeydown"
         >

@@ -1,5 +1,7 @@
 <script setup>
 import { computed, useId } from 'vue';
+import HelperText from '@cscro8/ui/Components/Forms/HelperText.vue';
+import InputError from '@cscro8/ui/Components/Forms/InputError.vue';
 
 const model = defineModel({ type: String, default: '' });
 
@@ -27,10 +29,10 @@ const describedBy = computed(() => {
 
 <template>
     <div>
-        <label :for="id" class="mb-1.5 block text-sm font-medium text-slate-700">
+        <label :for="id" class="mb-1 block text-sm font-medium text-text">
             {{ label }}
-            <span v-if="required" class="text-accent-600" aria-hidden="true">*</span>
-            <span v-if="optional" class="font-normal text-slate-400">(optional)</span>
+            <span v-if="required" class="text-danger-fg" aria-hidden="true">*</span>
+            <span v-if="optional" class="font-normal text-text-muted">(optional)</span>
         </label>
 
         <textarea
@@ -43,22 +45,16 @@ const describedBy = computed(() => {
             :placeholder="placeholder ?? undefined"
             :aria-invalid="!!error || undefined"
             :aria-describedby="describedBy"
-            class="block w-full rounded-lg border bg-white px-4 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 transition-colors duration-200 focus:outline-none focus:ring-2"
-            :class="error
-                ? 'border-accent-400 focus:border-accent-500 focus:ring-accent-200'
-                : 'border-slate-300 focus:border-brand-500 focus:ring-brand-100'"
+            class="form-control block w-full px-3 py-2 placeholder:text-text-muted/70"
         />
 
-        <div class="mt-1.5 flex items-start justify-between gap-3">
-            <p v-if="error" :id="`${id}-error`" class="text-sm text-accent-600" role="alert">
-                {{ error }}
-            </p>
-            <p v-else-if="hint" :id="`${id}-hint`" class="text-sm text-slate-500">
-                {{ hint }}
-            </p>
+        <!-- The kit's error and helper lines, with the character count beside them. -->
+        <div class="flex items-start justify-between gap-3">
+            <InputError v-if="error" :id="`${id}-error`" :message="error" />
+            <HelperText v-else-if="hint" :id="`${id}-hint`">{{ hint }}</HelperText>
             <span v-else />
 
-            <span v-if="maxlength" class="shrink-0 text-xs tabular-nums text-slate-400">
+            <span v-if="maxlength" class="mt-1 shrink-0 text-xs tabular-nums text-text-muted">
                 {{ model.length }} / {{ maxlength }}
             </span>
         </div>

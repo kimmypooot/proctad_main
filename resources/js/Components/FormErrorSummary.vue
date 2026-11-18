@@ -52,12 +52,12 @@ const heading = computed(() =>
             <li v-for="entry in entries" :key="entry.key">
                 <button
                     type="button"
-                    class="text-left font-medium underline underline-offset-2 hover:no-underline"
+                    class="text-left font-medium text-text underline underline-offset-2 hover:no-underline focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
                     @click="focusFirstError({ [entry.key]: entry.message })"
                 >
                     {{ entry.label }}
                 </button>
-                <span class="text-accent-700"> — {{ entry.message }}</span>
+                <span class="text-danger-fg"> — {{ entry.message }}</span>
             </li>
         </ul>
     </BaseAlert>

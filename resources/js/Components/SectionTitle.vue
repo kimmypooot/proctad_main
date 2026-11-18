@@ -1,5 +1,5 @@
 <script setup>
-import AppIcon from './AppIcon.vue';
+import Icon from '@cscro8/ui/Components/UI/Icon.vue';
 
 defineProps({
     icon: { type: String, required: true },
@@ -8,8 +8,11 @@ defineProps({
 </script>
 
 <template>
-    <div class="flex items-center gap-2">
-        <AppIcon :name="icon" class="h-5 w-5 text-brand-600" />
-        <h2 class="text-base font-semibold text-slate-900">{{ label }}</h2>
+    <!-- The kit Card's section heading: the icon in a brand-tinted chip. -->
+    <div class="flex items-center gap-2.5">
+        <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-info-bg text-link ring-1 ring-inset ring-info-border" aria-hidden="true">
+            <Icon :name="icon" size="sm" />
+        </span>
+        <h2 class="text-base font-semibold text-text">{{ label }}</h2>
     </div>
 </template>

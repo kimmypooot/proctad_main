@@ -1,17 +1,26 @@
 <script setup>
+import { computed } from 'vue';
 import { Link } from '@inertiajs/vue3';
-import AppIcon from './AppIcon.vue';
+import Icon from '@cscro8/ui/Components/UI/Icon.vue';
+import { useCountUp } from '@cscro8/ui/Composables/useCountUp.js';
 
+/**
+ * A stat in the shared kit's look (@cscro8/ui StatTile): a flat bordered
+ * card, a small uppercase label, one big number that counts up on arrival,
+ * and a tinted icon chip with a hairline ring that grows a little on hover.
+ * PROCTAD's options are kept — the compact single row, the borderless cell,
+ * the hint line, the whole card as a link (with the kit's interactive lift).
+ */
 const props = defineProps({
     label: { type: String, required: true },
     value: { type: [String, Number], default: null },
     icon: { type: String, default: null },
     hint: { type: String, default: null },
-    /** Set false for a stat rendered as a plain grid cell inside a shared bordered container (e.g. a stats row within a card). */
+    /** Set false for a stat rendered as a plain grid cell inside a shared bordered container. */
     bordered: { type: Boolean, default: true },
     /** Single-row layout: icon on the left, label + value stacked to its right. */
     compact: { type: Boolean, default: false },
-    /** Tints the icon chip and top accent bar. Purely decorative — doesn't change meaning. */
+    /** Tints the icon chip. Decorative — doesn't change meaning. */
     accent: {
         type: String,
         default: 'brand',
@@ -23,21 +32,21 @@ const props = defineProps({
 
 const rootTag = props.href ? Link : 'div';
 
-const chipClasses = {
-    brand: 'bg-brand-50 text-brand-600',
-    emerald: 'bg-emerald-50 text-emerald-600',
-    amber: 'bg-amber-50 text-amber-600',
-    accent: 'bg-accent-50 text-accent-600',
-    slate: 'bg-slate-100 text-slate-500',
+const chip = {
+    brand: 'bg-info-bg text-link',
+    emerald: 'bg-success-bg text-success-fg',
+    amber: 'bg-warning-bg text-warning-fg',
+    accent: 'bg-danger-bg text-danger-fg',
+    slate: 'bg-surface-muted text-text-muted',
 };
 
-const barClasses = {
-    brand: 'bg-brand-500',
-    emerald: 'bg-emerald-500',
-    amber: 'bg-amber-500',
-    accent: 'bg-accent-500',
-    slate: 'bg-slate-300',
-};
+// Numbers count up; anything else ("2.50 days", "—") shows as given.
+const counted = useCountUp(() => (typeof props.value === 'number' ? props.value : 0));
+const shown = computed(() => (typeof props.value === 'number' ? counted.value : props.value));
+
+const surface = computed(() => (props.bordered
+    ? ['rounded-lg border border-border bg-surface', props.href ? 'card-interactive' : '']
+    : ''));
 </script>
 
 <template>
@@ -45,16 +54,16 @@ const barClasses = {
         :is="rootTag"
         v-if="compact"
         :href="href ?? undefined"
-        class="flex items-center gap-3"
-        :class="bordered ? ['rounded-xl border border-slate-200 bg-white p-4', href ? 'transition-colors duration-200 hover:border-brand-300' : ''] : ''"
+        class="group/tile flex items-center gap-3"
+        :class="[surface, bordered ? 'p-4' : '']"
     >
-        <span v-if="icon" class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg" :class="chipClasses[accent]">
-            <AppIcon :name="icon" class="h-5 w-5" />
+        <span v-if="icon" class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg ring-1 ring-inset ring-current/15 transition-transform duration-200 ease-standard group-hover/tile:scale-110 motion-reduce:transition-none" :class="chip[accent]" aria-hidden="true">
+            <Icon :name="icon" />
         </span>
         <div class="min-w-0">
-            <p class="truncate text-xs font-medium uppercase tracking-wide text-slate-400">{{ label }}</p>
-            <p class="text-lg font-bold tracking-tight text-slate-900">
-                <slot>{{ value }}</slot>
+            <p class="truncate text-xs font-semibold uppercase tracking-wide text-text-muted">{{ label }}</p>
+            <p class="text-lg font-bold tabular-nums text-text">
+                <slot>{{ shown }}</slot>
             </p>
         </div>
     </component>
@@ -63,23 +72,20 @@ const barClasses = {
         :is="rootTag"
         v-else
         :href="href ?? undefined"
-        class="group relative block overflow-hidden"
-        :class="bordered ? 'rounded-xl border border-slate-200 bg-white p-5 transition-shadow duration-200 hover:shadow-md' : ''"
+        class="group/tile block h-full"
+        :class="[surface, bordered ? 'p-4' : '']"
     >
-        <span v-if="bordered" class="absolute inset-x-0 top-0 h-1" :class="barClasses[accent]" aria-hidden="true" />
-        <div class="flex items-center justify-between">
-            <p class="text-xs font-medium uppercase tracking-wide text-slate-400">{{ label }}</p>
-            <span
-                v-if="icon"
-                class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg transition-transform duration-200 group-hover:scale-105"
-                :class="chipClasses[accent]"
-            >
-                <AppIcon :name="icon" class="h-5 w-5" />
+        <div class="flex items-start justify-between gap-3">
+            <div class="min-w-0">
+                <p class="text-xs font-semibold uppercase tracking-wide text-text-muted">{{ label }}</p>
+                <p class="mt-1 text-3xl font-bold tabular-nums text-text">
+                    <slot>{{ shown }}</slot>
+                </p>
+                <p v-if="hint" class="mt-1 text-xs text-text-muted">{{ hint }}</p>
+            </div>
+            <span v-if="icon" class="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg ring-1 ring-inset ring-current/15 transition-transform duration-200 ease-standard group-hover/tile:scale-110 motion-reduce:transition-none" :class="chip[accent]" aria-hidden="true">
+                <Icon :name="icon" />
             </span>
         </div>
-        <p class="mt-2 text-2xl font-bold tracking-tight text-slate-900">
-            <slot>{{ value }}</slot>
-        </p>
-        <p v-if="hint" class="mt-1 text-xs text-slate-400">{{ hint }}</p>
     </component>
 </template>

@@ -40,6 +40,11 @@
     {{-- Font preconnect for performance --}}
     <link rel="preconnect" href="https://fonts.bunny.net" crossorigin>
 
+    {{-- The saved light/dark/system choice, applied before first paint so the
+         page never flashes the wrong theme. Mirrors applyTheme() in
+         @cscro8/ui/theme (resources/js/Composables/useTheme.js). --}}
+    <script nonce="{{ Illuminate\Support\Facades\Vite::cspNonce() }}">(function(){try{var t=localStorage.getItem('proctad-theme');var d=t==='dark'||(t==='system'&&window.matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.setAttribute('data-theme',d?'dark':'light');}catch(e){}})();</script>
+
     {{ Illuminate\Support\Facades\Vite::fonts() }}
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @inertiaHead
@@ -76,7 +81,7 @@
          the structured data is silently dropped. See SecurityHeaders. --}}
     <script type="application/ld+json" nonce="{{ Illuminate\Support\Facades\Vite::cspNonce() }}">{{ json_encode($orgSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT) }}</script>
 </head>
-<body class="font-sans antialiased text-slate-800 bg-white">
+<body class="font-sans antialiased text-text bg-surface">
     @include('partials.imis-boot', ['system' => 'ProCTAD', 'office' => 'Regional Office VIII', 'opening' => ($page['component'] ?? null) === 'Auth/ImisSso'])
     @inertia
 </body>

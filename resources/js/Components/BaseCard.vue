@@ -3,14 +3,12 @@ import { computed } from 'vue';
 import { Link } from '@inertiajs/vue3';
 
 /**
- * The canonical app surface: `rounded-xl border border-slate-200 bg-white`
- * (the "surface" radius from app.css §Design system conventions). This string
- * was hand-repeated ~127 times across the dashboard app; BaseCard is the single
- * home for it so panels, list cards, and section wrappers stay in lockstep.
- *
- * Padding is a prop rather than baked in so callers that need a flush surface
- * (e.g. a card that only wraps a table, or one with its own header/footer bands)
- * can opt out. Extra classes passed by the caller fall through to the root.
+ * PROCTAD's card in the shared kit's look (@cscro8/ui Card): flat — a
+ * hairline border on the surface, no shadow — and, when it opens something,
+ * the kit's `card-interactive` lift. Kept as PROCTAD's own component because
+ * pages rely on what the kit's Card does not offer: a padding choice
+ * (including none, for a card that only wraps a table) and the whole card as
+ * a link. The header and footer slots follow the kit's spacing.
  */
 const props = defineProps({
     padding: {
@@ -18,45 +16,38 @@ const props = defineProps({
         default: 'md',
         validator: (v) => ['none', 'sm', 'md', 'lg'].includes(v),
     },
-    /** Adds the interactive hover treatment used by linkable cards. Implied when `href` is set. */
+    /** Adds the interactive hover treatment. Implied when `href` is set. */
     hover: { type: Boolean, default: false },
-    /** When set, the whole card becomes an Inertia link (mirrors StatCard). */
+    /** When set, the whole card becomes an Inertia link. */
     href: { type: String, default: null },
     /** Use a plain <a> for external/download links instead of an Inertia visit. */
     external: { type: Boolean, default: false },
 });
 
-const paddings = {
-    none: '',
-    sm: 'p-4',
-    md: 'p-6',
-    lg: 'p-8',
-};
+const paddings = { none: '', sm: 'p-4', md: 'p-5', lg: 'p-6' };
 
 const tag = computed(() => {
     if (!props.href) return 'div';
     return props.external ? 'a' : Link;
 });
 
-const isInteractive = computed(() => props.hover || props.href !== null);
-
 const classes = computed(() => [
-    'rounded-xl border border-slate-200 bg-white',
+    'rounded-lg border border-border bg-surface',
     paddings[props.padding],
-    isInteractive.value ? 'transition-shadow duration-200 hover:border-brand-300 hover:shadow-md' : '',
+    props.hover || props.href !== null ? 'card-interactive' : '',
     props.href ? 'block' : '',
 ]);
 </script>
 
 <template>
     <component :is="tag" :href="href ?? undefined" :class="classes">
-        <div v-if="$slots.header" class="mb-4 border-b border-slate-100 pb-4">
+        <div v-if="$slots.header" class="mb-4">
             <slot name="header" />
         </div>
 
         <slot />
 
-        <div v-if="$slots.footer" class="mt-4 border-t border-slate-100 pt-4">
+        <div v-if="$slots.footer" class="mt-4 border-t border-border pt-4">
             <slot name="footer" />
         </div>
     </component>

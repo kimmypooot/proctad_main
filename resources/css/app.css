@@ -1,4 +1,10 @@
 @import 'tailwindcss';
+/*
+ * The CSC RO VIII design system — semantic tokens, the dark theme, motion and
+ * the shared utilities — comes from @cscro8/ui (../csc-ui), shared with IMIS,
+ * the hub. Change the look there, not here. See DESIGN_ADAPTATION_AUDIT.md.
+ */
+@import '@cscro8/ui/tokens.css';
 /* The IMIS loading screens, shared by every system under IMIS. */
 @import './imis-loading.css';
 
@@ -6,64 +12,47 @@
 @source '../../storage/framework/views/*.php';
 
 /*
- * Design system conventions (documented, not enforced by config — see FRONTEND_AUDIT.md §9):
+ * Conventions are the kit's (each is documented where it is defined in
+ * @cscro8/ui/tokens.css):
  *
- * Border radius:
- *   rounded-lg   — controls: buttons, inputs, pagination items, icon-chrome buttons, banners (BaseAlert)
- *   rounded-xl   — surfaces: cards, panels, modal bodies, ID cards
- *   rounded-full — pills: badges, avatars, toggle switches
+ *   Colour     semantic tokens — text-text / text-text-muted, bg-surface /
+ *              bg-surface-muted, border-border (cards) / border-border-strong
+ *              (form controls), bg-primary, text-link, and the feedback sets
+ *              success · warning · danger · info (-bg, -border, -fg for text).
+ *              They follow the dark theme; raw palette classes do not.
+ *              Brand red (`accent`) is decoration only — text and fills that
+ *              mean "danger" use `danger`, which meets AA.
+ *   Elevation  flat: containers take a border, not a shadow. Floating layers
+ *              only: shadow-menu (menus, popovers), shadow-modal (dialogs),
+ *              shadow-sheen on filled buttons.
+ *   Type       the Tailwind scale plus text-2xs, text-compact, text-stat — no
+ *              arbitrary text-[…] sizes.
+ *   Layers     z-tooltip, z-dialog, z-toast above the numeric z-10…z-50.
+ *   Motion     animate-fade-in / rise / pop / shake / breathe / ping-soft /
+ *              indeterminate / dash, the `stagger`, `card-interactive` and
+ *              `ripple` utilities, one easing (ease-standard). Reduced motion
+ *              is honoured globally.
+ *   Focus      the kit's focus-visible outline (dark-aware). Do not add
+ *              focus:ring-* to controls.
  *
- * Shadow / elevation:
- *   shadow-sm  — buttons (primary/accent/white variants), scrolled sticky nav
- *   shadow-md  — ID cards, button hover
- *   shadow-lg  — dropdowns (notifications, account menu), mobile nav panel, toasts
- *   shadow-xl  — modal surface (BaseModal)
- *   Hover feedback is colour + elevation only. No scale/translate on controls:
- *   transforms re-rasterize label text and nudge neighbours in a flex row.
+ * TRANSITION (phases 1–4): pages still use the raw palette below (brand-*,
+ * accent-*, slate-*…), which does not follow the dark theme. The page sweep
+ * (phase 4) moves them to the semantic tokens; until it is done the theme
+ * stays light — there is no switch yet.
  *
- * Type scale:
- *   text-xs   — badges, table column headers, timestamps, counts. NEVER body copy;
- *               12px is below what a good part of our user base reads comfortably.
- *   text-sm   — default UI text: form labels, table cells, buttons, controls
- *   text-base — page body copy, modal prose, empty-state descriptions
- *   text-lg+  — headings only
- *
- * Spacing rhythm:
- *   gap-2 / gap-3        — within one control group (icon + label, button cluster)
- *   gap-4                — between fields in a form
- *   space-y-6            — between cards/panels down a page
- *   px-4 sm:px-6 lg:px-8 — page gutters; never a bare `px-6`, it crowds small phones
- *
- * Touch targets:
- *   Interactive controls are >= 40px on touch, and may tighten to 32px from `sm` up
- *   (see IconButton). Buttons carry a min-height rather than relying on padding.
- *
- * Icons:
- *   Always via AppIcon, which scales stroke weight to render size. Icon-only
- *   controls need a visible text label at touch widths — Tooltip is hover/focus
- *   only and never fires on a touchscreen.
- *
- * Focus:
- *   The `:focus-visible` rule below is the single focus indicator. Do NOT add
- *   `focus:ring-*` to controls — it duplicates that outline and, unlike it,
- *   also fires on mouse click.
- *
- * Checkboxes:
- *   CheckboxInput for "checkbox + explanatory text" form fields — it owns the
- *   label association and error slot. Row-selection checkboxes in tables are a
- *   different control (no label, no error, an `aria-label` naming the row) and
- *   stay raw markup:
- *     h-4 w-4 rounded border-slate-300 text-brand-600 accent-brand-600
- *   swapping in `accent-*` when the selection feeds a destructive bulk action.
+ * PROCTAD's own, beyond the kit: Touch targets — interactive controls are
+ * >= 40px on touch and may tighten to 32px from `sm` up (IconButton). Icon-only
+ * controls need a visible label at touch widths (Tooltip never fires on touch).
  */
 
 @theme {
-    /* Typography — Poppins (primary) + Playfair Display (accent serif for pull-quotes, ROP branding) */
-    --font-sans: 'Poppins', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
+    /* Playfair Display — the public site's accent serif (pull-quotes). The app
+       itself is Poppins only, as IMIS is. */
     --font-serif: 'Playfair Display', ui-serif, Georgia, Cambria, 'Times New Roman', Times, serif;
 
-    /* Brand — CSC RO VIII */
+    /* TRANSITION — the raw brand palettes pages still use (see above). brand-600
+       and accent-500 are the kit's csc-blue and csc-red. Removed once phase 4
+       has moved every page to the semantic tokens. */
     --color-brand-50: #eef0fb;
     --color-brand-100: #dde1f6;
     --color-brand-200: #b9c0ec;
@@ -87,7 +76,8 @@
     --color-accent-800: #7e0c14;
     --color-accent-900: #5c090f;
 
-    /* Gold — CSC seal accent */
+    /* Gold — the CSC seal accent. A PROCTAD extension the kit does not carry;
+       kept on purpose (owner decision, 2026-11-18). */
     --color-gold-50: #faf6eb;
     --color-gold-100: #f2e9c9;
     --color-gold-200: #e8d7a0;
@@ -99,23 +89,13 @@
     --color-gold-800: #7d6220;
     --color-gold-900: #5f4919;
 
-    /* Motion */
-    --animate-fade-in: fade-in 0.25s ease-out both;
-    --animate-fade-up: fade-up 0.3s ease-out both;
-
-    @keyframes fade-in {
-        from { opacity: 0; }
-        to { opacity: 1; }
-    }
-
-    @keyframes fade-up {
-        from { opacity: 0; transform: translateY(12px); }
-        to { opacity: 1; transform: translateY(0); }
-    }
-
+    /* Motion PROCTAD adds to the kit's set: the public site's section entries.
+       `fade-up` is the kit's `rise` under its older name, kept until the page
+       sweep renames its six uses. */
+    --animate-fade-up: rise 0.3s ease-out both;
     --animate-fade-in-left: fade-in-left 0.4s ease-out both;
     --animate-fade-in-right: fade-in-right 0.4s ease-out both;
-    --animate-scale-in: scale-in 0.35s ease-out both;
+    --animate-scale-in: pop 0.22s cubic-bezier(0.2, 0, 0, 1) both;
 
     @keyframes fade-in-left {
         from { opacity: 0; transform: translateX(-24px); }
@@ -125,11 +105,6 @@
     @keyframes fade-in-right {
         from { opacity: 0; transform: translateX(24px); }
         to { opacity: 1; transform: translateX(0); }
-    }
-
-    @keyframes scale-in {
-        from { opacity: 0; transform: scale(0.95); }
-        to { opacity: 1; transform: scale(1); }
     }
 }
 
@@ -142,48 +117,10 @@
     body {
         text-rendering: optimizeLegibility;
     }
-
-    /* Visible, consistent focus indicator for keyboard users */
-    :focus-visible {
-        outline: 2px solid var(--color-brand-600);
-        outline-offset: 2px;
-        border-radius: 2px;
-    }
-
-    ::selection {
-        background-color: var(--color-brand-600);
-        color: white;
-    }
-
-    /* iOS zooms the page in when a focused form control's font is under 16px,
-       yanking the layout around — most noticeable tapping the scanner's manual
-       entry on a phone. Enforce 16px on touch-sized viewports; desktop keeps the
-       smaller `text-sm` controls untouched. */
-    @media (max-width: 640px) {
-        input:not([type='checkbox']):not([type='radio']),
-        select,
-        textarea {
-            font-size: 16px;
-        }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-        html {
-            scroll-behavior: auto;
-        }
-
-        *,
-        *::before,
-        *::after {
-            animation-duration: 0.01ms !important;
-            animation-iteration-count: 1 !important;
-            transition-duration: 0.01ms !important;
-        }
-    }
 }
 
 @layer utilities {
-    /* Scroll-reveal helper: elements start hidden, .is-revealed fades them up. */
+    /* Scroll-reveal helper (public site): elements start hidden, .is-revealed fades them up. */
     .reveal {
         opacity: 0;
         transform: translateY(16px);
