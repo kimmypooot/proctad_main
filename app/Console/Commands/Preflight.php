@@ -117,6 +117,16 @@ class Preflight extends Command
             ? $this->recordPass('APP_KEY', 'Set')
             : $this->recordFail('APP_KEY', 'Missing — encrypted columns (including date_of_birth) cannot be read.');
 
+        // Blank and nothing errors: IMIS sign-in is simply off, and every staff
+        // member signs in with a PROCTAD password instead of through IMIS.
+        filled(config('services.imis.sso_url'))
+            ? $this->recordPass('IMIS sign-in', (string) config('services.imis.sso_url'))
+            : $this->recordFail('IMIS sign-in', 'IMIS_SSO_URL is blank — staff would sign in with PROCTAD passwords, not through IMIS.');
+
+        filled(config('services.imis.directory_url')) && filled(config('services.imis.directory_token'))
+            ? $this->recordPass('IMIS directory', 'Configured')
+            : $this->recordWarn('IMIS directory', 'IMIS_DIRECTORY_URL/TOKEN not set — the Users page falls back to local accounts and proctad:register-imis-members cannot run.');
+
         // Published in .env.example before it was sanitised, so it is in the
         // git history and must be treated as known to anyone with the repo.
         config('app.key') === 'base64:gd0SfSBxVCRazK+ffmGw4JVxmeLK0GDx/ucxYUvh/0s='
