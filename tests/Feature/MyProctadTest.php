@@ -8,6 +8,8 @@ use App\Enums\EligibilityRequirement;
 use App\Enums\UserRole;
 use App\Models\ExamAssignment;
 use App\Models\Examination;
+use App\Models\ExaminationSchool;
+use App\Models\ExamRoom;
 use App\Models\FieldOffice;
 use App\Models\Member;
 use App\Models\TestingCenter;
@@ -73,14 +75,14 @@ class MyProctadTest extends TestCase
         $user = User::factory()->create(['role' => UserRole::Member]);
         $member = Member::factory()->create(['field_office_id' => $office->id, 'user_id' => $user->id]);
         $otherMember = Member::factory()->create(['field_office_id' => $office->id]);
-        $exam = \App\Models\Examination::factory()->create();
+        $exam = Examination::factory()->create();
 
-        \App\Models\ExamAssignment::factory()->create([
+        ExamAssignment::factory()->create([
             'examination_id' => $exam->id,
             'member_id' => $member->id,
             'field_office_id' => $office->id,
         ]);
-        \App\Models\ExamAssignment::factory()->create([
+        ExamAssignment::factory()->create([
             'examination_id' => $exam->id,
             'member_id' => $otherMember->id,
             'field_office_id' => $office->id,
@@ -116,7 +118,7 @@ class MyProctadTest extends TestCase
      * advance — and it stays visible on the record afterwards. The withheld value
      * must be absent from the payload, not merely hidden in the template.
      *
-     * @return array{0: \App\Models\User, 1: \App\Models\ExamAssignment}
+     * @return array{0: User, 1: ExamAssignment}
      */
     private function assignmentWithRoom(string $examDate, ?string $scannedAt): array
     {
@@ -124,15 +126,15 @@ class MyProctadTest extends TestCase
         $user = User::factory()->create(['role' => UserRole::Member]);
         $member = Member::factory()->create(['field_office_id' => $office->id, 'user_id' => $user->id]);
 
-        $examination = \App\Models\Examination::factory()->create(['exam_date' => $examDate]);
-        $venue = \App\Models\ExaminationSchool::factory()->create(['examination_id' => $examination->id]);
-        $room = \App\Models\ExamRoom::factory()->create([
+        $examination = Examination::factory()->create(['exam_date' => $examDate]);
+        $venue = ExaminationSchool::factory()->create(['examination_id' => $examination->id]);
+        $room = ExamRoom::factory()->create([
             'examination_school_id' => $venue->id,
             'room_number' => 'Room-007',
             'designation' => null,
         ]);
 
-        $assignment = \App\Models\ExamAssignment::factory()->create([
+        $assignment = ExamAssignment::factory()->create([
             'member_id' => $member->id,
             'examination_id' => $examination->id,
             'examination_school_id' => $venue->id,

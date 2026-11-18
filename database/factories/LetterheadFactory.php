@@ -2,10 +2,11 @@
 
 namespace Database\Factories;
 
+use App\Models\Letterhead;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * @extends Factory<\App\Models\Letterhead>
+ * @extends Factory<Letterhead>
  */
 class LetterheadFactory extends Factory
 {

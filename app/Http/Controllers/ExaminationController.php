@@ -251,7 +251,7 @@ class ExaminationController extends Controller
 
         // Whichever designations carry a room slot, so a custom one is pooled and
         // placed here exactly like the built-in three.
-        $roomRoles = array_column(DesignationRegistry::roomDesignations(), "key");
+        $roomRoles = array_column(DesignationRegistry::roomDesignations(), 'key');
 
         // Room-role assignments for the venue breakdown/staffing below are
         // intentionally NOT filtered by the assignment's own field_office_id
@@ -421,7 +421,7 @@ class ExaminationController extends Controller
 
         // Whichever designations carry a room slot, so a custom one is pooled and
         // placed here exactly like the built-in three.
-        $roomRoles = array_column(DesignationRegistry::roomDesignations(), "key");
+        $roomRoles = array_column(DesignationRegistry::roomDesignations(), 'key');
 
         $venues = $examination->venues()
             ->with('school:id,name', 'rooms')

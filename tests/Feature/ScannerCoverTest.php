@@ -7,6 +7,7 @@ use App\Enums\UserRole;
 use App\Models\ExamAssignment;
 use App\Models\Examination;
 use App\Models\ExaminationSchool;
+use App\Models\ExamRoom;
 use App\Models\FieldOffice;
 use App\Models\Member;
 use App\Models\ScannerSession;
@@ -232,8 +233,8 @@ class ScannerCoverTest extends TestCase
     {
         $session = $this->link();
 
-        $roomA = \App\Models\ExamRoom::create(['examination_school_id' => $this->venue->id, 'room_number' => '101', 'capacity' => 25]);
-        $roomB = \App\Models\ExamRoom::create(['examination_school_id' => $this->venue->id, 'room_number' => '102', 'capacity' => 25]);
+        $roomA = ExamRoom::create(['examination_school_id' => $this->venue->id, 'room_number' => '101', 'capacity' => 25]);
+        $roomB = ExamRoom::create(['examination_school_id' => $this->venue->id, 'room_number' => '102', 'capacity' => 25]);
 
         // One Supervising Examiner anchors the group (room 101) and covers both.
         $se = $this->roomSeat(ExamRole::SupervisingExaminer, $roomA);
@@ -264,7 +265,7 @@ class ScannerCoverTest extends TestCase
             });
     }
 
-    private function roomSeat(ExamRole $role, \App\Models\ExamRoom $room): ExamAssignment
+    private function roomSeat(ExamRole $role, ExamRoom $room): ExamAssignment
     {
         $seat = $this->seat($role);
         $seat->update(['exam_room_id' => $room->id]);

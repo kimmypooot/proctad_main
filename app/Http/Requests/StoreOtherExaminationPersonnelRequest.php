@@ -3,7 +3,6 @@
 namespace App\Http\Requests;
 
 use App\Enums\PersonnelType;
-use App\Enums\UserRole;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;

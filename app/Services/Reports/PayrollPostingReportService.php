@@ -5,8 +5,8 @@ namespace App\Services\Reports;
 use App\Enums\AssignmentStatus;
 use App\Enums\PayeeType;
 use App\Models\ExamAssignment;
-use App\Models\ExaminationSchool;
 use App\Models\Examination;
+use App\Models\ExaminationSchool;
 use App\Models\FeeSchedule;
 use App\Models\OepAssignment;
 use App\Models\Signatory;
@@ -39,9 +39,7 @@ class PayrollPostingReportService
 
     private const COLUMNS = ['A', 'B', 'C', 'D'];
 
-    public function __construct(private readonly TemplateExcelService $excel)
-    {
-    }
+    public function __construct(private readonly TemplateExcelService $excel) {}
 
     /**
      * @return array{blocking: string[], warnings: string[]}

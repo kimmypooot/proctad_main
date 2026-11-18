@@ -8,6 +8,4 @@ namespace App\Services\Reports;
  * user-facing message; controllers catch it and flash it back rather than
  * letting it surface as a 500.
  */
-class ReportPreconditionException extends \RuntimeException
-{
-}
+class ReportPreconditionException extends \RuntimeException {}

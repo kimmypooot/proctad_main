@@ -31,7 +31,6 @@ class User extends Authenticatable
     /** @use HasFactory<UserFactory> */
     use Auditable, HasFactory, Notifiable;
 
-
     /**
      * Get the attributes that should be cast.
      *
@@ -62,6 +61,7 @@ class User extends Authenticatable
             && $this->role !== UserRole::SuperAdmin
             && ($this->role->isStaff() || $this->imis_user_id !== null);
     }
+
     public function fieldOffice(): BelongsTo
     {
         return $this->belongsTo(FieldOffice::class);

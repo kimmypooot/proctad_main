@@ -5,6 +5,7 @@ namespace App\Console\Commands;
 use App\Enums\CertificateStatus;
 use App\Models\Certificate;
 use App\Models\Signatory;
+use App\Notifications\CertificateReissued;
 use App\Services\CertificateService;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Storage;
@@ -65,7 +66,7 @@ class BackfillCertificateSignatures extends Command
 
                 if ($this->option('notify')) {
                     $certificate->loadMissing('member.user');
-                    $certificate->member?->user?->notify(new \App\Notifications\CertificateReissued($certificate));
+                    $certificate->member?->user?->notify(new CertificateReissued($certificate));
                 }
             }
 

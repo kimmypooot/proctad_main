@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Enums\AssignmentStatus;
 use App\Enums\CertificateType;
 use App\Enums\UserRole;
 use App\Models\Certificate;
@@ -99,7 +100,7 @@ class NotificationTest extends TestCase
         $otherFoAdmin = User::factory()->create(['role' => UserRole::FoAdmin]);
         $assignment = ExamAssignment::factory()->create([
             'field_office_id' => $fo->id,
-            'status' => \App\Enums\AssignmentStatus::Pending,
+            'status' => AssignmentStatus::Pending,
         ]);
 
         $url = URL::temporarySignedRoute('assignments.confirm', now()->addDays(7), ['assignment' => $assignment->id]);
@@ -118,7 +119,7 @@ class NotificationTest extends TestCase
         $foAdmin = User::factory()->create(['role' => UserRole::FoAdmin, 'field_office_id' => $fo->id]);
         $assignment = ExamAssignment::factory()->create([
             'field_office_id' => $fo->id,
-            'status' => \App\Enums\AssignmentStatus::Pending,
+            'status' => AssignmentStatus::Pending,
         ]);
 
         $url = URL::temporarySignedRoute('assignments.confirm', now()->addDays(7), ['assignment' => $assignment->id]);

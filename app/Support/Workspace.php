@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use App\Models\User;
 use Illuminate\Http\Request;
 
 /**
@@ -58,7 +59,7 @@ class Workspace
     /**
      * Whether to offer the switcher at all — staff who hold an accreditation.
      */
-    public static function availableTo(?\App\Models\User $user): bool
+    public static function availableTo(?User $user): bool
     {
         return $user !== null
             && (bool) $user->role?->isStaff()

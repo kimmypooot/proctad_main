@@ -10,6 +10,7 @@ use App\Models\ExamAssignment;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Storage;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 /**
@@ -32,7 +33,7 @@ class SecurityHeadersTest extends TestCase
         ];
     }
 
-    #[\PHPUnit\Framework\Attributes\DataProvider('expectedHeaders')]
+    #[DataProvider('expectedHeaders')]
     public function test_public_pages_carry_the_header(string $header, string $value): void
     {
         $this->get('/')->assertOk()->assertHeader($header, $value);

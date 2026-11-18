@@ -7,6 +7,7 @@ use App\Models\Evaluation;
 use App\Models\ExamAssignment;
 use App\Models\Examination;
 use App\Models\FieldOffice;
+use App\Support\EvaluationCriteria;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
@@ -96,7 +97,7 @@ class EvaluationMonitoringController extends Controller
 
         return Inertia::render('EvaluationMonitoring/Show', [
             'evaluation' => $evaluation,
-            'criteria' => \App\Support\EvaluationCriteria::toArray(),
+            'criteria' => EvaluationCriteria::toArray(),
         ]);
     }
 

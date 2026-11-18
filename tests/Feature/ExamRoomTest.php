@@ -3,8 +3,11 @@
 namespace Tests\Feature;
 
 use App\Enums\UserRole;
+use App\Http\Middleware\HandleInertiaRequests;
+use App\Models\ExamAssignment;
 use App\Models\ExaminationSchool;
 use App\Models\ExamRoom;
+use App\Models\Member;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -37,15 +40,15 @@ class ExamRoomTest extends TestCase
         $venue = ExaminationSchool::factory()->create();
         $rooms = collect();
         for ($i = 1; $i <= 6; $i++) {
-            $rooms->push(\App\Models\ExamRoom::factory()->create([
+            $rooms->push(ExamRoom::factory()->create([
                 'examination_school_id' => $venue->id,
                 'room_number' => sprintf('Room-%03d', $i),
             ]));
         }
         $anchorRoom = $rooms->first();
-        $supervisor = \App\Models\Member::factory()->create(['first_name' => 'Juan', 'middle_name' => null, 'suffix' => null, 'last_name' => 'Dela Cruz']);
+        $supervisor = Member::factory()->create(['first_name' => 'Juan', 'middle_name' => null, 'suffix' => null, 'last_name' => 'Dela Cruz']);
 
-        \App\Models\ExamAssignment::factory()->create([
+        ExamAssignment::factory()->create([
             'examination_id' => $venue->examination_id,
             'examination_school_id' => $venue->id,
             'exam_room_id' => $anchorRoom->id,
@@ -54,7 +57,7 @@ class ExamRoomTest extends TestCase
             'status' => 'confirmed',
         ]);
         // Declined Proctor in room 2 — must not count as staffed.
-        \App\Models\ExamAssignment::factory()->create([
+        ExamAssignment::factory()->create([
             'examination_id' => $venue->examination_id,
             'examination_school_id' => $venue->id,
             'exam_room_id' => $rooms[1]->id,
@@ -164,7 +167,7 @@ class ExamRoomTest extends TestCase
         $response = $this->actingAs($this->admin())
             ->get("/venues/{$venue->id}/rooms", [
                 'X-Inertia' => 'true',
-                'X-Inertia-Version' => (string) (new \App\Http\Middleware\HandleInertiaRequests)->version(request()),
+                'X-Inertia-Version' => (string) (new HandleInertiaRequests)->version(request()),
                 'X-Inertia-Partial-Component' => 'Examinations/Rooms',
                 'X-Inertia-Partial-Data' => 'assignments,roomBreakdown,stats',
             ])

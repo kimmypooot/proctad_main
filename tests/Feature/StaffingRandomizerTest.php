@@ -9,7 +9,6 @@ use App\Models\ExamAssignment;
 use App\Models\ExaminationSchool;
 use App\Models\ExamRoom;
 use App\Models\FieldOffice;
-use App\Models\Member;
 use App\Models\School;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;

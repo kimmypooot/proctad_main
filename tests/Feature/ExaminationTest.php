@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Enums\ExamRole;
 use App\Enums\UserRole;
 use App\Models\ExamAssignment;
 use App\Models\Examination;
@@ -111,7 +112,7 @@ class ExaminationTest extends TestCase
             'examination_id' => $exam->id,
             'member_id' => Member::factory()->create(['field_office_id' => $fo->id])->id,
             'field_office_id' => $fo->id,
-            'role' => \App\Enums\ExamRole::RecChair,
+            'role' => ExamRole::RecChair,
         ]);
 
         $this->actingAs($this->staff(UserRole::EsdAdmin))

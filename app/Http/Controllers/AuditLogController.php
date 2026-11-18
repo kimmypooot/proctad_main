@@ -3,6 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Models\AuditLog;
+use App\Models\Member;
+use App\Models\MemberRequirement;
+use App\Models\Signatory;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -10,10 +14,10 @@ use Inertia\Response;
 class AuditLogController extends Controller
 {
     private const MODEL_LABELS = [
-        \App\Models\Member::class => 'Member',
-        \App\Models\MemberRequirement::class => 'Eligibility Requirement',
-        \App\Models\Signatory::class => 'Signatory',
-        \App\Models\User::class => 'User Account',
+        Member::class => 'Member',
+        MemberRequirement::class => 'Eligibility Requirement',
+        Signatory::class => 'Signatory',
+        User::class => 'User Account',
     ];
 
     public function index(Request $request): Response

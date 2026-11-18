@@ -3,10 +3,11 @@
 namespace Database\Factories;
 
 use App\Models\ExaminationSchool;
+use App\Models\ExamRoom;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * @extends Factory<\App\Models\ExamRoom>
+ * @extends Factory<ExamRoom>
  */
 class ExamRoomFactory extends Factory
 {

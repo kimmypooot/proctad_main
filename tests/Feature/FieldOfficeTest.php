@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Enums\UserRole;
 use App\Models\FieldOffice;
+use App\Models\Member;
 use App\Models\TestingCenter;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -125,7 +126,7 @@ class FieldOfficeTest extends TestCase
         $office = FieldOffice::factory()->create();
         // Members anchor the office, so deletion is refused (testing-center links
         // just detach and never block).
-        \App\Models\Member::factory()->create(['field_office_id' => $office->id]);
+        Member::factory()->create(['field_office_id' => $office->id]);
 
         $this->actingAs($admin)->delete("/field-offices/{$office->id}")
             ->assertRedirect()

@@ -12,6 +12,8 @@ use App\Models\Examination;
 use App\Models\ExaminationSchool;
 use App\Models\ExamRoom;
 use App\Models\FieldOffice;
+use App\Models\Member;
+use App\Models\School;
 use App\Models\User;
 use App\Notifications\AssignmentDeclined;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -27,7 +29,7 @@ class ExamAssignmentOverrideTest extends TestCase
         $admin = User::factory()->create(['role' => UserRole::SuperAdmin]);
         $office = FieldOffice::factory()->create();
         $exam = Examination::factory()->create(['exam_date' => now()->addWeek()]);
-        $member = \App\Models\Member::factory()->create(['field_office_id' => $office->id]);
+        $member = Member::factory()->create(['field_office_id' => $office->id]);
         $assignment = ExamAssignment::factory()->create([
             'examination_id' => $exam->id,
             'member_id' => $member->id,
@@ -36,7 +38,7 @@ class ExamAssignmentOverrideTest extends TestCase
         ]);
         $room = ExamRoom::factory()->create();
         $assignment->update(['exam_room_id' => $room->id]);
-        $newSchool = \App\Models\School::factory()->forFieldOffice($office->id)->create();
+        $newSchool = School::factory()->forFieldOffice($office->id)->create();
         $newVenue = ExaminationSchool::factory()->create(['examination_id' => $exam->id, 'school_id' => $newSchool->id]);
 
         $this->actingAs($admin)->post("/assignments/{$assignment->id}/force-reassign", [
@@ -97,7 +99,7 @@ class ExamAssignmentOverrideTest extends TestCase
 
     private function pendingAssignmentFor(FieldOffice $fo): ExamAssignment
     {
-        $member = \App\Models\Member::factory()->create(['field_office_id' => $fo->id]);
+        $member = Member::factory()->create(['field_office_id' => $fo->id]);
 
         return ExamAssignment::factory()->create([
             'examination_id' => Examination::factory()->create(['exam_date' => now()->addWeek()])->id,

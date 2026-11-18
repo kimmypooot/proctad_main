@@ -19,9 +19,7 @@ class RoomAssignmentReportService
 
     private const COLUMNS = ['B', 'C', 'D', 'E', 'F'];
 
-    public function __construct(private readonly TemplateExcelService $excel)
-    {
-    }
+    public function __construct(private readonly TemplateExcelService $excel) {}
 
     /**
      * @return array{blocking: string[], warnings: string[]}

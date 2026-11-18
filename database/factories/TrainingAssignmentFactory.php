@@ -4,10 +4,11 @@ namespace Database\Factories;
 
 use App\Models\Member;
 use App\Models\Training;
+use App\Models\TrainingAssignment;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * @extends Factory<\App\Models\TrainingAssignment>
+ * @extends Factory<TrainingAssignment>
  */
 class TrainingAssignmentFactory extends Factory
 {

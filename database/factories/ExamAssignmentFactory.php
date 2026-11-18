@@ -3,12 +3,13 @@
 namespace Database\Factories;
 
 use App\Enums\ExamRole;
+use App\Models\ExamAssignment;
 use App\Models\Examination;
 use App\Models\Member;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * @extends Factory<\App\Models\ExamAssignment>
+ * @extends Factory<ExamAssignment>
  */
 class ExamAssignmentFactory extends Factory
 {

@@ -9,6 +9,7 @@ use App\Enums\ExamRole;
 use App\Enums\PerformanceRating;
 use App\Models\Concerns\Auditable;
 use App\Models\Concerns\ScopedByTestingCenter;
+use Database\Factories\ExamAssignmentFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -26,7 +27,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 ])]
 class ExamAssignment extends Model
 {
-    /** @use HasFactory<\Database\Factories\ExamAssignmentFactory> */
+    /** @use HasFactory<ExamAssignmentFactory> */
     use Auditable, HasFactory, ScopedByTestingCenter;
 
     protected $attributes = [

@@ -2,10 +2,15 @@
 
 namespace Tests\Feature;
 
+use App\Enums\CertificateStatus;
+use App\Enums\CertificateType;
 use App\Enums\UserRole;
+use App\Models\Certificate;
+use App\Models\ExamAssignment;
 use App\Models\FieldOffice;
 use App\Models\Signatory;
 use App\Models\User;
+use App\Services\CertificateService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -156,18 +161,18 @@ class SignatoryTest extends TestCase
         ]);
         Storage::disk('local')->put('signatures/original.png', 'original-bytes');
 
-        $assignment = \App\Models\ExamAssignment::factory()->create();
-        $certificate = \App\Models\Certificate::create([
-            'type' => \App\Enums\CertificateType::Appearance,
+        $assignment = ExamAssignment::factory()->create();
+        $certificate = Certificate::create([
+            'type' => CertificateType::Appearance,
             'member_id' => $assignment->member_id,
             'field_office_id' => $assignment->field_office_id,
-            'certifiable_type' => \App\Models\ExamAssignment::class,
+            'certifiable_type' => ExamAssignment::class,
             'certifiable_id' => $assignment->id,
-            'status' => \App\Enums\CertificateStatus::Pending,
+            'status' => CertificateStatus::Pending,
             'requested_by' => $admin->id,
         ]);
 
-        app(\App\Services\CertificateService::class)->release($certificate, $admin);
+        app(CertificateService::class)->release($certificate, $admin);
 
         $this->assertSame('signatures/original.png', $certificate->fresh()->signatory_signature_path);
 

@@ -3,10 +3,15 @@
 namespace Tests\Feature;
 
 use App\Enums\UserRole;
-use App\Models\Examination;
 use App\Models\ExamAssignment;
+use App\Models\Examination;
+use App\Models\ExaminationSchool;
+use App\Models\ExamRoom;
+use App\Models\ExamType;
 use App\Models\FieldOffice;
 use App\Models\Member;
+use App\Models\School;
+use App\Models\TestingCenter;
 use App\Models\Training;
 use App\Models\TrainingAssignment;
 use App\Models\User;
@@ -77,8 +82,8 @@ class ReportTest extends TestCase
 
     public function test_reports_filter_by_year_exam_type_and_gender(): void
     {
-        $examType = \App\Models\ExamType::create(['name' => 'CSE-PPT', 'is_active' => true]);
-        $otherExamType = \App\Models\ExamType::create(['name' => 'FOE', 'is_active' => true]);
+        $examType = ExamType::create(['name' => 'CSE-PPT', 'is_active' => true]);
+        $otherExamType = ExamType::create(['name' => 'FOE', 'is_active' => true]);
 
         $exam2026 = Examination::factory()->create(['exam_date' => '2026-08-09', 'exam_type_id' => $examType->id]);
         $exam2025 = Examination::factory()->create(['exam_date' => '2025-08-09', 'exam_type_id' => $otherExamType->id]);
@@ -119,12 +124,12 @@ class ReportTest extends TestCase
     public function test_venue_readiness_reflects_room_staffing(): void
     {
         $fo = FieldOffice::factory()->create();
-        $center = \App\Models\TestingCenter::factory()->forFieldOffice($fo)->create(['name' => 'Tacloban City']);
-        $school = \App\Models\School::create(['testing_center_id' => $center->id, 'name' => 'Test School', 'is_active' => true]);
+        $center = TestingCenter::factory()->forFieldOffice($fo)->create(['name' => 'Tacloban City']);
+        $school = School::create(['testing_center_id' => $center->id, 'name' => 'Test School', 'is_active' => true]);
         $exam = Examination::factory()->create();
-        $venue = \App\Models\ExaminationSchool::create(['examination_id' => $exam->id, 'school_id' => $school->id, 'is_active' => true]);
-        $room1 = \App\Models\ExamRoom::create(['examination_school_id' => $venue->id, 'room_number' => '1', 'capacity' => 30]);
-        \App\Models\ExamRoom::create(['examination_school_id' => $venue->id, 'room_number' => '2', 'capacity' => 30]);
+        $venue = ExaminationSchool::create(['examination_id' => $exam->id, 'school_id' => $school->id, 'is_active' => true]);
+        $room1 = ExamRoom::create(['examination_school_id' => $venue->id, 'room_number' => '1', 'capacity' => 30]);
+        ExamRoom::create(['examination_school_id' => $venue->id, 'room_number' => '2', 'capacity' => 30]);
 
         ExamAssignment::factory()->create([
             'examination_id' => $exam->id,

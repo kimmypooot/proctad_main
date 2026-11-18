@@ -3,8 +3,13 @@
 namespace Tests\Feature;
 
 use App\Enums\UserRole;
+use App\Models\ExamAssignment;
+use App\Models\Examination;
+use App\Models\ExaminationSchool;
+use App\Models\ExamRoom;
 use App\Models\FieldOffice;
 use App\Models\Member;
+use App\Models\School;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -52,8 +57,8 @@ class ScannerTest extends TestCase
     {
         $office = FieldOffice::create(['name' => 'Leyte Field Office', 'code' => 'LEY']);
         $member = Member::factory()->create(['field_office_id' => $office->id]);
-        $exam = \App\Models\Examination::factory()->create();
-        $assignment = \App\Models\ExamAssignment::factory()->create([
+        $exam = Examination::factory()->create();
+        $assignment = ExamAssignment::factory()->create([
             'examination_id' => $exam->id,
             'member_id' => $member->id,
             'field_office_id' => $office->id,
@@ -78,18 +83,18 @@ class ScannerTest extends TestCase
     {
         $office = FieldOffice::create(['name' => 'Leyte Field Office', 'code' => 'LEY']);
         $member = Member::factory()->create(['field_office_id' => $office->id]);
-        $exam = \App\Models\Examination::factory()->create();
-        $school = \App\Models\School::factory()->create(['name' => 'Leyte National High School']);
-        $venue = \App\Models\ExaminationSchool::factory()->create([
+        $exam = Examination::factory()->create();
+        $school = School::factory()->create(['name' => 'Leyte National High School']);
+        $venue = ExaminationSchool::factory()->create([
             'examination_id' => $exam->id,
             'school_id' => $school->id,
         ]);
-        $room = \App\Models\ExamRoom::factory()->create([
+        $room = ExamRoom::factory()->create([
             'examination_school_id' => $venue->id,
             'room_number' => 'Room-07',
             'designation' => 'Professional',
         ]);
-        \App\Models\ExamAssignment::factory()->create([
+        ExamAssignment::factory()->create([
             'examination_id' => $exam->id,
             'member_id' => $member->id,
             'field_office_id' => $office->id,
@@ -123,14 +128,14 @@ class ScannerTest extends TestCase
     {
         $office = FieldOffice::create(['name' => 'Leyte Field Office', 'code' => 'LEY']);
         $member = Member::factory()->create(['field_office_id' => $office->id]);
-        $exam = \App\Models\Examination::factory()->create();
-        $school = \App\Models\School::factory()->create(['name' => 'Leyte National High School']);
-        $assignedVenue = \App\Models\ExaminationSchool::factory()->create([
+        $exam = Examination::factory()->create();
+        $school = School::factory()->create(['name' => 'Leyte National High School']);
+        $assignedVenue = ExaminationSchool::factory()->create([
             'examination_id' => $exam->id,
             'school_id' => $school->id,
         ]);
-        $otherVenue = \App\Models\ExaminationSchool::factory()->create(['examination_id' => $exam->id]);
-        $assignment = \App\Models\ExamAssignment::factory()->create([
+        $otherVenue = ExaminationSchool::factory()->create(['examination_id' => $exam->id]);
+        $assignment = ExamAssignment::factory()->create([
             'examination_id' => $exam->id,
             'member_id' => $member->id,
             'field_office_id' => $office->id,
@@ -154,9 +159,9 @@ class ScannerTest extends TestCase
     {
         $office = FieldOffice::create(['name' => 'Leyte Field Office', 'code' => 'LEY']);
         $member = Member::factory()->create(['field_office_id' => $office->id]);
-        $exam = \App\Models\Examination::factory()->create();
-        $venue = \App\Models\ExaminationSchool::factory()->create(['examination_id' => $exam->id]);
-        \App\Models\ExamAssignment::factory()->create([
+        $exam = Examination::factory()->create();
+        $venue = ExaminationSchool::factory()->create(['examination_id' => $exam->id]);
+        ExamAssignment::factory()->create([
             'examination_id' => $exam->id,
             'member_id' => $member->id,
             'field_office_id' => $office->id,
@@ -174,7 +179,7 @@ class ScannerTest extends TestCase
     {
         $office = FieldOffice::create(['name' => 'Leyte Field Office', 'code' => 'LEY']);
         $member = Member::factory()->create(['field_office_id' => $office->id]);
-        $exam = \App\Models\Examination::factory()->create();
+        $exam = Examination::factory()->create();
         $admin = User::factory()->create(['role' => UserRole::FoAdmin, 'field_office_id' => $office->id]);
 
         $this->actingAs($admin)
@@ -207,13 +212,13 @@ class ScannerTest extends TestCase
     public function test_attendance_summary_reflects_present_and_awaiting_counts(): void
     {
         $office = FieldOffice::create(['name' => 'Leyte Field Office', 'code' => 'LEY']);
-        $exam = \App\Models\Examination::factory()->create();
-        $present = \App\Models\ExamAssignment::factory()->create([
+        $exam = Examination::factory()->create();
+        $present = ExamAssignment::factory()->create([
             'examination_id' => $exam->id,
             'field_office_id' => $office->id,
             'attendance_confirmed_at' => now(),
         ]);
-        $absent = \App\Models\ExamAssignment::factory()->create([
+        $absent = ExamAssignment::factory()->create([
             'examination_id' => $exam->id,
             'field_office_id' => $office->id,
         ]);
@@ -232,9 +237,9 @@ class ScannerTest extends TestCase
     public function test_bulk_mark_attendance_marks_only_unconfirmed_members(): void
     {
         $office = FieldOffice::create(['name' => 'Leyte Field Office', 'code' => 'LEY']);
-        $exam = \App\Models\Examination::factory()->create();
-        $a = \App\Models\ExamAssignment::factory()->create(['examination_id' => $exam->id, 'field_office_id' => $office->id]);
-        $b = \App\Models\ExamAssignment::factory()->create(['examination_id' => $exam->id, 'field_office_id' => $office->id]);
+        $exam = Examination::factory()->create();
+        $a = ExamAssignment::factory()->create(['examination_id' => $exam->id, 'field_office_id' => $office->id]);
+        $b = ExamAssignment::factory()->create(['examination_id' => $exam->id, 'field_office_id' => $office->id]);
         $admin = User::factory()->create(['role' => UserRole::EsdAdmin]);
 
         $this->actingAs($admin)

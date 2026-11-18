@@ -4,8 +4,12 @@ namespace Tests\Feature;
 
 use App\Enums\ExamRole;
 use App\Enums\UserRole;
+use App\Models\Evaluation;
 use App\Models\ExamAssignment;
 use App\Models\Examination;
+use App\Models\ExaminationSchool;
+use App\Models\ExamRoom;
+use App\Models\FieldOffice;
 use App\Models\Member;
 use App\Models\User;
 use App\Support\EvaluationCriteria;
@@ -41,7 +45,7 @@ class EvaluationTest extends TestCase
     private function venueWithSupervisorAndRatee(): array
     {
         $examination = Examination::factory()->create(['exam_date' => now()->subDays(3)]);
-        $venue = \App\Models\ExaminationSchool::factory()->create(['examination_id' => $examination->id]);
+        $venue = ExaminationSchool::factory()->create(['examination_id' => $examination->id]);
 
         $make = fn (ExamRole $role) => ExamAssignment::factory()->create([
             'member_id' => Member::factory()->create()->id,
@@ -110,7 +114,7 @@ class EvaluationTest extends TestCase
     public function test_ratees_are_offered_before_their_attendance_is_confirmed(): void
     {
         $examination = Examination::factory()->create(['exam_date' => now()->subDays(1)]);
-        $venue = \App\Models\ExaminationSchool::factory()->create(['examination_id' => $examination->id]);
+        $venue = ExaminationSchool::factory()->create(['examination_id' => $examination->id]);
 
         $supervisor = ExamAssignment::factory()->create([
             'member_id' => Member::factory()->create()->id,
@@ -141,7 +145,7 @@ class EvaluationTest extends TestCase
             'ratee_name' => $unconfirmed->member->name,
         ]))->assertRedirect();
 
-        $this->assertSame(1, \App\Models\Evaluation::count());
+        $this->assertSame(1, Evaluation::count());
     }
 
     /**
@@ -153,8 +157,8 @@ class EvaluationTest extends TestCase
     public function test_the_supervised_group_is_prefilled_before_attendance_is_confirmed(): void
     {
         $examination = Examination::factory()->create(['exam_date' => now()->subDay()]);
-        $venue = \App\Models\ExaminationSchool::factory()->create(['examination_id' => $examination->id]);
-        $room = \App\Models\ExamRoom::factory()->create(['examination_school_id' => $venue->id, 'room_number' => 'Room-001']);
+        $venue = ExaminationSchool::factory()->create(['examination_id' => $examination->id]);
+        $room = ExamRoom::factory()->create(['examination_school_id' => $venue->id, 'room_number' => 'Room-001']);
 
         $make = fn (ExamRole $role, ?string $attended) => ExamAssignment::factory()->create([
             'member_id' => Member::factory()->create()->id,
@@ -184,7 +188,7 @@ class EvaluationTest extends TestCase
             'ratee_name' => $ratee->member->name,
         ]))->assertRedirect();
 
-        $stored = \App\Models\Evaluation::firstOrFail();
+        $stored = Evaluation::firstOrFail();
         $this->assertSame($ratee->id, $stored->room_ratings[0]['exam_assignment_id']);
     }
 
@@ -204,7 +208,7 @@ class EvaluationTest extends TestCase
             'ratee_name' => 'Someone Typed By Hand',
         ]))->assertSessionHasErrors('room_ratings.0.exam_assignment_id');
 
-        $this->assertSame(0, \App\Models\Evaluation::count());
+        $this->assertSame(0, Evaluation::count());
     }
 
     /** A respondent may only rate staff at the venue they actually served. */
@@ -220,7 +224,7 @@ class EvaluationTest extends TestCase
             'ratee_name' => $elsewhere->member->name,
         ]))->assertSessionHasErrors('room_ratings.0.exam_assignment_id');
 
-        $this->assertSame(0, \App\Models\Evaluation::count());
+        $this->assertSame(0, Evaluation::count());
     }
 
     /**
@@ -240,7 +244,7 @@ class EvaluationTest extends TestCase
             'ratee_name' => $ratee->member->name,
         ]))->assertForbidden();
 
-        $this->assertSame(0, \App\Models\Evaluation::count());
+        $this->assertSame(0, Evaluation::count());
     }
 
     /** A signed-in member submits for themselves and nobody else. */
@@ -261,7 +265,7 @@ class EvaluationTest extends TestCase
             'ratee_name' => 'Anyone',
         ]))->assertForbidden();
 
-        $this->assertSame(0, \App\Models\Evaluation::count());
+        $this->assertSame(0, Evaluation::count());
     }
 
     /** One respondent, one evaluation — enforced in the app and by a unique index. */
@@ -279,7 +283,7 @@ class EvaluationTest extends TestCase
         $this->post('/evaluation', $payload)->assertRedirect();
         $this->post('/evaluation', $payload)->assertStatus(409);
 
-        $this->assertSame(1, \App\Models\Evaluation::count());
+        $this->assertSame(1, Evaluation::count());
     }
 
     /**
@@ -300,7 +304,7 @@ class EvaluationTest extends TestCase
             'ratee_name' => $ratee->member->name,
         ]))->assertStatus(422);
 
-        $this->assertSame(0, \App\Models\Evaluation::count());
+        $this->assertSame(0, Evaluation::count());
     }
 
     /**
@@ -634,7 +638,7 @@ class EvaluationTest extends TestCase
     {
         $admin = User::factory()->create(['role' => UserRole::SuperAdmin]);
         $examination = Examination::factory()->create(['exam_date' => now()->subDays(3)]);
-        $office = \App\Models\FieldOffice::factory()->create();
+        $office = FieldOffice::factory()->create();
 
         // Created deliberately out of order.
         foreach ([ExamRole::Proctor, ExamRole::ChiefExaminer, ExamRole::RoomExaminer, ExamRole::SupervisingExaminer] as $role) {

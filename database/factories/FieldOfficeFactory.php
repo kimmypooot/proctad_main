@@ -2,10 +2,11 @@
 
 namespace Database\Factories;
 
+use App\Models\FieldOffice;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * @extends Factory<\App\Models\FieldOffice>
+ * @extends Factory<FieldOffice>
  */
 class FieldOfficeFactory extends Factory
 {

@@ -3,8 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Enums\PayeeType;
-use App\Enums\PersonnelType;
-use App\Enums\UserRole;
 use App\Http\Requests\StoreOtherExaminationPersonnelRequest;
 use App\Http\Requests\UpdateOtherExaminationPersonnelRequest;
 use App\Models\FieldOffice;

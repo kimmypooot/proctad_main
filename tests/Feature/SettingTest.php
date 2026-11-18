@@ -3,8 +3,12 @@
 namespace Tests\Feature;
 
 use App\Enums\UserRole;
+use App\Mail\TemplatedMail;
 use App\Models\Setting;
 use App\Models\User;
+use App\Providers\AppServiceProvider;
+use App\Services\NotificationMailer;
+use Database\Seeders\EmailTemplateSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Mail;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -180,7 +184,7 @@ class SettingTest extends TestCase
         Setting::set(Setting::EMAIL_SENDING_ENABLED, false, 'boolean');
 
         // Re-boot the provider the way a fresh request would.
-        (new \App\Providers\AppServiceProvider($this->app))->boot();
+        (new AppServiceProvider($this->app))->boot();
 
         $this->assertSame('log', config('mail.default'));
     }
@@ -188,11 +192,11 @@ class SettingTest extends TestCase
     public function test_paused_email_is_logged_as_skipped_and_not_sent(): void
     {
         Mail::fake();
-        $this->seed(\Database\Seeders\EmailTemplateSeeder::class);
+        $this->seed(EmailTemplateSeeder::class);
 
         Setting::set(Setting::EMAIL_SENDING_ENABLED, false, 'boolean');
 
-        $log = app(\App\Services\NotificationMailer::class)->send(
+        $log = app(NotificationMailer::class)->send(
             templateCode: 'assignment_confirmation',
             toEmail: 'member@proctad.test',
             toName: 'Test Member',
@@ -206,7 +210,7 @@ class SettingTest extends TestCase
         // And back on: the same call sends normally.
         Setting::set(Setting::EMAIL_SENDING_ENABLED, true, 'boolean');
 
-        $log = app(\App\Services\NotificationMailer::class)->send(
+        $log = app(NotificationMailer::class)->send(
             templateCode: 'assignment_confirmation',
             toEmail: 'member@proctad.test',
             toName: 'Test Member',
@@ -215,6 +219,6 @@ class SettingTest extends TestCase
         );
 
         $this->assertSame('sent', $log->status);
-        Mail::assertSent(\App\Mail\TemplatedMail::class);
+        Mail::assertSent(TemplatedMail::class);
     }
 }

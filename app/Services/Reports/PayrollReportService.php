@@ -47,9 +47,7 @@ class PayrollReportService
 
     private const COLUMNS = ['A', 'B', 'C', 'D', 'F'];
 
-    public function __construct(private readonly TemplateExcelService $excel)
-    {
-    }
+    public function __construct(private readonly TemplateExcelService $excel) {}
 
     /**
      * @return array{blocking: string[], warnings: string[]}

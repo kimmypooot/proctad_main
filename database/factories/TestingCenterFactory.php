@@ -7,7 +7,7 @@ use App\Models\TestingCenter;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * @extends Factory<\App\Models\TestingCenter>
+ * @extends Factory<TestingCenter>
  */
 class TestingCenterFactory extends Factory
 {

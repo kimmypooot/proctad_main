@@ -4,10 +4,11 @@ namespace Database\Factories;
 
 use App\Enums\PersonnelType;
 use App\Models\FieldOffice;
+use App\Models\OtherExaminationPersonnel;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * @extends Factory<\App\Models\OtherExaminationPersonnel>
+ * @extends Factory<OtherExaminationPersonnel>
  */
 class OtherExaminationPersonnelFactory extends Factory
 {

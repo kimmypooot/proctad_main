@@ -54,7 +54,7 @@ class EmailTemplateSeeder extends Seeder
                 ),
                 'body_plain' => "Dear {member_name},\n\nYou have been assigned as a PROCTAD member for {exam_name} on {exam_date}, "
                     ."serving as {designation} (PROCTAD ID: {proctad_id}).\n\n"
-                    ."Please confirm or decline within 7 days: {confirmation_url}",
+                    .'Please confirm or decline within 7 days: {confirmation_url}',
                 'variables' => $confirmationVariables,
                 'is_active' => true,
             ],
@@ -79,7 +79,7 @@ class EmailTemplateSeeder extends Seeder
                         .$this->button('Confirm or Decline Assignment', '{confirmation_url}'),
                 ),
                 'body_plain' => "Dear {member_name},\n\nReminder: please confirm or decline your assignment for "
-                    ."{exam_name} on {exam_date}: {confirmation_url}",
+                    .'{exam_name} on {exam_date}: {confirmation_url}',
                 'variables' => $confirmationVariables,
                 'is_active' => true,
             ],
@@ -113,8 +113,8 @@ class EmailTemplateSeeder extends Seeder
                 'body_plain' => "Dear {member_name},\n\nYour {certificate_type} ({certificate_no}) has been approved and "
                     ."electronically released by the Civil Service Commission Regional Office VIII.\n\n"
                     ."Event: {source_description}\nDate: {source_date}\nPROCTAD ID: {proctad_id}\n\n"
-                    ."The certificate is attached to this email as a PDF. You can also access it anytime from your "
-                    ."PROCTAD account: {portal_url}",
+                    .'The certificate is attached to this email as a PDF. You can also access it anytime from your '
+                    .'PROCTAD account: {portal_url}',
                 'variables' => [
                     'member_name' => 'Full name of the PROCTAD member',
                     'certificate_type' => 'Certificate type label',

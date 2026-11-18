@@ -3,12 +3,13 @@
 namespace Database\Factories;
 
 use App\Models\FieldOffice;
+use App\Models\School;
 use App\Models\TestingCenter;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\DB;
 
 /**
- * @extends Factory<\App\Models\School>
+ * @extends Factory<School>
  */
 class SchoolFactory extends Factory
 {

@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Enums\PersonnelType;
 use App\Enums\UserRole;
 use App\Models\ExaminationSchool;
 use App\Models\FieldOffice;
@@ -103,7 +104,7 @@ class OepAssignmentTest extends TestCase
     {
         $admin = User::factory()->create(['role' => UserRole::SuperAdmin]);
         $venue = ExaminationSchool::factory()->create();
-        $oep = OtherExaminationPersonnel::factory()->create(['personnel_type' => \App\Enums\PersonnelType::Driver]);
+        $oep = OtherExaminationPersonnel::factory()->create(['personnel_type' => PersonnelType::Driver]);
         $assignment = OepAssignment::factory()->create([
             'examination_school_id' => $venue->id,
             'other_examination_personnel_id' => $oep->id,

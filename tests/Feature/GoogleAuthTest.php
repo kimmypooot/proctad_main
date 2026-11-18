@@ -2,7 +2,9 @@
 
 namespace Tests\Feature;
 
+use App\Models\AuditLog;
 use App\Models\FieldOffice;
+use App\Models\Member;
 use App\Models\TestingCenter;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -152,7 +154,7 @@ class GoogleAuthTest extends TestCase
         $this->assertAuthenticatedAs($user);
         $this->assertNull(session('google_pending_registration'));
 
-        $member = \App\Models\Member::where('user_id', $user->id)->first();
+        $member = Member::where('user_id', $user->id)->first();
         $this->assertNotNull($member);
         $this->assertNotNull($member->proctad_id);
     }
@@ -204,7 +206,7 @@ class GoogleAuthTest extends TestCase
 
         $this->assertNotNull($user->fresh()->last_login_at);
         $this->assertTrue(
-            \App\Models\AuditLog::where('user_id', $user->id)
+            AuditLog::where('user_id', $user->id)
                 ->where('action', 'login')
                 ->where('changes->method', 'google')
                 ->exists(),

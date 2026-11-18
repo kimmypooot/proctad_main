@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Concerns\Auditable;
+use Database\Factories\ExaminationFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -14,7 +15,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 #[Fillable(['title', 'type', 'exam_type_id', 'exam_date', 'is_active'])]
 class Examination extends Model
 {
-    /** @use HasFactory<\Database\Factories\ExaminationFactory> */
+    /** @use HasFactory<ExaminationFactory> */
     use Auditable, HasFactory, SoftDeletes;
 
     protected function casts(): array

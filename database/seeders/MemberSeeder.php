@@ -6,6 +6,7 @@ use App\Enums\EligibilityRequirement;
 use App\Enums\MemberStatus;
 use App\Models\FieldOffice;
 use App\Models\Member;
+use App\Models\User;
 use Illuminate\Database\Seeder;
 
 class MemberSeeder extends Seeder
@@ -53,7 +54,7 @@ class MemberSeeder extends Seeder
      */
     private function linkMemberTestAccount(): void
     {
-        $memberAccount = \App\Models\User::where('email', 'member@proctad.test')->first();
+        $memberAccount = User::where('email', 'member@proctad.test')->first();
 
         if (! $memberAccount || Member::where('user_id', $memberAccount->id)->exists()) {
             return;

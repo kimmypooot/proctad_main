@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Enums\Permission;
 use App\Enums\UserRole;
+use App\Models\Examination;
 use App\Models\FieldOffice;
 use App\Models\Member;
 use App\Models\TestingCenter;
@@ -80,11 +81,11 @@ class RolePermissionTest extends TestCase
             'field_office_id' => FieldOffice::factory()->create()->id,
         ]);
 
-        $this->assertFalse($foAdmin->can('create', \App\Models\Examination::class));
+        $this->assertFalse($foAdmin->can('create', Examination::class));
 
         $this->grant(UserRole::FoAdmin, Permission::ExaminationsManage, true);
 
-        $this->assertTrue($foAdmin->fresh()->can('create', \App\Models\Examination::class));
+        $this->assertTrue($foAdmin->fresh()->can('create', Examination::class));
     }
 
     /**

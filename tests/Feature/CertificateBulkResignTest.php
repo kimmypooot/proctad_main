@@ -9,6 +9,8 @@ use App\Models\Certificate;
 use App\Models\ExamAssignment;
 use App\Models\Signatory;
 use App\Models\User;
+use App\Notifications\CertificateReissued;
+use App\Services\CertificateService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Notification;
@@ -61,7 +63,7 @@ class CertificateBulkResignTest extends TestCase
         $user = User::factory()->create(['role' => UserRole::Member]);
         $certificate->member->update(['user_id' => $user->id]);
 
-        app(\App\Services\CertificateService::class)->regeneratePdf($certificate);
+        app(CertificateService::class)->regeneratePdf($certificate);
 
         $archived = collect(Storage::disk('local')->files('certificates/history'))
             ->filter(fn ($p) => str_contains($p, $certificate->certificate_no));
@@ -69,7 +71,7 @@ class CertificateBulkResignTest extends TestCase
         $this->assertCount(1, $archived, 'the superseded PDF should be archived');
         $this->assertSame('original-bytes', Storage::disk('local')->get($archived->first()));
 
-        Notification::assertSentTo($user, \App\Notifications\CertificateReissued::class);
+        Notification::assertSentTo($user, CertificateReissued::class);
     }
 
     public function test_bulk_regeneration_does_not_notify_unless_asked(): void
@@ -89,7 +91,7 @@ class CertificateBulkResignTest extends TestCase
         Notification::assertNothingSent();
 
         $this->artisan('certificates:regenerate-pdfs --notify')->assertSuccessful();
-        Notification::assertSentTo($user, \App\Notifications\CertificateReissued::class);
+        Notification::assertSentTo($user, CertificateReissued::class);
     }
 
     public function test_super_admin_can_bulk_resign_released_certificates(): void

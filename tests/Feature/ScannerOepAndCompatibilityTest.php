@@ -3,11 +3,14 @@
 namespace Tests\Feature;
 
 use App\Enums\UserRole;
+use App\Models\Examination;
 use App\Models\ExaminationSchool;
 use App\Models\FieldOffice;
+use App\Models\Member;
 use App\Models\OepAssignment;
 use App\Models\OepAttendance;
 use App\Models\OtherExaminationPersonnel;
+use App\Models\School;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -32,7 +35,7 @@ class ScannerOepAndCompatibilityTest extends TestCase
 
     public function test_scanning_oep_at_a_venue_records_attendance_once(): void
     {
-        $school = \App\Models\School::factory()->create(['name' => 'Leyte National High School']);
+        $school = School::factory()->create(['name' => 'Leyte National High School']);
         $venue = ExaminationSchool::factory()->create(['school_id' => $school->id]);
         $oep = OtherExaminationPersonnel::factory()->create();
         OepAssignment::create(['other_examination_personnel_id' => $oep->id, 'examination_school_id' => $venue->id]);
@@ -65,7 +68,7 @@ class ScannerOepAndCompatibilityTest extends TestCase
     {
         $oep = OtherExaminationPersonnel::factory()->create();
         $esd = User::factory()->create(['role' => UserRole::EsdAdmin]);
-        $exam = \App\Models\Examination::factory()->create();
+        $exam = Examination::factory()->create();
 
         $this->actingAs($esd)
             ->get('/scanner?'.http_build_query(['code' => "OEP:{$oep->oep_id}", 'examination_id' => $exam->id]))
@@ -106,7 +109,7 @@ class ScannerOepAndCompatibilityTest extends TestCase
 
     public function test_legacy_pipe_suffixed_member_code_is_stripped_and_resolved(): void
     {
-        $member = \App\Models\Member::factory()->create();
+        $member = Member::factory()->create();
         $esd = User::factory()->create(['role' => UserRole::EsdAdmin]);
 
         $this->actingAs($esd)

@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Enums\TrainingType;
 use App\Enums\UserRole;
 use App\Models\Examination;
 use App\Models\FieldOffice;
@@ -58,7 +59,7 @@ class TrainingPagesTest extends TestCase
         $admin = User::factory()->create(['role' => UserRole::SuperAdmin]);
         // Pinned to TEA: the factory picks a type at random, and only a TEA
         // issues Certificates of Completion (see TrainingCertificateTest).
-        $training = Training::factory()->create(['type' => \App\Enums\TrainingType::Tea]);
+        $training = Training::factory()->create(['type' => TrainingType::Tea]);
         $assignment = TrainingAssignment::factory()->create([
             'training_id' => $training->id,
             'attendance_confirmed_at' => now(),

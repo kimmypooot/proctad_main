@@ -3,11 +3,12 @@
 namespace Database\Factories;
 
 use App\Enums\ConfirmationAction;
+use App\Models\AssignmentConfirmation;
 use App\Models\ExamAssignment;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * @extends Factory<\App\Models\AssignmentConfirmation>
+ * @extends Factory<AssignmentConfirmation>
  */
 class AssignmentConfirmationFactory extends Factory
 {

@@ -3,8 +3,12 @@
 namespace Tests\Feature;
 
 use App\Enums\UserRole;
+use App\Models\Member;
 use App\Models\User;
+use Illuminate\Contracts\Debug\ExceptionHandler;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Request;
+use Illuminate\Session\TokenMismatchException;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
@@ -47,7 +51,7 @@ class ErrorPageTest extends TestCase
 
         // MemberRequirementController::download aborts 404 on an unknown key.
         $admin = User::factory()->create(['role' => UserRole::SuperAdmin]);
-        $member = \App\Models\Member::factory()->create();
+        $member = Member::factory()->create();
 
         $this->actingAs($admin)
             ->get("/members/{$member->id}/requirements/not-a-real-requirement/download")
@@ -85,11 +89,11 @@ class ErrorPageTest extends TestCase
         $session = $this->app['session']->driver();
         $session->setPreviousUrl(url('/my/assignments'));
 
-        $request = \Illuminate\Http\Request::create('/my/assignments', 'POST');
+        $request = Request::create('/my/assignments', 'POST');
         $request->setLaravelSession($session);
 
-        $response = $this->app[\Illuminate\Contracts\Debug\ExceptionHandler::class]
-            ->render($request, new \Illuminate\Session\TokenMismatchException);
+        $response = $this->app[ExceptionHandler::class]
+            ->render($request, new TokenMismatchException);
 
         $this->assertSame(302, $response->getStatusCode());
         $this->assertSame(url('/my/assignments'), $response->headers->get('Location'));

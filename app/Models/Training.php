@@ -6,6 +6,7 @@ use App\Enums\TrainingSession;
 use App\Enums\TrainingType;
 use App\Models\Concerns\Auditable;
 use Carbon\CarbonInterface;
+use Database\Factories\TrainingFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -17,7 +18,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 #[Fillable(['title', 'type', 'training_date', 'session', 'venue', 'completed_at', 'field_office_id', 'exam_id'])]
 class Training extends Model
 {
-    /** @use HasFactory<\Database\Factories\TrainingFactory> */
+    /** @use HasFactory<TrainingFactory> */
     use Auditable, HasFactory, SoftDeletes;
 
     protected function casts(): array

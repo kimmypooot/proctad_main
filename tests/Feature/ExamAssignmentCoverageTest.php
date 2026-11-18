@@ -79,9 +79,9 @@ class ExamAssignmentCoverageTest extends TestCase
     public function test_non_coverage_role_ignores_covered_school_ids(): void
     {
         $admin = User::factory()->create(['role' => UserRole::SuperAdmin]);
-        $office = \App\Models\FieldOffice::factory()->create();
+        $office = FieldOffice::factory()->create();
         $examination = Examination::factory()->create();
-        $school = \App\Models\School::factory()->forFieldOffice($office->id)->create();
+        $school = School::factory()->forFieldOffice($office->id)->create();
         $venue = ExaminationSchool::factory()->create(['examination_id' => $examination->id, 'school_id' => $school->id]);
         $member = Member::factory()->create(['field_office_id' => $office->id]);
 
@@ -214,7 +214,7 @@ class ExamAssignmentCoverageTest extends TestCase
 
     public function test_scanning_at_testing_center_confirms_and_queues_certificate_as_usual(): void
     {
-        $office = \App\Models\FieldOffice::create(['name' => 'Leyte Field Office', 'code' => 'LEY']);
+        $office = FieldOffice::create(['name' => 'Leyte Field Office', 'code' => 'LEY']);
         $member = Member::factory()->create(['field_office_id' => $office->id]);
         $exam = Examination::factory()->create();
         $testingCenter = ExaminationSchool::factory()->create(['examination_id' => $exam->id]);
@@ -237,7 +237,7 @@ class ExamAssignmentCoverageTest extends TestCase
 
     public function test_coverage_role_requires_a_venue_before_first_confirmation(): void
     {
-        $office = \App\Models\FieldOffice::create(['name' => 'Leyte Field Office', 'code' => 'LEY']);
+        $office = FieldOffice::create(['name' => 'Leyte Field Office', 'code' => 'LEY']);
         $member = Member::factory()->create(['field_office_id' => $office->id]);
         $exam = Examination::factory()->create();
         ExamAssignment::factory()->create([
@@ -255,7 +255,7 @@ class ExamAssignmentCoverageTest extends TestCase
 
     public function test_scanning_a_covered_school_records_separate_attendance_without_certificate_retrigger(): void
     {
-        $office = \App\Models\FieldOffice::create(['name' => 'Leyte Field Office', 'code' => 'LEY']);
+        $office = FieldOffice::create(['name' => 'Leyte Field Office', 'code' => 'LEY']);
         $member = Member::factory()->create(['field_office_id' => $office->id]);
         $exam = Examination::factory()->create();
         $testingCenter = ExaminationSchool::factory()->create(['examination_id' => $exam->id]);
@@ -290,7 +290,7 @@ class ExamAssignmentCoverageTest extends TestCase
 
     public function test_scanning_a_school_not_covered_by_the_assignment_reports_not_assigned(): void
     {
-        $office = \App\Models\FieldOffice::create(['name' => 'Leyte Field Office', 'code' => 'LEY']);
+        $office = FieldOffice::create(['name' => 'Leyte Field Office', 'code' => 'LEY']);
         $member = Member::factory()->create(['field_office_id' => $office->id]);
         $exam = Examination::factory()->create();
         $testingCenter = ExaminationSchool::factory()->create(['examination_id' => $exam->id]);
@@ -311,7 +311,7 @@ class ExamAssignmentCoverageTest extends TestCase
 
     public function test_covered_school_roster_appears_in_attendance_summary_when_venue_selected(): void
     {
-        $office = \App\Models\FieldOffice::create(['name' => 'Leyte Field Office', 'code' => 'LEY']);
+        $office = FieldOffice::create(['name' => 'Leyte Field Office', 'code' => 'LEY']);
         $member = Member::factory()->create(['field_office_id' => $office->id]);
         $exam = Examination::factory()->create();
         $testingCenter = ExaminationSchool::factory()->create(['examination_id' => $exam->id]);
@@ -336,7 +336,7 @@ class ExamAssignmentCoverageTest extends TestCase
 
     public function test_bulk_manual_fallback_marks_covered_school_attendance(): void
     {
-        $office = \App\Models\FieldOffice::create(['name' => 'Leyte Field Office', 'code' => 'LEY']);
+        $office = FieldOffice::create(['name' => 'Leyte Field Office', 'code' => 'LEY']);
         $member = Member::factory()->create(['field_office_id' => $office->id]);
         $exam = Examination::factory()->create();
         $testingCenter = ExaminationSchool::factory()->create(['examination_id' => $exam->id]);
@@ -375,7 +375,7 @@ class ExamAssignmentCoverageTest extends TestCase
 
     public function test_bulk_manual_fallback_rejects_a_school_not_covered_by_the_assignment(): void
     {
-        $office = \App\Models\FieldOffice::create(['name' => 'Leyte Field Office', 'code' => 'LEY']);
+        $office = FieldOffice::create(['name' => 'Leyte Field Office', 'code' => 'LEY']);
         $member = Member::factory()->create(['field_office_id' => $office->id]);
         $exam = Examination::factory()->create();
         $testingCenter = ExaminationSchool::factory()->create(['examination_id' => $exam->id]);
@@ -403,8 +403,8 @@ class ExamAssignmentCoverageTest extends TestCase
 
     public function test_bulk_manual_fallback_rejects_covered_attendance_for_assignment_in_another_field_office(): void
     {
-        $leyte = \App\Models\FieldOffice::create(['name' => 'Leyte Field Office', 'code' => 'LEY']);
-        $samar = \App\Models\FieldOffice::create(['name' => 'Samar Field Office', 'code' => 'SAM']);
+        $leyte = FieldOffice::create(['name' => 'Leyte Field Office', 'code' => 'LEY']);
+        $samar = FieldOffice::create(['name' => 'Samar Field Office', 'code' => 'SAM']);
         $member = Member::factory()->create(['field_office_id' => $samar->id]);
         $exam = Examination::factory()->create();
         $testingCenter = ExaminationSchool::factory()->create(['examination_id' => $exam->id]);

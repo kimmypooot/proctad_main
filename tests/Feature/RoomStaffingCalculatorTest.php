@@ -6,13 +6,14 @@ use App\Models\ExaminationSchool;
 use App\Models\ExamRoom;
 use App\Services\RoomStaffingCalculator;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Collection;
 use Tests\TestCase;
 
 class RoomStaffingCalculatorTest extends TestCase
 {
     use RefreshDatabase;
 
-    private function rooms(int $count): \Illuminate\Support\Collection
+    private function rooms(int $count): Collection
     {
         $venue = ExaminationSchool::factory()->create();
         $rooms = collect();

@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\BlacklistStatus;
 use App\Models\Concerns\Auditable;
 use App\Models\Concerns\ScopedByTestingCenter;
+use Database\Factories\BlacklistFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -16,7 +17,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 ])]
 class Blacklist extends Model
 {
-    /** @use HasFactory<\Database\Factories\BlacklistFactory> */
+    /** @use HasFactory<BlacklistFactory> */
     use Auditable, HasFactory, ScopedByTestingCenter;
 
     protected function casts(): array

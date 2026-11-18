@@ -4,10 +4,11 @@ namespace Database\Factories;
 
 use App\Enums\TrainingSession;
 use App\Enums\TrainingType;
+use App\Models\Training;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * @extends Factory<\App\Models\Training>
+ * @extends Factory<Training>
  */
 class TrainingFactory extends Factory
 {

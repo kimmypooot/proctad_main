@@ -2,10 +2,11 @@
 
 namespace Database\Factories;
 
+use App\Models\EmailLog;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * @extends Factory<\App\Models\EmailLog>
+ * @extends Factory<EmailLog>
  */
 class EmailLogFactory extends Factory
 {

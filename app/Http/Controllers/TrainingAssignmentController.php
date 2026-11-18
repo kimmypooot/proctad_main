@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Enums\BlacklistStatus;
-use App\Enums\UserRole;
 use App\Models\Member;
 use App\Models\Training;
 use App\Models\TrainingAssignment;

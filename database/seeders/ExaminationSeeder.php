@@ -8,10 +8,12 @@ use App\Enums\ExamRoleGroup;
 use App\Enums\MemberStatus;
 use App\Enums\PerformanceRating;
 use App\Models\Examination;
+use App\Models\ExaminationSchool;
 use App\Models\ExamType;
 use App\Models\Member;
 use App\Models\School;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Collection;
 
 class ExaminationSeeder extends Seeder
 {
@@ -106,8 +108,8 @@ class ExaminationSeeder extends Seeder
         }
     }
 
-    /** @return \Illuminate\Support\Collection<int, \App\Models\ExaminationSchool> */
-    private function attachVenuesAndRooms(Examination $examination): \Illuminate\Support\Collection
+    /** @return Collection<int, ExaminationSchool> */
+    private function attachVenuesAndRooms(Examination $examination): Collection
     {
         $schools = School::where('is_active', true)->inRandomOrder()->limit(2)->get();
         $venues = collect();

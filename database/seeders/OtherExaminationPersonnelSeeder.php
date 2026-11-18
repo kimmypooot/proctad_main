@@ -7,6 +7,7 @@ use App\Models\Examination;
 use App\Models\FieldOffice;
 use App\Models\OtherExaminationPersonnel;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Collection;
 
 class OtherExaminationPersonnelSeeder extends Seeder
 {
@@ -50,7 +51,7 @@ class OtherExaminationPersonnelSeeder extends Seeder
         $this->attachToVenues($created);
     }
 
-    private function attachToVenues(\Illuminate\Support\Collection $personnel): void
+    private function attachToVenues(Collection $personnel): void
     {
         $past = Examination::where('title', 'March 2026 CSE-PPT')->first();
 

@@ -13,6 +13,7 @@ use App\Models\Member;
 use App\Models\School;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Inertia\Testing\AssertableInertia;
 use Tests\TestCase;
 
 /**
@@ -208,7 +209,7 @@ class StaffJurisdictionTest extends TestCase
 
         $this->actingAs(User::factory()->create(['role' => UserRole::SuperAdmin]))
             ->get("/examinations/{$this->examination->id}")
-            ->assertInertia(function (\Inertia\Testing\AssertableInertia $page) use ($confined, $regional, $ordinary) {
+            ->assertInertia(function (AssertableInertia $page) use ($confined, $regional, $ordinary) {
                 $byId = collect($page->toArray()['props']['assignableMembers'])->keyBy('id');
 
                 $this->assertSame(

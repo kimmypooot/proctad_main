@@ -3,11 +3,12 @@
 namespace Database\Factories;
 
 use App\Models\ExaminationSchool;
+use App\Models\OepAttendance;
 use App\Models\OtherExaminationPersonnel;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * @extends Factory<\App\Models\OepAttendance>
+ * @extends Factory<OepAttendance>
  */
 class OepAttendanceFactory extends Factory
 {
