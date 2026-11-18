@@ -26,17 +26,26 @@ use Illuminate\Database\Seeder;
  */
 class InitialDataSeeder extends Seeder
 {
-    /** code => [name, address, is_regional] */
+    /**
+     * code => [name, address, is_regional, IMIS organizational unit code]
+     *
+     * The IMIS code is what staff sign-in resolves an office by. It lives here
+     * as well as in the 2027_01_05 migration because that migration only fills
+     * offices that already exist, and on a fresh install it runs before this
+     * seeder has created any.
+     */
     private const FIELD_OFFICES = [
-        'RO8' => ['CSC Regional Office VIII', 'Government Center, Candahug, Palo, Leyte', true],
-        'FOLI-TAC' => ['CSC Field Office - Leyte I', 'Tacloban City', false],
-        'FOLII-TAC' => ['CSC Field Office - Leyte II', 'Tacloban City', false],
-        'FOWL' => ['CSC Satellite Office - Western Leyte', 'Ormoc City, Leyte', false],
-        'FOSL' => ['CSC Field Office - Southern Leyte', 'Maasin City, Southern Leyte', false],
-        'FOB' => ['CSC Field Office - Biliran', 'Naval, Biliran', false],
-        'FOS' => ['CSC Field Office - Samar', 'Catbalogan City, Samar', false],
-        'FOES' => ['CSC Field Office - Eastern Samar', 'Borongan City, Eastern Samar', false],
-        'FONS' => ['CSC Field Office - Northern Samar', 'Catarman, Northern Samar', false],
+        'RO8' => ['CSC Regional Office VIII', 'Government Center, Candahug, Palo, Leyte', true, null],
+        // Every address ends in its province: certificates read it off for the
+        // venue line ("…, Tacloban City, Leyte").
+        'FOLI-TAC' => ['CSC Field Office - Leyte I', 'Tacloban City, Leyte', false, 'LFO-I'],
+        'FOLII-TAC' => ['CSC Field Office - Leyte II', 'Tacloban City, Leyte', false, 'LFO-II'],
+        'FOWL' => ['CSC Satellite Office - Western Leyte', 'Ormoc City, Leyte', false, 'WLSO'],
+        'FOSL' => ['CSC Field Office - Southern Leyte', 'Maasin City, Southern Leyte', false, 'SLFO'],
+        'FOB' => ['CSC Field Office - Biliran', 'Naval, Biliran', false, 'BFO'],
+        'FOS' => ['CSC Field Office - Samar', 'Catbalogan City, Samar', false, 'SFO'],
+        'FOES' => ['CSC Field Office - Eastern Samar', 'Borongan City, Eastern Samar', false, 'ESFO'],
+        'FONS' => ['CSC Field Office - Northern Samar', 'Catarman, Northern Samar', false, 'NSFO'],
     ];
 
     /**
@@ -118,13 +127,19 @@ class InitialDataSeeder extends Seeder
     {
         $offices = [];
 
-        foreach (self::FIELD_OFFICES as $code => [$name, $address, $isRegional]) {
+        foreach (self::FIELD_OFFICES as $code => [$name, $address, $isRegional, $imisCode]) {
             $offices[$code] = FieldOffice::updateOrCreate(['code' => $code], [
                 'name' => $name,
                 'address' => $address,
                 'is_regional' => $isRegional,
                 'is_active' => true,
             ]);
+
+            // forceFill: imis_code may not be mass assignable, and a value an
+            // administrator has already corrected is left alone.
+            if ($imisCode !== null && $offices[$code]->imis_code === null) {
+                $offices[$code]->forceFill(['imis_code' => $imisCode])->save();
+            }
         }
 
         return $offices;

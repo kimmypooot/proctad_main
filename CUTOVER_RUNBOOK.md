@@ -31,7 +31,7 @@ It is not a substitute for §6's smoke test, which exercises real journeys.
 | # | Item | Status | Owner action needed |
 |---|---|---|---|
 | 1 | Exposed files in shared XAMPP `htdocs` webroot | **FLAGGED, not fixed** — see §2 | Decide: move out of webroot, restrict via server config, or accept risk if this host is never network-reachable |
-| 2 | ETL rehearsal on full production copy (with real member rows) | **Blocked** — dev environment only has the reference dump (no member rows by design) | Point `LEGACY_DB_DATABASE` at a production copy and run `php artisan proctad:migrate-legacy --dry-run`; confirm member-dependent counts flip from skipped to imported; document results in `MIGRATION_CHECKPOINT.md` Phase 5 |
+| 2 | ETL rehearsal on full production copy (with real member rows) | **Rehearsed 2026-11-18 except members** — `legacy_proctad_db.sql` is a production export (`u390694310_cscro8`, 2026-07-10) but `proctad_members` was exported structure-only (0 rows), so 253 assignments / 611 training attendances / 1,055 certificates skip. Everything else imports clean. | Re-export from production **with `proctad_members` and `proctad_eligibility_requirements` data ticked**, then repeat §6 step 2 against a fresh rehearsal database |
 | 3 | Rotate the Gmail SMTP app password | **Owner-handled** — owner will generate and swap in the new app password directly | None from this repo's side; owner confirmed they will rotate it and update the production `.env` (`MAIL_PASSWORD`) themselves. |
 | 4 | Queue worker / scheduler on the production host | **Not yet configured** — this is dev-only. As of 2026-07-20 the queue worker is no longer optional: bulk assignment queues its confirmation emails, and without a worker they are never sent and nothing reports an error | See §4 |
 
@@ -135,9 +135,65 @@ No open parity gaps found.
 
 1. **Freeze legacy**: put `proctad_legacy` into maintenance mode / disable writes.
    No new members, exams, certificates, or attendance should be recorded after this point.
-2. **Final ETL**: run `php artisan proctad:migrate-legacy --dry-run` against the
-   frozen production database first; review the reconciliation report; then run
-   without `--dry-run` to commit.
+2. **Final ETL**: import the frozen production dump into its own database and
+   point `LEGACY_DB_DATABASE` at it. The target must be **empty, migrated and
+   seeded with the baseline** — the import maps legacy offices (which are
+   cities) onto the seeded testing centers and the CSC offices that administer
+   them, and refuses a target that already holds examinations or members:
+   ```
+   php artisan migrate --force
+   php artisan db:seed --class=InitialDataSeeder --force
+   php artisan db:seed --class=EmailTemplateSeeder --force
+   php artisan db:seed --class=SettingSeeder --force
+   php artisan db:seed --class=FeeScheduleSeeder --force
+   php artisan proctad:migrate-legacy --dry-run
+   ```
+   Do **not** run `UserSeeder` (its `@proctad.test` accounts fail preflight).
+   Review the reconciliation report — "Matched existing" rows reused seeded
+   data — then run without `--dry-run` to commit, and finish with:
+   ```
+   php artisan proctad:normalize-name-casing
+   php artisan proctad:register-imis-members --dry-run   # then without
+   ```
+   It is a one-time import, not a sync: anything entered in legacy after the
+   dump is not carried over, which is why legacy is frozen first.
+
+   **The export must include `users_cscro8`** as well as every `proctad_*`
+   table — a phpMyAdmin export of only the `proctad_` tables leaves it out.
+   It is the obsolete employee table (IMIS replaced it) but the history still
+   points at it: who approved certificates, which login a CSC employee's member
+   record belongs to. Imported staff become stubs with no usable password —
+   only the Super Administrator keeps theirs (break-glass) — and IMIS links
+   and rewrites them at sign-in.
+
+   **Copy the legacy uploads too:** pass `--files=<legacy application folder>`
+   (a copy of the live server's, with `uploads/` and `assets/uploads/`). It
+   copies signature images (certificates are re-rendered with them), letterheads
+   and member/personnel photos, and the report counts any it could not find.
+   The local copy has only 3 of the 7 signatures and none of the 1,464 member
+   photos — those exist only on the live server.
+
+   **PROCTAD IDs are standardised on import:** `PROCTAD-2026-2A90C` becomes
+   `PROCTAD-CSCRO8-2A90C`. The old ID is kept (`members.legacy_proctad_id`), and
+   the scanner, the public verify page and every search still accept it, so
+   cards and QR codes already printed keep working.
+
+   **Grant the PROCTAD `member` role in IMIS to every CSC employee who is a test
+   administrator, before cutover.** Commission employees sign in only through
+   IMIS (the import makes them no Google login), and IMIS lets in only those
+   holding a PROCTAD role. As of 2026-11-18: 252 employee records in PROCTAD,
+   29 `member` grants in the local IMIS. Their records are adopted by email,
+   else by name (an unambiguous match only); run
+   `php artisan proctad:register-imis-members --dry-run` after granting.
+
+   **Run it on the production host, with production's `APP_KEY`.** Members'
+   birth dates are encrypted with the app key as they are imported; data
+   imported under another key cannot be read.
+
+   External PROCTADs get a member login carrying their legacy Google ID, so
+   their first Google sign-in lands on their record. CSC employees get none —
+   `register-imis-members` (or their first IMIS sign-in) adopts their record
+   by email.
 3. **Verify row counts**: compare source table counts (members, exam_assignments,
    certificates, training_assignments) against the new schema's imported counts;
    investigate any skips reported by the command.

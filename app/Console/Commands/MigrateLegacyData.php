@@ -11,14 +11,19 @@ use App\Enums\UserRole;
 use App\Models\AuditLog;
 use App\Models\EmailLog;
 use App\Models\EmailTemplate;
-use App\Models\ExaminationSchool;
+use App\Models\ExamAssignment;
 use App\Models\Letterhead;
+use App\Models\Member;
 use App\Models\TrainingAssignment;
 use App\Models\User;
 use Illuminate\Console\Command;
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 /**
  * One-off import of the legacy PHP/PDO database (see DATABASE_AUDIT.md §8 and
@@ -27,16 +32,46 @@ use Illuminate\Support\Facades\DB;
  * Legacy source is read from the `legacy` connection (LEGACY_DB_* env vars).
  * Run with --dry-run to execute the full import inside a rolled-back
  * transaction and get the reconciliation report without writing anything.
+ *
+ * The target must be freshly migrated and seeded with the CSC RO VIII
+ * baseline (InitialDataSeeder): legacy "field offices" are cities, which this
+ * maps onto the seeded testing centers and the CSC offices that administer
+ * them, rather than creating offices IMIS would not recognise. It is not a
+ * repeatable sync — it refuses a target that already holds examinations or
+ * members.
  */
 class MigrateLegacyData extends Command
 {
-    protected $signature = 'proctad:migrate-legacy {--dry-run : Roll back everything, report only}';
+    protected $signature = 'proctad:migrate-legacy
+        {--dry-run : Roll back everything, report only}
+        {--files= : The legacy application folder, to copy its uploaded files (signatures, letterheads, photos)}';
+
+    /** The legacy application folder uploaded files are copied from (--files). */
+    private ?string $filesRoot = null;
+
+    /** @var array<string, string> signatory name key → copied signature path */
+    private array $signatureByName = [];
 
     protected $description = 'Import data from the legacy PROCTAD database into the new schema';
 
     private ConnectionInterface $legacy;
 
-    /** @var array<string, array{imported: int, skipped: int}> */
+    /**
+     * Legacy office code → the seeded testing center it is. Legacy offices
+     * were one per city; an unknown code falls back to matching its name.
+     */
+    private const LEGACY_OFFICE_CENTERS = [
+        'TC-01' => 'Tacloban City',
+        'NB-02' => 'Naval',
+        'CC-03' => 'Catbalogan City',
+        'BC-04' => 'Borongan City',
+        'CM-05' => 'Catarman',
+        'MC-06' => 'Maasin City',
+        'OC-07' => 'Ormoc City, Leyte',
+        'CC-01' => 'Calbayog City',
+    ];
+
+    /** @var array<string, array{imported: int, matched: int, skipped: int}> */
     private array $stats = [];
 
     /** @var list<string> */
@@ -51,7 +86,22 @@ class MigrateLegacyData extends Command
 
     private array $schoolMap = [];
 
-    private array $testingCenterMap = [];
+    private array $centerMap = [];       // legacy field_office_id → testing_centers.id
+
+    /** @var array<string, int> normalized place name → testing_centers.id */
+    private array $centerByPlace = [];
+
+    /** @var array<int, int|null> members.id → testing_centers.id */
+    private array $memberCenter = [];
+
+    /** @var array<int, int|null> members.id → field_offices.id (CSC employees only) */
+    private array $memberOffice = [];
+
+    /** @var array<string, true> PROCTAD IDs issued so far in this import */
+    private array $issuedIds = [];
+
+    /** @var array<int, object> members.id → legacy member row, for externals with no login */
+    private array $externalLogins = [];
 
     private array $examMap = [];
 
@@ -86,15 +136,40 @@ class MigrateLegacyData extends Command
             return self::FAILURE;
         }
 
+        if (filled($this->option('files'))) {
+            $this->filesRoot = rtrim((string) $this->option('files'), '/\\');
+
+            if (! is_dir($this->filesRoot)) {
+                $this->error("--files: {$this->filesRoot} is not a folder.");
+
+                return self::FAILURE;
+            }
+        } else {
+            $this->warn('No --files given: signatures, letterheads and photos keep their records but not their images.');
+        }
+
+        if (! DB::table('field_office_testing_center')->exists()) {
+            $this->error('The target has no field offices or testing centers. Seed the baseline first: php artisan db:seed --class=InitialDataSeeder');
+
+            return self::FAILURE;
+        }
+
+        if (DB::table('examinations')->exists() || DB::table('members')->exists()) {
+            $this->error('The target already holds examinations or members. This import runs once, into a freshly migrated and seeded database.');
+
+            return self::FAILURE;
+        }
+
         DB::beginTransaction();
 
         try {
             // Suppress Auditable model events; imported rows are historical,
             // not edits performed today.
             Model::withoutEvents(function () {
-                $this->importFieldOffices();
+                $this->mapFieldOffices();
                 $this->importExamTypes();
                 $this->importUsers();
+                $this->linkUsersToTestingCenters();
                 $this->importSchools();
                 $this->importSignatories();
                 $this->importExaminations();
@@ -102,6 +177,7 @@ class MigrateLegacyData extends Command
                 $this->importExamRooms();
                 $this->importTrainings();
                 $this->importMembers();
+                $this->createExternalMemberLogins();
                 $this->importMemberRequirements();
                 $this->importExamAssignments();
                 $this->importTrainingAssignments();
@@ -137,24 +213,50 @@ class MigrateLegacyData extends Command
 
     // ─── Reference data ────────────────────────────────────────────────
 
-    private function importFieldOffices(): void
+    /**
+     * Legacy "field offices" are what PROCTAD calls testing centers — one per
+     * city — while PROCTAD's field offices are the CSC offices IMIS knows.
+     * Each legacy office becomes its seeded testing center plus the office
+     * that administers it (is_primary). Nothing is created; an office that
+     * matches no center stops the import rather than landing records nowhere.
+     */
+    private function mapFieldOffices(): void
     {
+        $centers = DB::table('testing_centers')->pluck('id', 'name');
+        $administering = DB::table('field_office_testing_center')
+            ->where('is_primary', true)
+            ->pluck('field_office_id', 'testing_center_id');
+
+        foreach ($centers as $name => $id) {
+            $this->centerByPlace[$this->placeKey($name)] = $id;
+        }
+
         foreach ($this->legacy->table('proctad_field_offices')->orderBy('field_office_id')->get() as $row) {
-            $id = DB::table('field_offices')->insertGetId([
-                'name' => $row->office_name,
-                'code' => $row->office_code,
-                'address' => $row->address,
-                'created_at' => $row->created_at,
-                'updated_at' => $row->updated_at,
-            ]);
-            $this->foMap[$row->field_office_id] = $id;
-            $this->tally('field_offices');
+            $centerName = self::LEGACY_OFFICE_CENTERS[$row->office_code] ?? null;
+            $centerId = $centerName !== null ? ($centers[$centerName] ?? null) : $this->centerForPlace($row->office_name);
+
+            if ($centerId === null || ! isset($administering[$centerId])) {
+                throw new \RuntimeException("Legacy field office {$row->office_code} ({$row->office_name}) matches no seeded testing center with an administering office.");
+            }
+
+            $this->centerMap[$row->field_office_id] = $centerId;
+            $this->foMap[$row->field_office_id] = $administering[$centerId];
+            $this->tally('field_offices (mapped to centers)', matched: true);
         }
     }
 
     private function importExamTypes(): void
     {
+        $existing = DB::table('exam_types')->pluck('id', 'name');
+
         foreach ($this->legacy->table('proctad_exam_types')->orderBy('exam_type_id')->get() as $row) {
+            if (isset($existing[$row->exam_name])) {
+                $this->examTypeMap[$row->exam_type_id] = $existing[$row->exam_name];
+                $this->tally('exam_types', matched: true);
+
+                continue;
+            }
+
             $id = DB::table('exam_types')->insertGetId([
                 'name' => $row->exam_name,
                 'is_active' => (bool) $row->is_active,
@@ -168,13 +270,22 @@ class MigrateLegacyData extends Command
 
     // ─── Users ─────────────────────────────────────────────────────────
 
+    /**
+     * users_cscro8 is the obsolete employee table that IMIS's own user
+     * database has replaced. It is imported only so the legacy history keeps
+     * its people — who approved a certificate, who scanned an attendance,
+     * which login a CSC employee's member record belongs to. These rows are
+     * stubs: IMIS links each one by username or email at sign-in (or
+     * proctad:register-imis-members) and rewrites its name, role and office.
+     *
+     * Their legacy passwords are not carried over. Staff sign in through IMIS,
+     * so a password from the retired system would only be a way around it.
+     * The one exception is the Super Administrator, PROCTAD's break-glass
+     * account (CUTOVER_RUNBOOK §10).
+     */
     private function importUsers(): void
     {
         $rows = $this->legacy->table('users_cscro8')->orderBy('id')->get();
-
-        // A password hash shared across several accounts is the legacy
-        // default password — those users must change it on first login.
-        $hashCounts = $rows->countBy('password');
 
         // FO staff are identified by the legacy user↔field-office pivot.
         $foByUser = $this->legacy->table('proctad_user_field_office')->pluck('field_office_id', 'user_id');
@@ -209,8 +320,10 @@ class MigrateLegacyData extends Command
                 'last_name' => $row->lname,
                 'email' => $email,
                 'username' => $row->username,
-                'password' => $row->password, // already bcrypt; hashed cast keeps it
-                'must_change_password' => $hashCounts[$row->password] > 2,
+                'password' => $role === UserRole::SuperAdmin
+                    ? $row->password // already bcrypt; the hashed cast keeps it
+                    : $this->unusablePassword(),
+                'must_change_password' => false,
                 'role' => $role,
                 'field_office_id' => isset($foByUser[$row->id])
                     ? ($this->foMap[$foByUser[$row->id]] ?? null)
@@ -224,22 +337,48 @@ class MigrateLegacyData extends Command
         }
     }
 
+    /**
+     * Model events are off during the import, so UserObserver never derived
+     * the imported staff's testing-center links from their office.
+     */
+    private function linkUsersToTestingCenters(): void
+    {
+        User::query()
+            ->whereIn('id', array_unique($this->userMap))
+            ->whereNotNull('field_office_id')
+            ->get()
+            ->each(fn (User $user) => $user->syncTestingCentersFromFieldOffice());
+    }
+
     // ─── Venues ────────────────────────────────────────────────────────
 
     private function importSchools(): void
     {
         foreach ($this->legacy->table('proctad_schools')->orderBy('school_id')->get() as $row) {
-            if (! isset($this->foMap[$row->field_office_id])) {
+            if (! isset($this->centerMap[$row->field_office_id])) {
                 $this->tally('schools', skipped: true);
 
                 continue;
             }
 
-            $fieldOfficeId = $this->foMap[$row->field_office_id];
+            // The school's own municipality first: legacy filed some schools
+            // under a neighbouring office (Calbayog under Catbalogan).
+            $centerId = $this->centerForPlace($row->municipality) ?? $this->centerMap[$row->field_office_id];
+
+            $existing = DB::table('schools')
+                ->where('testing_center_id', $centerId)
+                ->where('name', $row->school_name)
+                ->value('id');
+
+            if ($existing !== null) {
+                $this->schoolMap[$row->school_id] = $existing;
+                $this->tally('schools', matched: true);
+
+                continue;
+            }
 
             $id = DB::table('schools')->insertGetId([
-                'field_office_id' => $fieldOfficeId,
-                'testing_center_id' => $this->resolveTestingCenter($fieldOfficeId, $row->municipality),
+                'testing_center_id' => $centerId,
                 'name' => $row->school_name,
                 'contact_person' => $row->contact_person ?: null,
                 'contact_number' => $row->contact_number ?: null,
@@ -253,39 +392,108 @@ class MigrateLegacyData extends Command
         }
     }
 
-    /**
-     * Promote a legacy free-text municipality into a Testing Center under the
-     * field office, reusing one already created for the same city.
-     */
-    private function resolveTestingCenter(int $fieldOfficeId, ?string $municipality): int
+    /** The seeded testing center a free-text place names, e.g. "Catbalogan, Samar". */
+    private function centerForPlace(?string $place): ?int
     {
-        $city = trim((string) $municipality) ?: 'Unspecified';
-        $key = $fieldOfficeId.'|'.$city;
+        $key = $this->placeKey($place);
 
-        return $this->testingCenterMap[$key] ??= DB::table('testing_centers')->insertGetId([
-            'field_office_id' => $fieldOfficeId,
-            'name' => $city,
-            'is_active' => true,
-            'created_at' => now(),
-            'updated_at' => now(),
-        ]);
+        return $key === '' ? null : ($this->centerByPlace[$key] ?? null);
+    }
+
+    /** "Ormoc City, Leyte" and "Ormoc City" → "ormoc"; "Naval, Biliran" → "naval". */
+    private function placeKey(?string $place): string
+    {
+        $city = trim(explode(',', (string) $place)[0]);
+
+        return mb_strtolower(trim((string) preg_replace('/\s+city$/i', '', $city)));
     }
 
     private function importSignatories(): void
     {
+        // The baseline seeds the current signatories; legacy holds the same
+        // people in other casing ("Atty. MARILYN E.  TALDO"). Match a seeded
+        // person on the name alone so a re-cased duplicate is not added under a
+        // second office. Legacy rows are not matched against each other: one
+        // person signing for two offices is two legitimate rows.
+        $existing = DB::table('signatories')->pluck('id', 'name')->mapWithKeys(
+            fn (int $id, string $name) => [$this->signatoryKey($name) => $id],
+        );
+
         foreach ($this->legacy->table('proctad_signatories')->orderBy('signatory_id')->get() as $row) {
+            $key = $this->signatoryKey($row->name);
+            $signature = $this->copyLegacyFile($row->signature_image, 'signatures');
+
+            // Issued certificates name their signatory but never stored which
+            // signature they carried; the signatory's image is that signature.
+            if ($signature !== null) {
+                $this->signatureByName[$key] ??= $signature;
+            }
+
+            if (isset($existing[$key])) {
+                // A seeded signatory has no image until one is uploaded; take
+                // legacy's rather than leave their certificates unsigned.
+                if ($signature !== null) {
+                    DB::table('signatories')->where('id', $existing[$key])->whereNull('signature_path')
+                        ->update(['signature_path' => $signature]);
+                }
+                $this->tally('signatories', matched: true);
+
+                continue;
+            }
+
             DB::table('signatories')->insert([
                 'field_office_id' => $row->field_office_id !== null
                     ? ($this->foMap[$row->field_office_id] ?? null)
                     : null,
                 'name' => $row->name,
                 'position' => $row->position,
+                'signature_path' => $signature,
                 'active' => (bool) $row->active_status,
                 'created_at' => $row->created_at,
                 'updated_at' => $row->updated_at,
             ]);
             $this->tally('signatories');
         }
+    }
+
+    /** The same person however legacy cased or spaced it ("Atty. MARILYN E.  TALDO"). */
+    private function signatoryKey(?string $name): string
+    {
+        return mb_strtolower((string) preg_replace('/\s+/', ' ', trim((string) $name)));
+    }
+
+    /**
+     * Copy a file the legacy system uploaded (its path relative to the legacy
+     * application folder given by --files) into PROCTAD's private storage,
+     * and return the new path. Null when there is no file to copy: no
+     * --files, no path, an external URL, or a file missing from the folder —
+     * which is counted, so the report says what did not come across.
+     * A dry run counts without writing.
+     */
+    private function copyLegacyFile(?string $legacyPath, string $directory): ?string
+    {
+        $legacyPath = trim((string) $legacyPath);
+
+        if ($this->filesRoot === null || $legacyPath === '' || preg_match('#^https?://#i', $legacyPath)) {
+            return null;
+        }
+
+        $source = $this->filesRoot.DIRECTORY_SEPARATOR.ltrim(str_replace('\\', '/', $legacyPath), '/');
+
+        if (! is_file($source)) {
+            $this->tally("files: {$directory}", skipped: true);
+
+            return null;
+        }
+
+        $target = $directory.'/'.basename($legacyPath);
+
+        if (! $this->option('dry-run')) {
+            Storage::disk('local')->put($target, file_get_contents($source));
+        }
+        $this->tally("files: {$directory}");
+
+        return $target;
     }
 
     private function importExaminations(): void
@@ -376,9 +584,33 @@ class MigrateLegacyData extends Command
 
     // ─── Members ───────────────────────────────────────────────────────
 
+    /**
+     * Legacy put every member under a "field office" — really the city they
+     * serve in. PROCTAD separates the two kinds of member (StoreMemberRequest,
+     * ImisMemberRegistrar):
+     *
+     *  - External test administrators work for their own agency: no field
+     *    office, and the testing center decides who manages them.
+     *  - CSC employees: their office is the field office, and no center —
+     *    the regional office serves region-wide. Recognised here by agency,
+     *    since legacy recorded nothing else; the IMIS sign-in later adopts
+     *    the record by email.
+     */
     private function importMembers(): void
     {
         $userByMember = $this->legacy->table('proctad_user_member')->pluck('user_id', 'proctad_id');
+
+        // Where a member with no legacy office has mostly served, as a fallback
+        // for their testing center (attendees from outside the region).
+        $servedAt = [];
+        foreach ($this->legacy->table('proctad_service_history')
+            ->whereNotNull('field_office_id')
+            ->selectRaw('proctad_id, field_office_id, count(*) as n')
+            ->groupBy('proctad_id', 'field_office_id')
+            ->orderByDesc('n')
+            ->get() as $served) {
+            $servedAt[$served->proctad_id] ??= $served->field_office_id;
+        }
 
         foreach ($this->legacy->table('proctad_members')->orderBy('proctad_id')->get() as $row) {
             $email = mb_strtolower(trim((string) $row->email));
@@ -390,19 +622,30 @@ class MigrateLegacyData extends Command
                 continue;
             }
 
-            if (! isset($this->foMap[$row->field_office_id])) {
-                $this->tally('members', skipped: true);
-                $this->warnings[] = "members: {$row->proctad_id} has no valid field office";
-
-                continue;
-            }
-
             $status = in_array($row->accreditation_status, ['active', 'inactive', 'disqualified'], true)
                 ? $row->accreditation_status
                 : 'active';
 
+            if ($this->isCscAgency($row->agency)) {
+                $officeId = $this->cscOffice($row);
+                $centerId = null;
+                $this->tally('members: CSC employees');
+            } else {
+                $officeId = null;
+                $legacyOffice = $row->field_office_id ?? ($servedAt[$row->proctad_id] ?? null);
+                $centerId = $legacyOffice !== null ? ($this->centerMap[$legacyOffice] ?? null) : null;
+                $this->tally('members: external');
+
+                if ($centerId === null) {
+                    $this->warnings[] = "members: {$row->proctad_id} ({$row->agency}) has no office or service to place them in a testing center — visible to region-wide staff only";
+                }
+            }
+
             $id = DB::table('members')->insertGetId([
-                'proctad_id' => $row->proctad_id, // permanent, non-reusable — QRs in the wild
+                // Standardised to PROCTAD-CSCRO8-…; the old ID stays resolvable
+                // because it is printed on cards and QR codes in people's hands.
+                'proctad_id' => $newId = $this->standardProctadId($row->proctad_id),
+                'legacy_proctad_id' => $newId !== $row->proctad_id ? $row->proctad_id : null,
                 'user_id' => isset($userByMember[$row->proctad_id])
                     ? ($this->userMap[$userByMember[$row->proctad_id]] ?? null)
                     : null,
@@ -410,20 +653,163 @@ class MigrateLegacyData extends Command
                 'middle_name' => $row->middle_name,
                 'last_name' => $row->last_name,
                 'suffix' => $row->suffix,
-                'sex' => $row->gender,
+                'sex' => mb_strtolower(trim((string) $row->gender)), // the app's values are male/female; legacy stored Male/Female
+                // Encrypted at rest (Member casts it `encrypted`, RA 10173) and
+                // read back as a 'Y-m-d' string. This insert bypasses the model,
+                // so it encrypts the way the cast does — plaintext here would
+                // throw on every read of the record.
+                'date_of_birth' => ($dob = $this->date($row->birth_date)) !== null
+                    ? Crypt::encryptString(substr($dob, 0, 10))
+                    : null,
                 'email' => $email,
-                'mobile_number' => $row->contact_number ?: 'N/A',
+                'mobile_number' => $this->mobile($row),
                 'agency' => $row->agency,
                 'position' => $row->position,
-                'field_office_id' => $this->foMap[$row->field_office_id],
+                // An uploaded photo; a Google avatar URL goes on their login instead.
+                'photo_path' => $this->copyLegacyFile($row->profile_photo, 'member-photos'),
+                'field_office_id' => $officeId,
+                'testing_center_id' => $centerId,
                 'status' => $status,
                 'disqualification_remarks' => $row->disqualification_reason,
                 'created_at' => $row->created_at,
                 'updated_at' => $row->updated_at,
             ]);
             $this->memberMap[$row->proctad_id] = $id;
+            $this->memberOffice[$id] = $officeId;
+            $this->memberCenter[$id] = $centerId;
             $this->tally('members');
+
+            if ($officeId === null && ! isset($userByMember[$row->proctad_id])) {
+                $this->externalLogins[$id] = $row;
+            }
         }
+    }
+
+    /**
+     * External test administrators signed in with Google, and legacy kept that
+     * link on the member record (proctad_members.google_id) — they were never
+     * in users_cscro8. PROCTAD signs people in through a user account, so
+     * without one GoogleAuthController finds nobody, sends them to register,
+     * and registration refuses because their email already has a record.
+     *
+     * Each gets the member login they would have had, carrying their Google
+     * identity across so the first sign-in lands on their record. CSC
+     * employees get none: IMIS links them by email, and a member login made
+     * here would clash when IMIS grants one of them a staff role.
+     */
+    private function createExternalMemberLogins(): void
+    {
+        $now = now();
+
+        foreach ($this->externalLogins as $memberId => $row) {
+            $email = mb_strtolower(trim((string) $row->email));
+
+            if (DB::table('users')->where('email', $email)->exists()) {
+                $this->tally('users: external member logins', skipped: true);
+                $this->warnings[] = "users: {$row->proctad_id} — {$email} already belongs to an account; member login not created";
+
+                continue;
+            }
+
+            $userId = DB::table('users')->insertGetId([
+                'name' => trim("{$row->first_name} {$row->last_name}"),
+                'first_name' => $row->first_name,
+                'middle_name' => $row->middle_name ?: null,
+                'last_name' => $row->last_name,
+                'suffix' => $row->suffix ?: null,
+                'email' => $email,
+                'role' => UserRole::Member->value,
+                'is_active' => true,
+                'google_id' => $row->google_id ?: null,
+                // An http(s) profile_photo is the Google avatar legacy captured.
+                'google_avatar' => str_starts_with((string) $row->profile_photo, 'http') ? $row->profile_photo : null,
+                'password' => $this->unusablePassword(),
+                'email_verified_at' => $row->google_id ? $row->created_at : null,
+                'last_login_at' => $this->date($row->last_login),
+                'created_at' => $row->created_at ?? $now,
+                'updated_at' => $now,
+            ]);
+
+            DB::table('members')->where('id', $memberId)->update(['user_id' => $userId]);
+            $this->tally('users: external member logins');
+        }
+    }
+
+    /**
+     * A password no one knows, for accounts that sign in through Google or
+     * IMIS — as RegisteredUserController gives Google registrations. Hashed
+     * at the lowest cost: it guards nothing, and two thousand full-cost
+     * hashes would add minutes to the import.
+     */
+    private function unusablePassword(): string
+    {
+        return Hash::make(Str::random(64), ['rounds' => 4]);
+    }
+
+    /**
+     * PROCTAD-2026-2A90C → PROCTAD-CSCRO8-2A90C. The year in a legacy ID
+     * would date a permanent identifier; the standard form is the one the
+     * app issues. The random part is kept so a member still recognises their
+     * own ID. Should two legacy years ever share a random part, the later
+     * member gets a freshly generated one instead.
+     */
+    private function standardProctadId(string $legacyId): string
+    {
+        $legacyId = mb_strtoupper(trim($legacyId));
+
+        if (str_starts_with($legacyId, Member::ID_PREFIX)) {
+            return $this->issuedIds[$legacyId] = $legacyId;
+        }
+
+        $id = Member::ID_PREFIX.Str::afterLast($legacyId, '-');
+
+        if ($id === Member::ID_PREFIX || isset($this->issuedIds[$id])) {
+            do {
+                $id = Member::generateProctadId();
+            } while (isset($this->issuedIds[$id]));
+
+            $this->warnings[] = "members: {$legacyId} shares its random part with another member — issued {$id}";
+        }
+
+        $this->issuedIds[$id] = true;
+
+        return $id;
+    }
+
+    private function isCscAgency(?string $agency): bool
+    {
+        return (bool) preg_match('/civil\s+service|\bcsc\b/i', (string) $agency);
+    }
+
+    /**
+     * A CSC employee's office: the field or satellite office their agency
+     * names — taken as the one administering their legacy city — and
+     * otherwise the regional office, where most of them work.
+     */
+    private function cscOffice(object $row): int
+    {
+        if (preg_match('/field\s+office|satellite/i', (string) $row->agency) && isset($this->foMap[$row->field_office_id])) {
+            return $this->foMap[$row->field_office_id];
+        }
+
+        return $this->regionalOfficeId();
+    }
+
+    /**
+     * Kept as entered (the app asks for a valid number on the record's next
+     * edit), except where it cannot fit: "+639… - 09…" keeps the first number.
+     */
+    private function mobile(object $row): ?string
+    {
+        $raw = trim((string) $row->contact_number);
+
+        if (mb_strlen($raw) <= 20) {
+            return $raw !== '' ? $raw : null;
+        }
+
+        $this->warnings[] = "members: {$row->proctad_id} mobile '{$raw}' too long — kept the first number";
+
+        return preg_match('/\+?(?:63|0)9\d{9}/', $raw, $match) ? $match[0] : null;
     }
 
     private function importMemberRequirements(): void
@@ -503,7 +889,14 @@ class MigrateLegacyData extends Command
             }
             $seen[$uniqueKey] = true;
 
+            // "Room Examiner - Retrieval": a role plus the duty within it. The
+            // role is what is recognised; the duty is kept in the remarks.
+            $remarks = $row->remarks;
             $role = $roleByLabel[$row->role_performed] ?? null;
+            if ($role === null && preg_match('/^(.+?)\s+-\s+(.+)$/', (string) $row->role_performed, $parts) && isset($roleByLabel[$parts[1]])) {
+                $role = $roleByLabel[$parts[1]];
+                $remarks = trim($parts[2].($remarks ? "; {$remarks}" : ''));
+            }
             if ($role === null) {
                 $role = ExamRole::Proctor->value;
                 $this->warnings[] = "exam_assignments: unknown role '{$row->role_performed}' on service {$row->service_id} — defaulted to Proctor";
@@ -524,7 +917,9 @@ class MigrateLegacyData extends Command
                 'exam_room_id' => $legacyRoomId !== null ? ($this->roomMap[$legacyRoomId] ?? null) : null,
                 'member_id' => $this->memberMap[$row->proctad_id],
                 'role' => $role,
-                'field_office_id' => $this->foMap[$row->field_office_id],
+                // As ExamAssignmentController does: the member's own office and center.
+                'field_office_id' => $this->memberOffice[$this->memberMap[$row->proctad_id]],
+                'testing_center_id' => $this->memberCenter[$this->memberMap[$row->proctad_id]],
                 'status' => $status,
                 'confirmation_sent_at' => $row->confirmation_sent_at,
                 'responded_at' => $row->confirmed_at,
@@ -532,7 +927,7 @@ class MigrateLegacyData extends Command
                 'attendance_confirmed_at' => $row->attendance_confirmed === 'yes'
                     ? ($row->confirmed_at ?? $row->exam_date)
                     : null,
-                'remarks' => $row->remarks ? mb_substr($row->remarks, 0, 255) : null,
+                'remarks' => $remarks ? mb_substr($remarks, 0, 255) : null,
                 'created_at' => $row->created_at,
                 'updated_at' => $row->updated_at,
             ]);
@@ -558,6 +953,7 @@ class MigrateLegacyData extends Command
                 'training_id' => $this->trainingMap[$row->training_id],
                 'member_id' => $memberId,
                 'field_office_id' => $memberFo[$memberId],
+                'testing_center_id' => $this->memberCenter[$memberId],
                 'attendance_confirmed_at' => $row->attendance_status === 'present'
                     ? ($row->qr_scan_timestamp ?? $row->created_at)
                     : null,
@@ -620,6 +1016,8 @@ class MigrateLegacyData extends Command
                 'type' => $type->value,
                 'member_id' => $memberId,
                 'field_office_id' => $memberFo[$memberId],
+                // CertificateService copies the source's center, which is the member's.
+                'testing_center_id' => $this->memberCenter[$memberId],
                 'certifiable_type' => $certifiableType,
                 'certifiable_id' => $certifiableId,
                 'status' => match ($row->approval_status) {
@@ -633,6 +1031,7 @@ class MigrateLegacyData extends Command
                 'disapproval_remarks' => $row->disapproval_reason ? mb_substr($row->disapproval_reason, 0, 255) : null,
                 'signatory_name' => $row->signatory_name,
                 'signatory_position' => $row->signatory_position,
+                'signatory_signature_path' => $this->signatureByName[$this->signatoryKey($row->signatory_name)] ?? null,
                 'pdf_path' => $row->certificate_file,
                 'released_at' => $row->email_sent ? $row->email_sent_at : null,
                 'created_at' => $row->created_at,
@@ -646,7 +1045,7 @@ class MigrateLegacyData extends Command
     private function resolveCertifiable(object $row, int $memberId): array
     {
         if ($row->service_id !== null && isset($this->serviceMap[$row->service_id])) {
-            return [\App\Models\ExamAssignment::class, $this->serviceMap[$row->service_id]];
+            return [ExamAssignment::class, $this->serviceMap[$row->service_id]];
         }
 
         if ($row->training_id !== null && isset($this->trainingMap[$row->training_id])) {
@@ -658,6 +1057,27 @@ class MigrateLegacyData extends Command
             if ($assignment !== null) {
                 return [TrainingAssignment::class, $assignment->id];
             }
+
+            // Legacy issued a certificate for this training but lost (or never
+            // saved) the attendance row behind it. The certificate is the
+            // evidence the member attended, so the attendance is rebuilt from
+            // it — dated the training day, with no scanner recorded — and
+            // reported, rather than dropping an issued certificate.
+            $trainingId = $this->trainingMap[$row->training_id];
+            $id = DB::table('training_assignments')->insertGetId([
+                'training_id' => $trainingId,
+                'member_id' => $memberId,
+                'field_office_id' => $this->memberOffice[$memberId],
+                'testing_center_id' => $this->memberCenter[$memberId],
+                'attendance_confirmed_at' => DB::table('trainings')->where('id', $trainingId)->value('training_date'),
+                'attendance_confirmed_by' => null,
+                'created_at' => $row->created_at,
+                'updated_at' => $row->created_at,
+            ]);
+            $this->tally('training_assignments: rebuilt from certificates');
+            $this->warnings[] = "training_assignments: attendance rebuilt from certificate {$row->certificate_number} (legacy had no attendance row)";
+
+            return [TrainingAssignment::class, $id];
         }
 
         return [null, null];
@@ -726,11 +1146,12 @@ class MigrateLegacyData extends Command
 
             $id = DB::table('other_examination_personnel')->insertGetId([
                 'oep_id' => $row->nep_id,
+                'photo_path' => $this->copyLegacyFile($row->profile_photo, 'oep-photos'),
                 'first_name' => $row->first_name,
                 'middle_name' => $row->middle_name,
                 'last_name' => $row->last_name,
                 'suffix' => $row->suffix,
-                'sex' => $row->gender,
+                'sex' => mb_strtolower(trim((string) $row->gender)), // the app's values are male/female; legacy stored Male/Female
                 'contact_number' => $row->contact_number,
                 'email' => $row->email,
                 'agency' => $row->agency,
@@ -744,7 +1165,8 @@ class MigrateLegacyData extends Command
                 // The center is what field office staff are scoped by, so an
                 // imported row without one would be invisible to them. Legacy
                 // had no such column; derive it from the office.
-                'testing_center_id' => $this->centerForOffice($officeId),
+                'testing_center_id' => ($row->field_office_id !== null ? ($this->centerMap[$row->field_office_id] ?? null) : null)
+                    ?? $this->centerForOffice($officeId),
                 'is_active' => $row->status === 'active',
                 'created_by' => $this->userMap[$row->created_by] ?? null,
                 'created_at' => $row->created_at,
@@ -810,9 +1232,10 @@ class MigrateLegacyData extends Command
             ->where('setting_key', 'not like', 'smtp%')
             ->get();
 
+        // updateOrInsert throughout: SettingSeeder has already written the
+        // defaults, and a value production actually ran with wins over them.
         foreach ($rows as $row) {
-            DB::table('settings')->insert([
-                'key' => $row->setting_key,
+            DB::table('settings')->updateOrInsert(['key' => $row->setting_key], [
                 'value' => $row->setting_value,
                 'type' => $row->setting_type ?? 'string',
                 'description' => $row->description,
@@ -829,8 +1252,7 @@ class MigrateLegacyData extends Command
                 continue; // becomes letterheads.is_active below
             }
 
-            DB::table('settings')->insert([
-                'key' => $row->key,
+            DB::table('settings')->updateOrInsert(['key' => $row->key], [
                 'value' => $row->value,
                 'type' => 'string',
                 'description' => 'Imported from legacy proctad_config',
@@ -850,7 +1272,8 @@ class MigrateLegacyData extends Command
         foreach ($this->legacy->table('proctad_letter_head')->orderBy('id')->get() as $row) {
             Letterhead::query()->insert([
                 'name' => $row->filename,
-                'file_path' => 'letterheads/'.$row->filename,
+                'file_path' => $this->copyLegacyFile('uploads/letter-head/'.$row->filename, 'letterheads')
+                    ?? 'letterheads/'.$row->filename,
                 'is_active' => $row->filename === $activeFile,
                 'uploaded_by' => $this->userMap[$row->user_id] ?? null,
                 'created_at' => $row->created_at,
@@ -862,9 +1285,10 @@ class MigrateLegacyData extends Command
 
     private function importEmailTemplates(): void
     {
+        // The legacy copies are the ones CSC customised; they replace the
+        // seeded originals of the same code.
         foreach ($this->legacy->table('proctad_email_templates')->get() as $row) {
-            EmailTemplate::query()->insert([
-                'code' => $row->template_code,
+            EmailTemplate::query()->updateOrInsert(['code' => $row->template_code], [
                 'name' => $row->template_name,
                 'subject' => $row->subject,
                 'body_html' => $row->body_html,
@@ -931,18 +1355,18 @@ class MigrateLegacyData extends Command
         return ($value === null || str_starts_with($value, '0000-00-00')) ? null : $value;
     }
 
-    private function tally(string $table, bool $skipped = false): void
+    private function tally(string $table, bool $skipped = false, bool $matched = false): void
     {
-        $this->stats[$table] ??= ['imported' => 0, 'skipped' => 0];
-        $this->stats[$table][$skipped ? 'skipped' : 'imported']++;
+        $this->stats[$table] ??= ['imported' => 0, 'matched' => 0, 'skipped' => 0];
+        $this->stats[$table][$skipped ? 'skipped' : ($matched ? 'matched' : 'imported')]++;
     }
 
     private function report(): void
     {
         $this->newLine();
         $this->table(
-            ['Table', 'Imported', 'Skipped'],
-            collect($this->stats)->map(fn (array $s, string $t) => [$t, $s['imported'], $s['skipped']])->values(),
+            ['Table', 'Imported', 'Matched existing', 'Skipped'],
+            collect($this->stats)->map(fn (array $s, string $t) => [$t, $s['imported'], $s['matched'], $s['skipped']])->values(),
         );
 
         if ($this->warnings !== []) {
