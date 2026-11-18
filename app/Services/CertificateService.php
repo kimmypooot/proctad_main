@@ -8,6 +8,7 @@ use App\Enums\UserRole;
 use App\Mail\CertificateReleased;
 use App\Models\Certificate;
 use App\Models\ExamAssignment;
+use App\Models\FieldOffice;
 use App\Models\Letterhead;
 use App\Models\Signatory;
 use App\Models\TrainingAssignment;
@@ -18,9 +19,11 @@ use App\Notifications\CertificateReissued;
 use App\Notifications\MemberCertificateDecided;
 use App\Support\BrandedQrCode;
 use Barryvdh\DomPDF\Facade\Pdf;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use setasign\Fpdi\Fpdi;
 use Throwable;
 
@@ -338,7 +341,16 @@ class CertificateService
         $pdf->SetAutoPageBreak(false);
         $pdf->AddPage();
 
-        (new TemplatePdfService)->importBackground($pdf, Storage::disk('local')->path($letterhead->file_path), $PW, $PH);
+        $letterheadPath = Storage::disk('local')->path($letterhead->file_path);
+        (new TemplatePdfService)->importBackground($pdf, $letterheadPath, $PW, $PH);
+
+        // A designation is a three-page letter, not a certificate: it has its
+        // own layout, no "Issued this…" line and no verification QR.
+        if ($certificate->type->value === 'designation_order') {
+            $this->drawDesignationLetter($pdf, $letterheadPath, $certificate, $member, $source, $PW, $PH, $ML, $cw, $watermark);
+
+            return $pdf->Output('S');
+        }
 
         $setRGB = fn (array $c) => $pdf->SetTextColor($c[0], $c[1], $c[2]);
         $putCtr = function (float $y, string $style, float $sz, array $rgb, string $text) use ($pdf, $ML, $cw, $setRGB) {
@@ -357,52 +369,30 @@ class CertificateService
         };
 
         match ($certificate->type->value) {
-            'appreciation' => $this->drawAppreciation($pdf, $putCtr, $multiCtr, $member, $certificate, $source, $black),
+            'appreciation' => $this->drawAppreciation($pdf, $putCtr, $member, $certificate, $source, $ML, $cw, $black),
             'appearance' => $this->drawAppearance($pdf, $putCtr, $multiCtr, $member, $certificate, $source, $ML, $cw, $black),
-            'completion' => $this->drawCompletion($pdf, $putCtr, $multiCtr, $member, $certificate, $source, $ML, $cw, $black),
-            'designation_order' => $this->drawDesignationOrder($pdf, $putCtr, $multiCtr, $member, $certificate, $source, $black),
+            'completion' => $this->drawCompletion($pdf, $putCtr, $multiCtr, $member, $certificate, $source, $cw, $black),
         };
 
-        if ($certificate->signatory_name) {
-            // The e-signature sits in the gap above the printed name — the same
-            // space a wet signature would occupy. Drawn from the certificate's
-            // own snapshot, so re-rendering reproduces what was issued.
-            $signatureFile = $this->signatureTempFile($certificate);
+        $this->drawSignatory($pdf, $putCtr, $certificate, $PW, $black);
 
-            if ($signatureFile !== null) {
-                [$sigW, $sigH] = $this->fitSignature($signatureFile, maxW: 50.0, maxH: 16.0);
-                // Drop the image so its lower strokes overlap the printed name
-                // (drawn at signatureY) rather than floating in the gap above it
-                // — the way a wet signature sits over the signatory line.
-                $pdf->Image(
-                    $signatureFile,
-                    $ML + ($cw - $sigW) / 2,
-                    $this->signatureY - $sigH + 7,
-                    $sigW,
-                    $sigH,
-                    'PNG',
-                );
-                @unlink($signatureFile);
-            }
-
-            $putCtr($this->signatureY, 'B', $this->signatureFontSize, $black, mb_strtoupper($certificate->signatory_name));
-            $putCtr($this->signatureY + 3, '', $this->signatureFontSize - 1, $black, (string) $certificate->signatory_position);
-        }
-
-        // Verification QR in the same slot/size legacy used for its feedback QR.
+        // Verification QR — something legacy never had. Legacy's centre slot
+        // held a feedback-survey QR baked into its template, and its own
+        // appreciation signatory collided with it; this sits clear of every
+        // layout in the bottom-right corner, above the letterhead's footer.
+        $qrSize = 20.0;
+        $qrX = $PW - $MR - $qrSize;
+        $qrY = 234.0;
         $qrFile = tempnam(sys_get_temp_dir(), 'proctad_cert_qr_').'.png';
         file_put_contents($qrFile, BrandedQrCode::png($verifyUrl));
-        $maxW = 34.0;
-        $maxH = 34.0;
-        $qrX = $ML + ($cw - $maxW) / 2;
-        $pdf->Image($qrFile, $qrX, 205, $maxW, $maxH);
+        $pdf->Image($qrFile, $qrX, $qrY, $qrSize, $qrSize);
         @unlink($qrFile);
 
         $pdf->SetTextColor(61, 61, 61);
-        $pdf->SetFont('Times', 'I', 7.5);
-        $pdf->SetXY($ML, 240);
-        $pdf->MultiCell($cw, 4, $this->latin1(
-            "Scan to verify this certificate's authenticity.\n{$certificate->certificate_no}"
+        $pdf->SetFont('Times', 'I', 6);
+        $pdf->SetXY($qrX - 15, $qrY + $qrSize + 0.5);
+        $pdf->MultiCell($qrSize + 30, 2.6, $this->latin1(
+            "Scan to verify authenticity\n{$certificate->certificate_no}"
         ), 0, 'C');
 
         if ($watermark) {
@@ -429,94 +419,109 @@ class CertificateService
         $pdf->Cell($pageWidth, 7, $this->latin1('PREVIEW ONLY - NOT YET APPROVED OR ISSUED'), 0, 0, 'C');
     }
 
-    private float $signatureY = 0.0;
+    /**
+     * Where the signatory block sits and how it is set — chosen per type by
+     * the draw method, then drawn once by drawSignatory().
+     *
+     * @var array{y?: float, name?: array{0: string, 1: float}, upper?: bool, lines?: list<array{0: string, 1: float, 2: ?string, 3: float}>, image?: array{0: float, 1: float}}
+     */
+    private array $signatoryLayout = [];
 
-    private int $signatureFontSize = 11;
+    /** Legacy prints a fixed reporting time; examinations do not record one. */
+    private const REPORTING_TIME = '5:30 A.M.';
 
-    private function drawAppreciation($pdf, callable $putCtr, callable $multiCtr, $member, Certificate $certificate, $source, array $black): void
+    /** Days before the examination by which a designation must be answered (legacy). */
+    private const DESIGNATION_REPLY_DAYS = 4;
+
+    /**
+     * Port of legacy appreciation-pdf-builder.php: a stacked layout presented
+     * to the member by name, for the role they served in, dated the day they
+     * served and signed as Chair of the Regional Examination Committee.
+     */
+    private function drawAppreciation($pdf, callable $putCtr, $member, Certificate $certificate, $source, float $ML, float $cw, array $black): void
     {
-        $name = $this->nameFirstMiLast($member, comma: false);
-        $rolePerformed = $source?->role?->label() ?? 'Test Administrator';
+        $putCtr(80, '', 12, $black, 'This');
+        $putCtr(87, 'B', 22, $black, 'CERTIFICATE OF APPRECIATION');
+        $putCtr(96, '', 12, $black, 'is presented to');
+        $putCtr(111, 'BU', 20, $black, $this->nameFirstMiLast($member, comma: false));
+        $putCtr(123, '', 12, $black, 'in grateful recognition of your invaluable service as');
+        $putCtr(136, 'B', 18, $black, $source?->role?->label() ?? 'Test Administrator');
 
-        $y = 60.0;
-        $putCtr($y, '', 12, $black, 'This');
-        $putCtr($y += 6, 'B', 22, $black, 'CERTIFICATE OF APPRECIATION');
-        $putCtr($y += 9, '', 12, $black, 'is presented to');
-        $putCtr($y += 15, 'BU', 20, $black, $name);
-        $putCtr($y += 12, '', 12, $black, 'in grateful recognition of your invaluable service as');
-        $putCtr($y += 13, 'B', 18, $black, $rolePerformed);
+        $examDate = $certificate->sourceDateRaw();
+        $paragraph = 'during the conduct of the '.($examDate?->format('F j, Y') ?? '').' '
+            .$this->examTypeName($source).' examination held at '
+            .($this->venueText($source) ?? $this->issuingPlace($certificate)).'.';
 
-        $examParagraph = 'during the conduct of the '.$certificate->sourceDescription()
-            .' examination on '.$certificate->sourceDate().'.';
-
+        $pdf->SetTextColor(...$black);
         $pdf->SetFont('Times', '', 12);
-        $pdf->SetXY(25.4, 123);
-        $pdf->MultiCell(159.2, 5, $this->latin1($examParagraph), 0, 'C');
-        $afterExam = $pdf->GetY();
+        $pdf->SetXY($ML, 148);
+        $pdf->MultiCell($cw, 5, $this->latin1($paragraph), 0, 'C');
+        $pdf->SetXY($ML, $pdf->GetY());
+        $pdf->MultiCell($cw, 5, $this->latin1('Your service contributed significantly to the successful conduct of the examination.'), 0, 'C');
 
-        $yContrib = max($afterExam, 130);
-        $pdf->SetXY(25.4, $yContrib);
-        $pdf->MultiCell(159.2, 5, $this->latin1('Your service contributed significantly to the successful conduct of the examination.'), 0, 'C');
-        $afterContrib = $pdf->GetY();
+        $yGiven = max($pdf->GetY(), 170);
+        $served = $this->servedOn($certificate);
+        $putCtr($yGiven, '', 12, $black, 'Given this '.$this->ordinal((int) $served->format('j')).' day of '.$served->format('F Y').', Palo, Leyte');
 
-        $yGiven = max($afterContrib, 150);
-        $issue = $certificate->released_at ?? now();
-        $putCtr($yGiven, '', 12, $black, 'Given this '.$this->ordinal((int) $issue->format('j')).' day of '.$issue->format('F Y').', Palo, Leyte');
-
-        $this->signatureY = $yGiven + 40;
-        $this->signatureFontSize = 11;
+        $this->signatoryLayout = [
+            'y' => $yGiven + 45,
+            'name' => ['B', 11],
+            'upper' => true,
+            'lines' => [
+                ['', 10, $certificate->signatory_position, 6],
+                ['', 9, 'Chair, Regional Examination Committee', 12],
+            ],
+            'image' => [30.0, 18.0],
+        ];
     }
 
+    /**
+     * Port of legacy appearance-pdf-builder.php, both of its paths: an
+     * examination ("attended and appeared in the <exam> <Month Year> on
+     * <date> at <venue>.") and a training or briefing ("attended and
+     * participated in the <title> on the <day> of <Month Year>, for the
+     * <exam>.").
+     */
     private function drawAppearance($pdf, callable $putCtr, callable $multiCtr, $member, Certificate $certificate, $source, float $ML, float $cw, array $black): void
     {
+        if ($source instanceof ExamAssignment) {
+            $date = $certificate->sourceDateRaw();
+            $venue = $this->venueText($source);
+            $connective = ' attended and appeared in the ';
+            $rest = trim($this->examTypeName($source).' '.($date?->format('F Y') ?? ''))
+                .' on '.($date?->format('j F Y') ?? '')
+                .($venue !== null ? ' at '.$venue : '').'.';
+        } else {
+            $training = $source?->training;
+            $date = $training?->training_date;
+            $exam = $training?->exam;
+            $connective = ' attended and participated in the ';
+            $rest = ($training?->title ?? 'Training')
+                .' on the '.($date?->format('j') ?? '').' of '.($date?->format('F Y') ?? '')
+                .($exam !== null ? ' for the '.trim($this->examTypeName($exam).' '.$exam->exam_date?->format('F Y')) : '')
+                .'.';
+        }
+
         $this->drawCertifyStatement(
-            $pdf, $putCtr, $multiCtr, $certificate, $member, $ML, $cw, $black,
-            title: 'CERTIFICATE OF APPEARANCE',
+            $pdf, $putCtr, $multiCtr, $certificate, $ML, $cw, $black,
             name: $this->nameLastFirst($member),
-            segThanks: ' attended and appeared in the ',
-            segRest: $certificate->sourceDescription().' on '.$certificate->sourceDate().'.',
+            segThanks: $connective,
+            segRest: $rest,
         );
     }
 
     /**
-     * Completion mirrors Appearance's layout (spec: the two share one look):
-     * the participant's name is packed inline into a "This is to certify
-     * that NAME has successfully completed the ..." sentence — Times BU 20,
-     * with the same smart wrapping and "Issued this ..." line — rather than
-     * the stacked, mixed-case block the legacy completion builder used.
+     * Legacy appearance layout: the title alone, then "This is to certify
+     * that NAME <connective> <rest>." with the name packed inline (Times BU
+     * 20) and the remainder wrapping only when it overflows, then "Issued this
+     * Nth day of Month Year at <place> for whatever lawful purpose this may
+     * serve."
      */
-    private function drawCompletion($pdf, callable $putCtr, callable $multiCtr, $member, Certificate $certificate, $source, float $ML, float $cw, array $black): void
+    private function drawCertifyStatement($pdf, callable $putCtr, callable $multiCtr, Certificate $certificate, float $ML, float $cw, array $black, string $name, string $segThanks, string $segRest): void
     {
-        $this->drawCertifyStatement(
-            $pdf, $putCtr, $multiCtr, $certificate, $member, $ML, $cw, $black,
-            title: 'CERTIFICATE OF COMPLETION',
-            name: $this->nameFirstMiLast($member, comma: false),
-            segThanks: ' has successfully completed the ',
-            segRest: $certificate->sourceDescription()
-                .' conducted onsite by the Civil Service Commission Regional Office VIII on '
-                .$certificate->sourceDate().'.',
-        );
-    }
+        $putCtr(65.6, 'B', 18, $black, 'CERTIFICATE OF APPEARANCE');
 
-    /**
-     * Shared "This is to certify that NAME <connective> REST." layout for the
-     * Appearance and Completion certificates. The name is packed inline into
-     * the certifying sentence (Times BU 20) with the remainder wrapping only
-     * when it overflows the text column, followed by a centred "Issued this
-     * Nth day of Month Year at <office> for whatever lawful purpose this may
-     * serve." line. Sets $this->signatureY / signatureFontSize for the caller.
-     */
-    private function drawCertifyStatement($pdf, callable $putCtr, callable $multiCtr, Certificate $certificate, $member, float $ML, float $cw, array $black, string $title, string $name, string $segThanks, string $segRest): void
-    {
-        // Small "This" lead-in above the title so the certificate reads as one
-        // sentence ("This CERTIFICATE OF … is to certify that NAME …") and stays
-        // consistent with the Appreciation/Designation renderers and the Blade
-        // template, all of which open with a standalone "This". The body's
-        // opener therefore drops its own "This" to avoid repeating it.
-        $putCtr(59.6, '', 12, $black, 'This');
-        $putCtr(65.6, 'B', 18, $black, $title);
-
-        $segCertify = 'is to certify that ';
+        $segCertify = 'This is to certify that ';
 
         $yStart = 86.0;
         $lh = 7.5;
@@ -531,8 +536,7 @@ class CertificateService
         $wPacked = $wCertify + $wName + $wThanks;
 
         if ($wPacked <= $cw) {
-            $x = $ML + ($cw - $wPacked) / 2;
-            $pdf->SetXY($x, $yStart);
+            $pdf->SetXY($ML + ($cw - $wPacked) / 2, $yStart);
             $pdf->SetTextColor(...$black);
             $pdf->SetFont('Times', '', 15);
             $pdf->Cell($wCertify, $lh, $this->latin1($segCertify), 0, 0, 'L');
@@ -548,24 +552,19 @@ class CertificateService
                 $afterBody = $multiCtr($yStart + $lh + 1.0, '', 15, $black, $lh, $segRest);
             }
         } else {
-            $x = $ML + max(0, ($cw - $wCertify - $wName) / 2);
-            $pdf->SetXY($x, $yStart);
+            $pdf->SetXY($ML + max(0, ($cw - $wCertify - $wName) / 2), $yStart);
             $pdf->SetTextColor(...$black);
             $pdf->SetFont('Times', '', 15);
             $pdf->Cell($wCertify, $lh, $this->latin1($segCertify), 0, 0, 'L');
             $pdf->SetFont('Times', 'BU', 20);
             $pdf->Cell($wName, $lh, $this->latin1($name), 0, 0, 'L');
-            $afterBody = $multiCtr($yStart + $lh + 4.0, '', 15, $black, $lh, $segThanks.$segRest);
+            $afterBody = $multiCtr($yStart + $lh + 4.0, '', 15, $black, $lh, ltrim($segThanks).$segRest);
         }
 
         $yIssued = max($afterBody + 14, 134.3);
-        $issue = $certificate->released_at ?? now();
-        // External test administrators have no field office of their own, so the
-        // place of issue is the office administering the center they serve.
-        $location = $member->fieldOffice?->name
-            ?? $member->testingCenter?->fieldOffices()->whereKey($member->administeringFieldOfficeId())->value('name')
-            ?? 'Palo, Leyte';
-        $issuedLine = 'Issued this '.$this->ordinal((int) $issue->format('j')).' day of '.$issue->format('F Y').' at '.$location.' for whatever lawful purpose this may serve.';
+        $issue = $this->servedOn($certificate);
+        $issuedLine = 'Issued this '.$this->ordinal((int) $issue->format('j')).' day of '.$issue->format('F Y')
+            .' at '.$this->issuingPlace($certificate).' for whatever lawful purpose this may serve.';
 
         $pdf->SetFont('Times', '', 15);
         if ($pdf->GetStringWidth($this->latin1($issuedLine)) <= $cw) {
@@ -575,37 +574,323 @@ class CertificateService
             $afterIssued = $multiCtr($yIssued, '', 15, $black, 7.5, $issuedLine);
         }
 
-        $this->signatureY = $afterIssued + 35;
-        $this->signatureFontSize = 14;
+        $this->signatoryLayout = [
+            'y' => max($afterIssued + 22, 174.1),
+            'name' => ['B', 14],
+            'upper' => true,
+            'lines' => [['', 14, $certificate->signatory_position, 5.7]],
+            'image' => [50.0, 15.0],
+        ];
     }
 
-    private function drawDesignationOrder($pdf, callable $putCtr, callable $multiCtr, $member, Certificate $certificate, $source, array $black): void
+    /**
+     * Port of legacy completion-pdf-builder.php's stacked layout. One fix:
+     * legacy set the training title on a single 27pt line, which ran off both
+     * edges of the page for long titles ("…sher Course on Examination
+     * Administration (AM Se…"). It now shrinks to fit, then wraps.
+     */
+    private function drawCompletion($pdf, callable $putCtr, callable $multiCtr, $member, Certificate $certificate, $source, float $cw, array $black): void
     {
-        $name = $this->nameFirstMiLast($member, comma: false);
+        $training = $source?->training;
+        $title = $training?->title ?? 'Training';
 
         $y = 65.0;
         $putCtr($y, '', 14, $black, 'This');
-        $putCtr($y += 16, 'B', 28, $black, 'DESIGNATION ORDER');
-        $putCtr($y += 16, '', 14, $black, 'Be it known that');
-        $putCtr($y += 16, 'B', 24, $black, $name);
+        $putCtr($y += 16, 'B', 33, $black, 'Certificate of Completion');
+        $putCtr($y += 16, '', 14, $black, 'is awarded to');
+        $putCtr($y += 11, 'B', 27, $black, $this->nameFirstMiLast($member, comma: true));
+        $putCtr($y += 16, '', 14, $black, 'for having successfully completed');
+        $y += 11;
 
-        $body = 'is hereby designated to serve in the '.$certificate->sourceDescription()
-            .' on '.$certificate->sourceDate().', subject to existing Civil Service Commission rules and regulations.';
+        $size = 27;
+        $pdf->SetFont('Times', 'B', $size);
+        while ($size > 18 && $pdf->GetStringWidth($this->latin1($title)) > $cw) {
+            $pdf->SetFont('Times', 'B', --$size);
+        }
 
-        $afterBody = $multiCtr($y + 16, '', 13, $black, 6, $body);
+        if ($pdf->GetStringWidth($this->latin1($title)) <= $cw) {
+            $putCtr($y, 'B', $size, $black, $title);
+            $y += 16;
+        } else {
+            $y = $multiCtr($y - 4, 'B', $size, $black, 8, $title) + 8;
+        }
 
-        $this->signatureY = $afterBody + 30;
-        $this->signatureFontSize = 12;
+        $putCtr($y, '', 14, $black, 'conducted onsite by the');
+        $putCtr($y += 8, '', 14, $black, 'Civil Service Commission Regional Office VIII on');
+        $putCtr($y += 8, '', 14, $black, $training?->training_date?->format('F j, Y') ?? '');
+
+        $this->signatoryLayout = [
+            'y' => max($y + 20, 220.0),
+            'name' => ['B', 16],
+            'upper' => false,
+            'lines' => [['', 12, $certificate->signatory_position, 6]],
+            'image' => [50.0, 15.0],
+        ];
     }
 
+    /**
+     * The signatory block every certificate ends with, from the certificate's
+     * own snapshot so re-rendering reproduces what was issued: the
+     * e-signature just above the printed name, as legacy placed it.
+     */
+    private function drawSignatory($pdf, callable $putCtr, Certificate $certificate, float $PW, array $black): void
+    {
+        $layout = $this->signatoryLayout;
+
+        if (! $certificate->signatory_name || $layout === []) {
+            return;
+        }
+
+        $y = $layout['y'];
+        $signatureFile = $this->signatureTempFile($certificate);
+
+        if ($signatureFile !== null) {
+            [$w, $h] = $this->fitSignature($signatureFile, $layout['image'][0], $layout['image'][1]);
+            $pdf->Image($signatureFile, ($PW - $w) / 2, $y - $h - 2, $w, $h, 'PNG');
+            @unlink($signatureFile);
+        }
+
+        $name = $layout['upper'] ? mb_strtoupper($certificate->signatory_name) : $certificate->signatory_name;
+        $putCtr($y, $layout['name'][0], $layout['name'][1], $black, $name);
+
+        foreach ($layout['lines'] as [$style, $size, $text, $offset]) {
+            if (filled($text)) {
+                $putCtr($y + $offset, $style, $size, $black, (string) $text);
+            }
+        }
+    }
+
+    /**
+     * Port of legacy designation-pdf-builder.php — the three-page designation
+     * letter: (1) the designation with its duties, signed by the Local
+     * Examination Committee chair; (2) the Data Privacy Notice and Pledge of
+     * Commitment, a fixed page from the official template; (3) the
+     * confirmation slip. Pages 1 and 3 sit on the active letterhead.
+     */
+    private function drawDesignationLetter(Fpdi $pdf, string $letterheadPath, Certificate $certificate, $member, $source, float $PW, float $PH, float $ML, float $cw, bool $watermark): void
+    {
+        $black = [0, 0, 0];
+        $blue = [0, 0, 153];
+        $red = [221, 10, 10];
+
+        $examDate = $certificate->sourceDateRaw();
+        $examDateStr = $examDate?->format('F j, Y') ?? '';
+        $deadline = $examDate?->copy()->subDays(self::DESIGNATION_REPLY_DAYS)->format('F j, Y') ?? '';
+        $role = $source?->role?->label() ?? 'Test Administrator';
+        $school = $source instanceof ExamAssignment ? $source->examinationSchool?->school?->name : null;
+        $officeName = $this->issuingOffice($certificate)?->name ?? 'CSC Field Office';
+        $signerName = $certificate->signatory_name ? mb_strtoupper($certificate->signatory_name) : 'FIELD OFFICE DIRECTOR';
+        $signerPosition = $certificate->signatory_position ?: 'Director II';
+
+        $put = function (float $y, string $style, float $size, array $rgb, string $text, string $align = 'L') use ($pdf, $ML, $cw) {
+            $pdf->SetTextColor(...$rgb);
+            $pdf->SetFont('Helvetica', $style, $size);
+            $pdf->SetXY($ML, $y);
+            $pdf->Cell($cw, 0, $this->latin1($text), 0, 0, $align);
+        };
+        $write = function (string $style, float $size, array $rgb, float $lh, string $text) use ($pdf) {
+            $pdf->SetTextColor(...$rgb);
+            $pdf->SetFont('Helvetica', $style, $size);
+            $pdf->Write($lh, $this->latin1($text));
+        };
+
+        // ── Page 1: the designation ─────────────────────────────────────────
+        $put(49.8, '', 11, $black, ($certificate->released_at ?? now())->format('F j, Y'));
+        $put(63.6, 'B', 14, $black, $this->nameLastFirst($member));
+        $put(70.9, '', 12, $black, (string) $member->agency);
+        if ($member->email) {
+            $put(77.4, 'I', 12, $black, $member->email);
+        }
+        if ($member->mobile_number) {
+            $put(83.9, 'I', 12, $black, $member->mobile_number);
+        }
+
+        $lh = 6.4;
+        $pdf->SetXY($ML, 96.9);
+        $write('', 12, $black, $lh, 'You are hereby designated as ');
+        $write('B', 12, $black, $lh, $role);
+        $write('', 12, $black, $lh, ' in the '.$this->examTypeName($source).' on ');
+        $write('B', 12, $black, $lh, $examDateStr);
+        $write('', 12, $black, $lh, ', '.self::REPORTING_TIME.' at the ');
+        $write('B', 12, $black, $lh, ($school ?? 'designated venue').'.');
+
+        $afterBody = max($pdf->GetY() + 12, 118.0);
+        $put($afterBody, '', 12, $black, 'You have the following duties and responsibilities:');
+
+        $duties = [
+            "Study carefully the procedures for conducting the examination as outlined in the Examiner's Manual and Guide attached to this email;",
+            'Perform and follow strictly all instructions/guidelines prescribed in the conduct of the examination;',
+            'Maintain the integrity of the examination: report immediately to superiors all cases of collusion, cheating, coaching during examination;',
+            'Secure the confidentiality of all test materials received; and',
+            'Undertake measures to prevent pilferage or loss of any test material.',
+        ];
+        $yList = $afterBody + 5.6 + 3.0;
+        $pdf->SetTextColor(...$black);
+        $pdf->SetFont('Helvetica', '', 12);
+        foreach ($duties as $i => $duty) {
+            $pdf->SetXY($ML, $yList);
+            $pdf->Cell(8.0, 5.6, ($i + 1).'.', 0, 0, 'L');
+            $pdf->SetXY($ML + 8.0, $yList);
+            $pdf->MultiCell($cw - 8.0, 5.6, $this->latin1($duty), 0, 'L');
+            $yList = $pdf->GetY() + 0.5;
+        }
+
+        $put(max($pdf->GetY() + 4, 174.0), '', 12, $black, 'Violation of these duties and responsibilities may hold you administratively liable.');
+
+        $signatureFile = $this->signatureTempFile($certificate);
+        if ($signatureFile !== null) {
+            [$w, $h] = $this->fitSignature($signatureFile, 50.0, 15.0);
+            $pdf->Image($signatureFile, $ML, 193.8 - $h, $w, $h, 'PNG');
+            @unlink($signatureFile);
+        }
+        $put(194.0, 'B', 12, $black, $signerName);
+        $put(199.6, 'I', 12, $black, $signerPosition);
+        $put(205.3, 'I', 12, $black, 'Local Examination Committee - Chair');
+
+        $lhNote = 5.2;
+        $pdf->SetXY($ML, 222.0);
+        $write('B', 11, $blue, $lhNote, 'NOTE: ');
+        $write('', 11, $blue, $lhNote, 'Please confirm by completing the lower portion of this form and submitting it to this '
+            .'Office immediately upon receipt. You may also confirm via email. However, if you are unavailable on ');
+        $write('', 11, $red, $lhNote, $examDateStr.',');
+        $write('', 11, $blue, $lhNote, ' kindly inform us not later than ');
+        $write('', 11, $red, $lhNote, $deadline.',');
+        $write('', 11, $blue, $lhNote, ' as we are finalizing the examination preparations. This Office reserves the right to '
+            .'modify assignments as may be required to ensure the orderly and efficient administration of the examination.');
+
+        if ($watermark) {
+            $this->drawPreviewWatermark($pdf, $PW);
+        }
+
+        // ── Page 2: Data Privacy Notice and Pledge of Commitment ─────────────
+        $pdf->AddPage();
+        $pdf->setSourceFile(resource_path('templates/designation-template.pdf'));
+        $pdf->useTemplate($pdf->importPage(2), 0, 0, $PW, $PH);
+
+        // ── Page 3: confirmation slip ────────────────────────────────────────
+        $pdf->AddPage();
+        (new TemplatePdfService)->importBackground($pdf, $letterheadPath, $PW, $PH);
+
+        $put(80.0, 'B', 14, $black, 'CONFIRMATION SLIP', 'C');
+
+        $pdf->SetXY($ML, 94.0);
+        $write('B', 12, $black, 6.0, ($certificate->signatory_name ?: 'Field Office Director').', Local Examination Committee');
+        $pdf->SetXY($ML, 101.0);
+        $write('', 12, $black, 6.0, $officeName);
+        $put(113.0, '', 11, $black, '(Please check the appropriate box)');
+
+        $pdf->SetTextColor(...$black);
+        $pdf->SetFont('Helvetica', '', 12);
+        $pdf->SetXY($ML, 121.0);
+        $pdf->Cell(8.0, 5.6, '[ ]', 0, 0, 'L');
+        $pdf->SetXY($ML + 8.0, 121.0);
+        $pdf->MultiCell($cw - 8.0, 5.6, $this->latin1('I hereby accept the designation, swear to discharge the duties and responsibilities '
+            .'attached to it, and confirm my availability to serve as '.$role.'.'), 0, 'L');
+        $y = $pdf->GetY() + 3.0;
+        $pdf->SetXY($ML, $y);
+        $pdf->Cell(8.0, 5.6, '[ ]', 0, 0, 'L');
+        $pdf->SetXY($ML + 8.0, $y);
+        $pdf->MultiCell($cw - 8.0, 5.6, $this->latin1('Sorry, I am not available on the above date and hereby return this designation paper.'), 0, 'L');
+
+        $pdf->SetXY($ML, $pdf->GetY() + 6.0);
+        $write('BI', 12, $black, 6.0, 'You may confirm by returning this slip to the '.$officeName
+            .' or by replying to this email with your confirmation or non-availability not later than ');
+        $write('BI', 12, $red, 6.0, $deadline.'.');
+
+        $ySigLine = max($pdf->GetY() + 22.0, 220.0);
+        $pdf->SetDrawColor(0, 0, 0);
+        $pdf->Line($ML + $cw / 4, $ySigLine, $ML + $cw * 3 / 4, $ySigLine);
+        $put($ySigLine + 2.0, '', 10, $black, '(Signature over Printed Name/Date)', 'C');
+    }
+
+    /** The examination type's name, e.g. "Career Service Examination - Pen and Paper Test …". */
+    private function examTypeName($source): string
+    {
+        $exam = $source instanceof ExamAssignment ? $source->examination : $source;
+
+        return $exam?->examType?->name ?? $exam?->type ?? 'Examination';
+    }
+
+    /** "<school>, <testing center>, <province>" — legacy's venue line. */
+    private function venueText($source): ?string
+    {
+        if (! $source instanceof ExamAssignment) {
+            return null;
+        }
+
+        $school = $source->examinationSchool?->school;
+
+        if ($school === null) {
+            return null;
+        }
+
+        $parts = [$school->name];
+        $center = $school->testingCenter;
+
+        if ($center !== null) {
+            $parts[] = $center->name;
+            $province = $this->provinceOf($center->administeringFieldOfficeId());
+
+            if ($province !== null && ! str_contains($center->name, $province)) {
+                $parts[] = $province;
+            }
+        }
+
+        return implode(', ', $parts);
+    }
+
+    /** The province in an office's address — the last part after a comma. */
+    private function provinceOf(?int $officeId): ?string
+    {
+        $address = $officeId !== null ? FieldOffice::whereKey($officeId)->value('address') : null;
+
+        return $address !== null && str_contains($address, ',') ? trim(Str::afterLast($address, ',')) : null;
+    }
+
+    /**
+     * The office a certificate is issued from: the one administering the
+     * venue's testing center for an examination, else the member's own
+     * administering office.
+     */
+    private function issuingOffice(Certificate $certificate): ?FieldOffice
+    {
+        $source = $certificate->certifiable;
+        $officeId = ($source instanceof ExamAssignment
+            ? $source->examinationSchool?->school?->testingCenter?->administeringFieldOfficeId()
+            : null) ?? $certificate->member?->administeringFieldOfficeId();
+
+        return $officeId !== null ? FieldOffice::find($officeId) : null;
+    }
+
+    /** Where a certificate says it was issued: that office's address. */
+    private function issuingPlace(Certificate $certificate): string
+    {
+        return $this->issuingOffice($certificate)?->address ?: 'Palo, Leyte';
+    }
+
+    /**
+     * The day the member served — what legacy dated its certificates by: the
+     * recorded attendance, else the day of the event itself.
+     */
+    private function servedOn(Certificate $certificate): Carbon
+    {
+        $attended = $certificate->certifiable?->attendance_confirmed_at;
+
+        return $attended !== null
+            ? Carbon::parse($attended)
+            : ($certificate->sourceDateRaw() ?? $certificate->released_at ?? now());
+    }
+
+    /** "LAST, FIRST M., JR." — the appearance and designation form. */
     private function nameLastFirst($member): string
     {
         $mi = $member->middle_name ? ' '.mb_strtoupper(mb_substr($member->middle_name, 0, 1)).'.' : '';
-        $sfx = $member->suffix ? ' '.mb_strtoupper($member->suffix) : '';
+        $sfx = $member->suffix ? ', '.mb_strtoupper($member->suffix) : '';
 
         return mb_strtoupper($member->last_name).', '.mb_strtoupper($member->first_name).$mi.$sfx;
     }
 
+    /** "FIRST M. LAST" — appreciation without a comma before the suffix, completion with one. */
     private function nameFirstMiLast($member, bool $comma): string
     {
         $mi = $member->middle_name ? ' '.mb_strtoupper(mb_substr($member->middle_name, 0, 1)).'.' : '';
@@ -660,6 +945,7 @@ class CertificateService
 
     /**
      * Absolute path to the bundled certificate fonts, for the template's
+     *
      * @font-face rules. Slashes are normalized because base_path() yields
      * backslashes on Windows, and a backslash is an escape character inside
      * a CSS url() — dompdf would silently fail to load the font and fall
