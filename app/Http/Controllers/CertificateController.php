@@ -40,6 +40,7 @@ class CertificateController extends Controller
                     ->where('certificate_no', 'like', "%{$term}%")
                     ->orWhereHas('member', fn ($m) => $m
                         ->where('proctad_id', 'like', "%{$term}%")
+                        ->orWhere('legacy_proctad_id', 'like', "%{$term}%")
                         ->orWhere('first_name', 'like', "%{$term}%")
                         ->orWhere('last_name', 'like', "%{$term}%")));
             })

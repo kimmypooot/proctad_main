@@ -34,9 +34,9 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
-use Symfony\Component\HttpFoundation\Response as HttpResponse;
 use Inertia\Inertia;
 use Inertia\Response;
+use Symfony\Component\HttpFoundation\Response as HttpResponse;
 
 class ScannerController extends Controller
 {
@@ -120,8 +120,9 @@ class ScannerController extends Controller
                 $oepResult['venue'] = $attendance['venue'] ?? null;
             }
         } elseif ($raw['code'] !== '') {
+            // Either ID: legacy-printed cards carry the pre-standardisation one.
             $member = Member::with('fieldOffice:id,name,code')
-                ->where('proctad_id', $raw['code'])
+                ->whereProctadCode($raw['code'])
                 ->first();
 
             // FO Admins can only look up members of their own Field Office —

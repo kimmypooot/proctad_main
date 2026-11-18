@@ -33,6 +33,7 @@ class BlacklistController extends Controller
                 $term = $request->string('search')->trim();
                 $q->whereHas('member', fn ($q) => $q
                     ->where('proctad_id', 'like', "%{$term}%")
+                    ->orWhere('legacy_proctad_id', 'like', "%{$term}%")
                     ->orWhere('first_name', 'like', "%{$term}%")
                     ->orWhere('last_name', 'like', "%{$term}%"));
             })

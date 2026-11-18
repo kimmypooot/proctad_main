@@ -42,6 +42,38 @@ class VerifyTest extends TestCase
     }
 
     /**
+     * Imported members were renamed PROCTAD-2026-… → PROCTAD-CSCRO8-…, but
+     * their old ID is printed on cards and encoded in QR codes people still
+     * carry, so it must keep resolving — to the member, under the new ID.
+     */
+    public function test_pre_standardisation_id_on_old_cards_still_resolves(): void
+    {
+        $office = FieldOffice::create(['name' => 'Leyte Field Office', 'code' => 'LEY']);
+        // Not mass assignable: only the legacy import sets it.
+        $member = Member::factory()->create(['field_office_id' => $office->id]);
+        $member->forceFill(['proctad_id' => 'PROCTAD-CSCRO8-2A90C', 'legacy_proctad_id' => 'PROCTAD-2026-2A90C'])->save();
+
+        // As a legacy card's QR code encodes it: raw text with a pipe suffix.
+        $this->get('/verify/PROCTAD-2026-2A90C|attendance')
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('result.proctad_id', 'PROCTAD-CSCRO8-2A90C')
+                ->where('result.name', $member->name));
+    }
+
+    public function test_names_show_the_middle_name_as_its_initial(): void
+    {
+        $member = Member::factory()->make([
+            'first_name' => 'Juan', 'middle_name' => 'dela Rosa', 'last_name' => 'Cruz', 'suffix' => 'Jr.',
+        ]);
+
+        $this->assertSame('CRUZ, JUAN D. JR.', $member->name);
+        $this->assertSame('JUAN D. CRUZ JR.', $member->nameFirstLast());
+        // The full middle name is still what is recorded.
+        $this->assertSame('DELA ROSA', $member->middle_name);
+    }
+
+    /**
      * A disqualified member's ID still resolves, so the page keys its headline off
      * `result.status` to avoid showing "Verified PROCTAD Member" over one. That only
      * works while the raw status reaches the page.

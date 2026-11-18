@@ -20,8 +20,9 @@ class VerifyController extends Controller
         // matching ScannerController::normalize()'s compatibility handling.
         $proctadId = strtoupper(trim(Str::before($proctadId, '|')));
 
+        // Either ID: an imported member's card may still carry the old one.
         $member = Member::with('fieldOffice:id,name')
-            ->where('proctad_id', $proctadId)
+            ->whereProctadCode($proctadId)
             ->first();
 
         return Inertia::render('Verify', [

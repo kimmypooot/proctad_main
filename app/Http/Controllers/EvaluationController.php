@@ -163,6 +163,7 @@ class EvaluationController extends Controller
                 // is the difference between confirming an identity you hold and
                 // discovering identities you don't.
                 $query->where('proctad_id', $term)
+                    ->orWhere('legacy_proctad_id', $term)
                     ->orWhere('first_name', 'like', "{$term}%")
                     ->orWhere('last_name', 'like', "{$term}%");
             })

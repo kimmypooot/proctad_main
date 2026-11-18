@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Member;
 use App\Models\TestingCenter;
 use App\Models\User;
+use App\Support\PersonName;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -145,12 +146,7 @@ class RegisteredUserController extends Controller
 
         $member = DB::transaction(function () use ($validated, $googlePending, $email) {
             $user = User::create([
-                'name' => trim(collect([
-                    $validated['first_name'],
-                    $validated['middle_name'] ?? null,
-                    $validated['last_name'],
-                    $validated['suffix'] ?? null,
-                ])->filter()->implode(' ')),
+                'name' => PersonName::firstLast($validated['first_name'], $validated['middle_name'] ?? null, $validated['last_name'], $validated['suffix'] ?? null),
                 'first_name' => $validated['first_name'],
                 'middle_name' => $validated['middle_name'] ?? null,
                 'last_name' => $validated['last_name'],

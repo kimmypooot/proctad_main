@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\PersonnelType;
 use App\Models\Concerns\Auditable;
+use App\Support\PersonName;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
@@ -57,14 +58,10 @@ class OtherExaminationPersonnel extends Model
         return $id;
     }
 
-    /** Default display format: "Last Name, First Name Middle Name Suffix". */
+    /** Default display format: "LAST, FIRST M. SUFFIX" — the middle name as its initial. */
     protected function name(): Attribute
     {
-        return Attribute::get(function () {
-            $given = trim(collect([$this->first_name, $this->middle_name, $this->suffix])->filter()->implode(' '));
-
-            return trim(collect([$this->last_name, $given])->filter()->implode(', '));
-        });
+        return Attribute::get(fn () => PersonName::lastFirst($this->first_name, $this->middle_name, $this->last_name, $this->suffix));
     }
 
     /**
@@ -188,14 +185,12 @@ class OtherExaminationPersonnel extends Model
     }
 
     /**
-     * "First Middle Last Suffix" — kept separate from the `name` accessor
-     * above for the few contexts that must not change format: ID cards and
-     * email greetings.
+     * "FIRST M. LAST SUFFIX" — kept separate from the `name` accessor above
+     * for the contexts that read first-name-first: ID cards and email
+     * greetings.
      */
     public function fullName(): string
     {
-        return trim(collect([$this->first_name, $this->middle_name, $this->last_name, $this->suffix])
-            ->filter()
-            ->implode(' '));
+        return PersonName::firstLast($this->first_name, $this->middle_name, $this->last_name, $this->suffix);
     }
 }
