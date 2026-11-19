@@ -201,6 +201,15 @@ No open parity gaps found.
    PROCTAD role; their records are adopted by email, else by name (an
    unambiguous match only) — run `proctad:register-imis-members --dry-run`.
 
+   **Separated employees:** legacy still shows 4 staff-linked members as
+   active who have retired or left the service (confirmed 2026-11-19) — the
+   reason IMIS does not list them. After the import, deactivate their logins
+   (Users → Deactivate) and set their records to Inactive: Algas, Flordeliza
+   (`…-585AE`), Aurelia, Pharida (`…-B63F9`, held Field Office Admin), Arevalo,
+   Maria Victoria (`…-CB082`), Delos Reyes, Don Mark Phillipe (`…-E59C4`). Their
+   service history and certificates stay. Any other staff-linked member that
+   `register-imis-members` cannot match should be checked the same way.
+
    **Photos and signatures** come over again with `--files=` from a fresh copy
    of the live server's folder (decided 2026-11-19: re-sync at cutover).
 
