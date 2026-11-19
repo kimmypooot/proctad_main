@@ -203,7 +203,7 @@ const confirmBulkDisapprove = () => {
                 <StatCard
                     compact
                     label="Longest Waiting"
-                    :value="`${Number(stats.oldest_waiting_days).toFixed(2)} days`"
+                    :value="`${Math.floor(Number(stats.oldest_waiting_days))} ${Math.floor(Number(stats.oldest_waiting_days)) === 1 ? 'day' : 'days'}`"
                     icon="clock"
                     :accent="stats.oldest_waiting_days >= 5 ? 'amber' : 'brand'"
                 />

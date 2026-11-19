@@ -214,6 +214,25 @@ class Member extends Model
             && ($this->user->role->isRegionWide() || (bool) $this->user->fieldOffice?->is_regional);
     }
 
+    /**
+     * A Commission employee rather than an external test administrator: their
+     * login says so (IMIS-managed, or a staff role), or — before they have a
+     * login, as for the employees imported from the legacy system — their
+     * employer does. Not the field office: validation lets any member carry one.
+     */
+    public function isCommissionEmployee(): bool
+    {
+        return $this->user?->imis_user_id !== null
+            || $this->user?->role->isStaff() === true
+            || self::isCscAgency($this->agency);
+    }
+
+    /** Whether an agency as typed names the Commission ("CSC RO VIII", "Civil Service Commission …"). */
+    public static function isCscAgency(?string $agency): bool
+    {
+        return (bool) preg_match('/civil\s+service|\bcsc\b/i', (string) $agency);
+    }
+
     /** The SQL form of isRegionWide(), for use inside a query. */
     private static function regionWideConstraint(): \Closure
     {

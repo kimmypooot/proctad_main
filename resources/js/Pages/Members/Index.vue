@@ -284,7 +284,7 @@ const downloadSelectedIdCards = async () => {
                             {{ [person.position, person.office_label].filter(Boolean).join(' · ') || person.email }}
                         </p>
                     </div>
-                    <BaseBadge v-if="person.region_wide" variant="accent" class="hidden sm:inline-flex">Region-wide</BaseBadge>
+                    <BaseBadge v-if="person.region_wide" variant="brand" class="hidden sm:inline-flex">Region-wide</BaseBadge>
                     <BaseBadge :variant="person.user_id ? 'warning' : 'neutral'">
                         {{ person.user_id ? 'Signed in, no record' : 'Not signed in yet' }}
                     </BaseBadge>
@@ -379,7 +379,7 @@ const downloadSelectedIdCards = async () => {
                             </div>
                         </td>
                         <td class="hidden max-w-[14rem] px-3 py-2 md:table-cell">
-                            <BaseBadge :variant="member.is_csc ? 'accent' : 'neutral'">{{ member.is_csc ? 'CSC employee' : 'External' }}</BaseBadge>
+                            <BaseBadge :variant="member.is_csc ? 'brand' : 'neutral'">{{ member.is_csc ? 'CSC employee' : 'External' }}</BaseBadge>
                             <p class="mt-1 truncate text-xs text-slate-500" :title="member.agency">{{ member.agency }}</p>
                         </td>
                         <td class="hidden max-w-[10rem] px-3 py-2 text-slate-600 sm:table-cell" :title="member.field_office?.name ?? ''">

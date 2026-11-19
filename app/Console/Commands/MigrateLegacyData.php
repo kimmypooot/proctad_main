@@ -778,7 +778,7 @@ class MigrateLegacyData extends Command
 
     private function isCscAgency(?string $agency): bool
     {
-        return (bool) preg_match('/civil\s+service|\bcsc\b/i', (string) $agency);
+        return Member::isCscAgency($agency);
     }
 
     /**

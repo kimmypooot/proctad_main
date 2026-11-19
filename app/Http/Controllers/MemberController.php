@@ -525,7 +525,7 @@ class MemberController extends Controller
             'region_wide' => $member->isRegionWide(),
             // A CSC employee (signs in through IMIS) versus an external test
             // administrator (Google sign-in, their own agency).
-            'is_csc' => $member->user?->imis_user_id !== null || $member->user?->role->isStaff() === true,
+            'is_csc' => $member->isCommissionEmployee(),
             'photo_url' => $member->user?->google_avatar,
             // Surfaces the members left unplaced by the testing-center backfill:
             // their office handles several centers, so no center could be
@@ -543,8 +543,7 @@ class MemberController extends Controller
             // was meant to leave out, region-wide ones included.
             'needs_testing_center' => $member->testing_center_id === null
                 && ! $member->isRegionWide()
-                && $member->user?->imis_user_id === null
-                && $member->user?->role->isStaff() !== true,
+                && ! $member->isCommissionEmployee(),
             'status' => $member->status->value,
             'status_label' => $member->status->label(),
             'status_variant' => $member->status->badgeVariant(),

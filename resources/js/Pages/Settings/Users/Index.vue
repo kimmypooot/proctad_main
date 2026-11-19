@@ -471,8 +471,8 @@ const onMemberRegistered = () => {
                         <BaseBadge v-if="user.office_unmapped" variant="warning" title="Their IMIS office matches no PROCTAD field office, so sign-in is refused">Office not mapped</BaseBadge>
                         <BaseBadge v-if="user.must_change_password" variant="warning">Password pending</BaseBadge>
                         <BaseBadge v-if="user.has_member_record === false" variant="warning">No PROCTAD record</BaseBadge>
-                        <BaseBadge v-if="!isMembers && user.member" variant="accent">Test administrator</BaseBadge>
-                        <BaseBadge v-else-if="isMembers && user.role !== 'member'" variant="accent">{{ user.role_label }}</BaseBadge>
+                        <BaseBadge v-if="!isMembers && user.member" variant="brand">Test administrator</BaseBadge>
+                        <BaseBadge v-else-if="isMembers && user.role !== 'member'" variant="brand">{{ user.role_label }}</BaseBadge>
                     </div>
                 </div>
                 <dl class="mt-2 space-y-1 text-xs text-slate-500">
@@ -585,8 +585,8 @@ const onMemberRegistered = () => {
                                 <BaseBadge v-if="user.has_member_record === false" variant="warning">No PROCTAD record</BaseBadge>
                                 <!-- Dual-hat accounts (Workspace switcher): each tab
                                      names the hat the other tab is showing. -->
-                                <BaseBadge v-if="!isMembers && user.member" variant="accent">Test administrator</BaseBadge>
-                                <BaseBadge v-else-if="isMembers && user.role !== 'member'" variant="accent">{{ user.role_label }}</BaseBadge>
+                                <BaseBadge v-if="!isMembers && user.member" variant="brand">Test administrator</BaseBadge>
+                                <BaseBadge v-else-if="isMembers && user.role !== 'member'" variant="brand">{{ user.role_label }}</BaseBadge>
                             </div>
                         </td>
                         <td class="px-3 py-2 text-center">
