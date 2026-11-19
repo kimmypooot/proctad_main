@@ -154,6 +154,7 @@ No open parity gaps found.
    ```
    php artisan proctad:normalize-name-casing
    php artisan proctad:register-imis-members --dry-run   # then without
+   php artisan proctad:sync-imis-members --dry-run       # then without
    php artisan proctad:settle-legacy-backlog --by=<Regional Director's email> --dry-run   # then without
    php artisan certificates:regenerate-pdfs --missing
    ```
@@ -161,6 +162,10 @@ No open parity gaps found.
    released: the import carries no PDF files over (legacy kept few, at paths
    this app does not have), and a certificate without a stored PDF cannot be
    downloaded. ≈4,500 renders; no notifications.
+   `register-imis-members` links only the employees holding a PROCTAD role in
+   IMIS (27 in the rehearsal); `sync-imis-members` then adopts the rest by
+   name and refreshes positions from IMIS (54 linked after it).
+
    `settle-legacy-backlog` (decided 2026-11-19) closes every training dated
    before today that legacy left "scheduled", issues the Certificates of
    Completion its TEA attendees are owed, and approves and releases every

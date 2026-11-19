@@ -1,11 +1,13 @@
 <script setup>
-import { onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { Link, usePage } from '@inertiajs/vue3';
 import AppLogo from './AppLogo.vue';
 import AppIcon from './AppIcon.vue';
 import BaseButton from './BaseButton.vue';
 
 const page = usePage();
+// Someone already signed in gets their way back in, not Login / Register.
+const signedIn = computed(() => Boolean(page.props.auth?.user));
 const mobileOpen = ref(false);
 const scrolled = ref(false);
 
@@ -95,8 +97,11 @@ watch(mobileOpen, (open) => {
                 notice) still goes to /login, which stays the `login` route.
             -->
             <div class="hidden items-center gap-3 lg:flex">
-                <BaseButton href="/member/login" variant="ghost" size="sm">Login</BaseButton>
-                <BaseButton href="/register" variant="primary" size="sm">Register</BaseButton>
+                <BaseButton v-if="signedIn" href="/dashboard" variant="primary" size="sm">Go to dashboard</BaseButton>
+                <template v-else>
+                    <BaseButton href="/member/login" variant="ghost" size="sm">Login</BaseButton>
+                    <BaseButton href="/register" variant="primary" size="sm">Register</BaseButton>
+                </template>
             </div>
 
             <!-- Animated hamburger -->
@@ -154,8 +159,11 @@ watch(mobileOpen, (open) => {
                 </ul>
                 <div class="flex flex-col gap-3 border-t border-border px-4 py-4 sm:px-6">
                     <!-- Same destination as the desktop button above. -->
-                    <BaseButton href="/member/login" variant="outline" block>Login</BaseButton>
-                    <BaseButton href="/register" variant="primary" block>Register</BaseButton>
+                    <BaseButton v-if="signedIn" href="/dashboard" variant="primary" block>Go to dashboard</BaseButton>
+                    <template v-else>
+                        <BaseButton href="/member/login" variant="outline" block>Login</BaseButton>
+                        <BaseButton href="/register" variant="primary" block>Register</BaseButton>
+                    </template>
                 </div>
             </div>
         </Transition>
