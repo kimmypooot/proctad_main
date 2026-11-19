@@ -258,6 +258,26 @@ layout kept.
 - Noted: the public verify page shows "—" for an external member's field
   office; their testing center would say more.
 
+**Phase 3 — Shell: built (2026-11-19); visual pass of signed-in pages pending.**
+- Kit: `Layouts/AppShell.vue` (top bar, navy sidebar docked on desktop /
+  dialog overlay on phones, skip link, `/` and Ctrl/Cmd+K to search; slots for
+  brand, search, actions, sidebar header and footer, notices, overlays,
+  footer) and `Components/Navigation/SidebarNav.vue` (IMIS's, with permissions,
+  badges, roots, storage key and `local` as props).
+- IMIS: `AppShell` is now a wrapper filling the kit shell with IMIS's
+  branding, search, menus, notice, footer, dialogs and sidebar rules; its
+  separate `SidebarNav` is gone. Checked in the browser: admin (sidebar open,
+  area switcher, groups) and portal (sidebar closed, headings, sections).
+- PROCTAD: `DashboardLayout` rebuilt on the kit shell (1,015 → 651 lines;
+  the role navigation kept verbatim): sections become sidebar groups with
+  badges; workspace switch and Sign out at the sidebar's foot; new
+  `Components/Shell/` NotificationMenu, UserMenu (theme switch in local
+  development only), SignOutDialog (IMIS's), AppFooter. Offline and
+  maintenance banners, the assignment prompt, toasts, the sign-out splash and
+  the cache purge are kept.
+- Change from before: PROCTAD's desktop icon rail is gone — the sidebar is
+  shown or hidden, as in IMIS.
+
 ## 9. Decisions needed before Phase 1
 
 1. **Dark mode** — adopt (IMIS has it; needs the full token sweep) or ship light first?
