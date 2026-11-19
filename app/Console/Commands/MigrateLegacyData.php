@@ -7,6 +7,7 @@ use App\Enums\CertificateType;
 use App\Enums\ExamRole;
 use App\Enums\PersonnelType;
 use App\Enums\TrainingSession;
+use App\Enums\TrainingType;
 use App\Enums\UserRole;
 use App\Models\AuditLog;
 use App\Models\EmailLog;
@@ -567,7 +568,8 @@ class MigrateLegacyData extends Command
         foreach ($this->legacy->table('proctad_training_records')->orderBy('training_id')->get() as $row) {
             $id = DB::table('trainings')->insertGetId([
                 'title' => $row->training_title,
-                'type' => mb_substr($row->training_type ?? 'TEA', 0, 20),
+                // Legacy wrote "TEA" / "Briefing"; TrainingType stores lowercase.
+                'type' => (TrainingType::tryFrom(mb_strtolower(trim((string) $row->training_type))) ?? TrainingType::Tea)->value,
                 'training_date' => $row->training_date,
                 // Legacy recorded no sitting — every training was one entry
                 // for the day, which is what whole_day means here.
