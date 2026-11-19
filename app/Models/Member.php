@@ -216,21 +216,14 @@ class Member extends Model
 
     /**
      * A Commission employee rather than an external test administrator: their
-     * login says so (IMIS-managed, or a staff role), or — before they have a
-     * login, as for the employees imported from the legacy system — their
-     * employer does. Not the field office: validation lets any member carry one.
+     * login is IMIS-managed or holds a staff role. Not the agency text — many
+     * external test administrators typed "CSC RO VIII" as their agency — nor
+     * the field office, which validation lets any member carry.
      */
     public function isCommissionEmployee(): bool
     {
         return $this->user?->imis_user_id !== null
-            || $this->user?->role->isStaff() === true
-            || self::isCscAgency($this->agency);
-    }
-
-    /** Whether an agency as typed names the Commission ("CSC RO VIII", "Civil Service Commission …"). */
-    public static function isCscAgency(?string $agency): bool
-    {
-        return (bool) preg_match('/civil\s+service|\bcsc\b/i', (string) $agency);
+            || $this->user?->role->isStaff() === true;
     }
 
     /** The SQL form of isRegionWide(), for use inside a query. */

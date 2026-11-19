@@ -628,7 +628,10 @@ class MigrateLegacyData extends Command
                 ? $row->accreditation_status
                 : 'active';
 
-            if ($this->isCscAgency($row->agency)) {
+            // A CSC employee is one legacy linked to a staff account. Not the
+            // agency text: some 195 external test administrators typed "CSC RO
+            // VIII" as their agency, signed in with Google, and are not employees.
+            if (isset($userByMember[$row->proctad_id])) {
                 $officeId = $this->cscOffice($row);
                 $centerId = null;
                 $this->tally('members: CSC employees');
@@ -776,11 +779,6 @@ class MigrateLegacyData extends Command
         $this->issuedIds[$id] = true;
 
         return $id;
-    }
-
-    private function isCscAgency(?string $agency): bool
-    {
-        return Member::isCscAgency($agency);
     }
 
     /**
@@ -1034,8 +1032,15 @@ class MigrateLegacyData extends Command
                 'signatory_name' => $row->signatory_name,
                 'signatory_position' => $row->signatory_position,
                 'signatory_signature_path' => $this->signatureByName[$this->signatoryKey($row->signatory_name)] ?? null,
-                'pdf_path' => $row->certificate_file,
-                'released_at' => $row->email_sent ? $row->email_sent_at : null,
+                // Legacy rendered most certificates on demand and kept files for
+                // few, under a path this app does not have. None is carried over:
+                // `certificates:regenerate-pdfs --missing` renders them all.
+                'pdf_path' => null,
+                // Approval was release in legacy; its email_sent flag was never
+                // set, so it cannot be what dates the release.
+                'released_at' => $row->approval_status === 'approved'
+                    ? ($row->email_sent_at ?: $row->approved_at)
+                    : null,
                 'created_at' => $row->created_at,
                 'updated_at' => $row->updated_at,
             ]);
