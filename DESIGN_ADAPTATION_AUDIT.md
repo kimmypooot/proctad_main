@@ -315,6 +315,28 @@ layout kept.
 - Still to do by hand: the scanner on a phone (portrait layout, verdict
   overlay, camera) with the network off, outside an exam week.
 
+**Phase 6 — QA: done (2026-11-19) except the phone checks.**
+- Token contrast (`node scripts/token-contrast.cjs`): all 28 text / fill /
+  control pairs meet AA (4.5:1 text, 3:1 borders and focus ring) in both themes.
+- On-page contrast (`scripts/page-contrast.js`, run in the browser with
+  transitions off, both themes): 33 signed-in pages and 9 public pages, about
+  5,600 text elements. One real failure, fixed: "—" placeholders used
+  `text-border-strong` (3.3:1); now `text-text-muted`, and the sweep maps
+  slate-300 text there too. Public hero text reads as failures only because
+  its navy overlay is a sibling layer; checked by eye. The checker catches a
+  planted low-contrast element, so the passes are real.
+- Print: the kit's dark overrides are wrapped in `@media not print`, so
+  printing always uses the light tokens; `print:` classes were never swept.
+- Keyboard: the tab order runs skip link, menu toggle, home, bell, account
+  menu, sidebar; every control shows the focus ring; menus open with Enter and
+  close with Escape, returning focus; dialogs trap Tab both ways and return
+  focus on close. Fixed in the kit: the skip link appeared over the logo
+  without padding (Tailwind 4's `not-sr-only` zeroes it); it now slides in
+  from above the viewport. IMIS gets the same fix.
+- Motion: the kit collapses animations and transitions under
+  `prefers-reduced-motion`; count-ups jump to their value.
+- Left for a phone: the scanner (above) and the sidebar overlay at phone width.
+
 ## 9. Decisions needed before Phase 1
 
 1. **Dark mode** — adopt (IMIS has it; needs the full token sweep) or ship light first?

@@ -89,7 +89,7 @@ const overallRatingLabel = computed(() => props.criteria.overall_rating_options[
                     <AppIcon
                         :name="evaluation.room_readiness[index] ? 'check-circle' : 'x-circle'"
                         class="mt-0.5 h-4 w-4 shrink-0"
-                        :class="evaluation.room_readiness[index] ? 'text-success-fg' : 'text-border-strong'"
+                        :class="evaluation.room_readiness[index] ? 'text-success-fg' : 'text-text-muted'"
                     />
                     <span :class="evaluation.room_readiness[index] ? 'text-text' : 'text-text-muted'">{{ statement }}</span>
                 </li>
@@ -103,7 +103,7 @@ const overallRatingLabel = computed(() => props.criteria.overall_rating_options[
                 <li v-for="(statement, index) in criteria.exam_preparation" :key="index" class="flex items-center justify-between text-sm">
                     <span class="text-text">{{ statement }}</span>
                     <BaseBadge v-if="evaluation.exam_preparation[index] != null" variant="brand">{{ evaluation.exam_preparation[index] }}/5</BaseBadge>
-                    <span v-else class="text-border-strong">—</span>
+                    <span v-else class="text-text-muted">—</span>
                 </li>
             </ul>
         </BaseCard>
@@ -128,7 +128,7 @@ const overallRatingLabel = computed(() => props.criteria.overall_rating_options[
                         <li v-for="(statement, index) in criteria[section.key]" :key="index" class="flex items-center justify-between text-sm">
                             <span class="text-text">{{ statement }}</span>
                             <BaseBadge v-if="evaluation[section.key][index] != null" variant="brand">{{ evaluation[section.key][index] }}/5</BaseBadge>
-                            <span v-else class="text-border-strong">—</span>
+                            <span v-else class="text-text-muted">—</span>
                         </li>
                     </ul>
                     <p v-else class="mt-2 text-sm text-text-muted">Not rated.</p>

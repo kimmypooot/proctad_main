@@ -42,7 +42,8 @@ const MAP = {
         'gray-900': 'text', 'gray-800': 'text', 'gray-700': 'text',
         'slate-600': 'text-muted', 'slate-500': 'text-muted', 'slate-400': 'text-muted',
         'gray-600': 'text-muted', 'gray-500': 'text-muted', 'gray-400': 'text-muted',
-        'slate-300': 'border-strong',
+        // Not border-strong: that is a 3:1 colour for borders and icons, too faint for text.
+        'slate-300': 'text-muted',
         'brand-500': 'link', 'brand-600': 'link', 'brand-700': 'link', 'brand-800': 'link', 'brand-900': 'link', 'brand-950': 'link',
         'accent-500': 'danger-fg', 'accent-600': 'danger-fg', 'accent-700': 'danger-fg', 'accent-800': 'danger-fg',
         'red-600': 'danger-fg', 'red-700': 'danger-fg', 'red-800': 'danger-fg', 'red-900': 'danger-fg',

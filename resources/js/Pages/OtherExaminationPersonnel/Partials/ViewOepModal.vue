@@ -63,7 +63,7 @@ const printCard = () => window.print();
 <template>
     <BaseModal :show="show" title="Other Examination Personnel" max-width="3xl" @close="emit('close')">
         <div v-if="loading" class="flex items-center justify-center py-16">
-            <LoadingSpinner class="h-8 w-8 text-border-strong" />
+            <LoadingSpinner class="h-8 w-8 text-text-muted" />
         </div>
 
         <template v-else-if="raw">

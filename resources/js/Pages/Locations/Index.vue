@@ -274,7 +274,7 @@ const statusOptions = [
             </button>
 
             <template v-if="!scope.field_office_scoped && currentOffice">
-                <AppIcon name="chevron-right" class="h-3.5 w-3.5 text-border-strong" />
+                <AppIcon name="chevron-right" class="h-3.5 w-3.5 text-text-muted" />
                 <button
                     type="button"
                     class="rounded px-1.5 py-0.5 font-medium transition-colors"
@@ -286,7 +286,7 @@ const statusOptions = [
             </template>
 
             <template v-if="currentCenter">
-                <AppIcon name="chevron-right" class="h-3.5 w-3.5 text-border-strong" />
+                <AppIcon name="chevron-right" class="h-3.5 w-3.5 text-text-muted" />
                 <span class="px-1.5 py-0.5 font-medium text-text">{{ currentCenter.name }}</span>
             </template>
         </nav>
@@ -355,7 +355,7 @@ const statusOptions = [
                     <IconButton icon-only icon="pencil" label="Edit" @click.stop="openOfficeEdit(office)" />
                     <IconButton icon-only icon="trash" label="Remove" variant="danger" @click.stop="deleting = { type: 'office', item: office }" />
                 </template>
-                <AppIcon name="chevron-right" class="h-4 w-4 shrink-0 text-border-strong" />
+                <AppIcon name="chevron-right" class="h-4 w-4 shrink-0 text-text-muted" />
             </button>
             <EmptyState
                 v-if="!visibleOffices.length"
@@ -400,7 +400,7 @@ const statusOptions = [
                     <IconButton icon-only icon="pencil" label="Edit" @click.stop="openCenterEdit(center)" />
                     <IconButton icon-only icon="trash" label="Remove" variant="danger" @click.stop="deleting = { type: 'center', item: center }" />
                 </template>
-                <AppIcon name="chevron-right" class="h-4 w-4 shrink-0 text-border-strong" />
+                <AppIcon name="chevron-right" class="h-4 w-4 shrink-0 text-text-muted" />
             </button>
             <EmptyState
                 v-if="!visibleCenters.length"

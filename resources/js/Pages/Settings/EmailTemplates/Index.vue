@@ -319,7 +319,7 @@ const resetLogFilters = () => {
                                     @click="openLog(log)"
                                 />
                                 <!-- Rows predating the body columns have nothing to open. -->
-                                <span v-else class="text-xs text-border-strong" title="Content was not recorded for this email">—</span>
+                                <span v-else class="text-xs text-text-muted" title="Content was not recorded for this email">—</span>
                             </td>
                         </tr>
             </BaseTable>

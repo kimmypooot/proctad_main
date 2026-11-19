@@ -460,7 +460,7 @@ const exportSupervisingExaminers = () => exportCsv(
                                         <span v-if="slotFor(room, role).member_name" class="min-w-0 max-w-full truncate text-xs text-text-muted" :title="`${slotFor(room, role).member_name} (via anchor room)`">
                                             {{ slotFor(room, role).member_name }}
                                         </span>
-                                        <span v-else class="text-xs text-border-strong">No eligible staff</span>
+                                        <span v-else class="text-xs text-text-muted">No eligible staff</span>
                                     </template>
                                     <template v-else>
                                         <div v-if="occupant(room, role)" class="flex items-center gap-1.5" :class="{ 'opacity-60': pendingCells[`${room.id}:${role}`] }">
@@ -485,7 +485,7 @@ const exportSupervisingExaminers = () => exportCsv(
                                             <option value="">— Unassigned —</option>
                                             <option v-for="option in poolFor(room, role)" :key="option.value" :value="option.value">{{ option.label }}</option>
                                         </select>
-                                        <span v-else class="text-xs text-border-strong">No eligible staff</span>
+                                        <span v-else class="text-xs text-text-muted">No eligible staff</span>
                                         <p v-if="cellErrors[`${room.id}:${role}`]" class="mt-1 text-xs leading-snug text-danger-fg">
                                             {{ cellErrors[`${room.id}:${role}`] }}
                                         </p>
@@ -533,7 +533,7 @@ const exportSupervisingExaminers = () => exportCsv(
                         </td>
                         <td class="hidden px-3 py-2 md:table-cell">
                             <BaseBadge v-if="room.designation" variant="brand" size="xs">{{ room.designation }}</BaseBadge>
-                            <span v-else class="text-xs text-border-strong">—</span>
+                            <span v-else class="text-xs text-text-muted">—</span>
                         </td>
                         <td class="hidden whitespace-nowrap px-3 py-2 text-text-muted md:table-cell">{{ room.created_at }}</td>
                         <td class="px-3 py-2 text-center">
@@ -845,7 +845,7 @@ const exportSupervisingExaminers = () => exportCsv(
                                             <option value="">— Unassigned —</option>
                                             <option v-for="option in poolFor(room, role)" :key="option.value" :value="option.value">{{ option.label }}</option>
                                         </select>
-                                        <span v-else class="text-xs text-border-strong">No eligible staff</span>
+                                        <span v-else class="text-xs text-text-muted">No eligible staff</span>
                                         <p v-if="cellErrors[`${room.id}:${role}`]" class="mt-1 text-xs leading-snug text-danger-fg">
                                             {{ cellErrors[`${room.id}:${role}`] }}
                                         </p>
@@ -901,7 +901,7 @@ const exportSupervisingExaminers = () => exportCsv(
                                             <option value="">— Unassigned —</option>
                                             <option v-for="option in poolFor(room, 'supervising_examiner')" :key="option.value" :value="option.value">{{ option.label }}</option>
                                         </select>
-                                        <span v-else class="text-xs text-border-strong">No eligible staff</span>
+                                        <span v-else class="text-xs text-text-muted">No eligible staff</span>
                                         <p v-if="cellErrors[`${room.id}:supervising_examiner`]" class="mt-1 text-xs leading-snug text-danger-fg">
                                             {{ cellErrors[`${room.id}:supervising_examiner`] }}
                                         </p>

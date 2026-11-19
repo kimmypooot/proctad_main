@@ -145,7 +145,7 @@ watch([examinationId, fieldOfficeId, role, status], applyFilters);
                             >
                                 View
                             </Link>
-                            <span v-else class="text-border-strong">—</span>
+                            <span v-else class="text-text-muted">—</span>
                         </td>
                     </tr>
         </BaseTable>
