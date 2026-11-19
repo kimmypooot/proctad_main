@@ -154,7 +154,21 @@ No open parity gaps found.
    ```
    php artisan proctad:normalize-name-casing
    php artisan proctad:register-imis-members --dry-run   # then without
+   php artisan proctad:settle-legacy-backlog --by=<Regional Director's email> --dry-run   # then without
+   php artisan certificates:regenerate-pdfs --missing
    ```
+   `regenerate-pdfs --missing` renders the certificates legacy had already
+   released: the import carries no PDF files over (legacy kept few, at paths
+   this app does not have), and a certificate without a stored PDF cannot be
+   downloaded. ≈4,500 renders; no notifications.
+   `settle-legacy-backlog` (decided 2026-11-19) closes every training dated
+   before today that legacy left "scheduled", issues the Certificates of
+   Completion its TEA attendees are owed, and approves and releases every
+   certificate still pending, under the Director's name. **It sends no email
+   and no notification**: the certificates simply appear under My Certificates.
+   It renders a PDF per certificate (≈2,650 locally, several minutes) on the
+   active letterhead, `New_Letterhead_2026`, which the import carries over.
+
    It is a one-time import, not a sync: anything entered in legacy after the
    dump is not carried over, which is why legacy is frozen first.
 
@@ -178,13 +192,17 @@ No open parity gaps found.
    the scanner, the public verify page and every search still accept it, so
    cards and QR codes already printed keep working.
 
-   **Grant the PROCTAD `member` role in IMIS to every CSC employee who is a test
-   administrator, before cutover.** Commission employees sign in only through
-   IMIS (the import makes them no Google login), and IMIS lets in only those
-   holding a PROCTAD role. As of 2026-11-18: 252 employee records in PROCTAD,
-   29 `member` grants in the local IMIS. Their records are adopted by email,
-   else by name (an unambiguous match only); run
-   `php artisan proctad:register-imis-members --dry-run` after granting.
+   **Who counts as a CSC employee:** only members legacy linked to a staff
+   account (`proctad_user_member`) — 57 in the 2026-11 data, 53 of them found in
+   IMIS. Not the agency text: about 195 external test administrators typed
+   "CSC RO VIII" as their agency and signed in with Google; they are imported
+   as external, with a Google member login and a testing center. Commission
+   employees sign in only through IMIS, which admits only those holding a
+   PROCTAD role; their records are adopted by email, else by name (an
+   unambiguous match only) — run `proctad:register-imis-members --dry-run`.
+
+   **Photos and signatures** come over again with `--files=` from a fresh copy
+   of the live server's folder (decided 2026-11-19: re-sync at cutover).
 
    **Run it on the production host, with production's `APP_KEY`.** Members'
    birth dates are encrypted with the app key as they are imported; data
@@ -194,6 +212,10 @@ No open parity gaps found.
    their first Google sign-in lands on their record. CSC employees get none —
    `register-imis-members` (or their first IMIS sign-in) adopts their record
    by email.
+
+   **Google sign-in:** add the new app's callback URL to the existing OAuth
+   client's authorised redirect URIs when the production domain is set
+   (decided 2026-11-19: done at go-live).
 3. **Verify row counts**: compare source table counts (members, exam_assignments,
    certificates, training_assignments) against the new schema's imported counts;
    investigate any skips reported by the command.

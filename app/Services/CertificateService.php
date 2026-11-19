@@ -40,6 +40,7 @@ class CertificateService
         CertificateType $type,
         ExamAssignment|TrainingAssignment $source,
         User $requestedBy,
+        bool $quietly = false,
     ): Certificate {
         $certificate = Certificate::firstOrCreate([
             'type' => $type,
@@ -58,10 +59,12 @@ class CertificateService
         }
 
         if (! $type->needsApproval()) {
-            return $this->release($certificate, $requestedBy);
+            return $this->release($certificate, $requestedBy, $quietly);
         }
 
-        $this->notifyApprovers($certificate);
+        if (! $quietly) {
+            $this->notifyApprovers($certificate);
+        }
 
         return $certificate;
     }
@@ -71,8 +74,12 @@ class CertificateService
      * signatory changes never touch issued certificates — spec 2.3), mint the
      * certificate number, render the PDF, email it, and mark it released so it
      * appears in the member's account.
+     *
+     * `$quietly` releases into the account with no email and no bell
+     * notifications — for settling the legacy backlog at cutover, where
+     * thousands of months-old certificates would otherwise flood inboxes.
      */
-    public function release(Certificate $certificate, User $approver): Certificate
+    public function release(Certificate $certificate, User $approver, bool $quietly = false): Certificate
     {
         $signatory = Signatory::currentFor($certificate->administeringFieldOfficeId());
 
@@ -90,6 +97,10 @@ class CertificateService
         ]);
 
         $certificate->update(['pdf_path' => $this->renderPdf($certificate)]);
+
+        if ($quietly) {
+            return $certificate;
+        }
 
         $member = $certificate->member;
         if ($member?->email) {
