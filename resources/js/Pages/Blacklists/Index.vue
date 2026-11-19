@@ -183,25 +183,25 @@ const submitLift = () => liftForm.post(`/blacklists/${lifting.value.id}/lift`, {
                 { label: 'Actions', class: 'w-24', align: 'center' },
             ]"
         >
-                    <tr v-for="entry in blacklists.data" :key="entry.id" class="transition-colors hover:bg-brand-50/40">
+                    <tr v-for="entry in blacklists.data" :key="entry.id" class="transition-colors hover:bg-info-bg/40">
                         <td class="px-3 py-2">
-                            <p class="font-medium text-slate-900">{{ entry.member.name }}</p>
-                            <p class="font-mono text-xs text-brand-700">{{ entry.member.proctad_id }}</p>
+                            <p class="font-medium text-text">{{ entry.member.name }}</p>
+                            <p class="font-mono text-xs text-link">{{ entry.member.proctad_id }}</p>
                         </td>
-                        <td class="hidden whitespace-nowrap px-3 py-2 text-slate-600 md:table-cell">{{ entry.field_office ?? '—' }}</td>
+                        <td class="hidden whitespace-nowrap px-3 py-2 text-text-muted md:table-cell">{{ entry.field_office ?? '—' }}</td>
                         <td class="max-w-xs px-3 py-2">
-                            <p class="truncate text-slate-700" :title="entry.reason">{{ entry.reason }}</p>
-                            <p v-if="entry.status === 'lifted' && entry.lift_reason" class="mt-1 truncate text-xs text-slate-400" :title="entry.lift_reason">
+                            <p class="truncate text-text" :title="entry.reason">{{ entry.reason }}</p>
+                            <p v-if="entry.status === 'lifted' && entry.lift_reason" class="mt-1 truncate text-xs text-text-muted" :title="entry.lift_reason">
                                 Lifted: {{ entry.lift_reason }}
                             </p>
                         </td>
-                        <td class="hidden px-3 py-2 text-slate-600 lg:table-cell">
+                        <td class="hidden px-3 py-2 text-text-muted lg:table-cell">
                             <p>{{ entry.blacklisted_at }}</p>
-                            <p class="text-xs text-slate-400">by {{ entry.blacklisted_by }}</p>
+                            <p class="text-xs text-text-muted">by {{ entry.blacklisted_by }}</p>
                         </td>
                         <td class="px-3 py-2">
                             <BaseBadge :variant="entry.status_variant">{{ entry.status_label }}</BaseBadge>
-                            <p v-if="entry.status === 'lifted'" class="mt-1 text-xs text-slate-400">
+                            <p v-if="entry.status === 'lifted'" class="mt-1 text-xs text-text-muted">
                                 {{ entry.lifted_at }} by {{ entry.lifted_by }}
                             </p>
                         </td>
@@ -235,12 +235,12 @@ const submitLift = () => liftForm.post(`/blacklists/${lifting.value.id}/lift`, {
             <form id="blacklist-create-form" class="space-y-4" novalidate @submit.prevent="submitCreate">
                 <div>
                     <div v-if="selectedMember">
-                        <p class="mb-1.5 text-sm font-medium text-slate-700">
-                            Member <span class="text-accent-600" aria-hidden="true">*</span>
+                        <p class="mb-1.5 text-sm font-medium text-text">
+                            Member <span class="text-danger-fg" aria-hidden="true">*</span>
                         </p>
-                        <div class="flex items-center justify-between gap-3 rounded-lg border border-brand-200 bg-brand-50 px-3 py-2.5">
-                            <span class="text-sm font-medium text-brand-900">{{ selectedMember.label }}</span>
-                            <button type="button" class="text-xs font-semibold text-brand-700 hover:underline" @click="clearSelectedMember">
+                        <div class="flex items-center justify-between gap-3 rounded-lg border border-info-border bg-info-bg px-3 py-2.5">
+                            <span class="text-sm font-medium text-link">{{ selectedMember.label }}</span>
+                            <button type="button" class="text-xs font-semibold text-link hover:underline" @click="clearSelectedMember">
                                 Change
                             </button>
                         </div>
@@ -251,28 +251,28 @@ const submitLift = () => liftForm.post(`/blacklists/${lifting.value.id}/lift`, {
 
                         <div
                             v-if="memberSearch.trim().length >= 2"
-                            class="mt-1 max-h-56 overflow-y-auto rounded-lg border border-slate-200"
+                            class="mt-1 max-h-56 overflow-y-auto rounded-lg border border-border"
                         >
-                            <p v-if="searching" class="px-3 py-3 text-center text-sm text-slate-400">Searching…</p>
+                            <p v-if="searching" class="px-3 py-3 text-center text-sm text-text-muted">Searching…</p>
                             <template v-else-if="searchResults.length">
                                 <button
                                     v-for="member in searchResults"
                                     :key="member.id"
                                     type="button"
-                                    class="flex w-full items-center px-3 py-2 text-left text-sm text-slate-700 transition-colors hover:bg-brand-50"
+                                    class="flex w-full items-center px-3 py-2 text-left text-sm text-text transition-colors hover:bg-info-bg"
                                     @click="selectMember(member)"
                                 >
                                     {{ member.label }}
                                 </button>
                             </template>
-                            <p v-else class="px-3 py-3 text-center text-sm text-slate-400">
+                            <p v-else class="px-3 py-3 text-center text-sm text-text-muted">
                                 No eligible members match "{{ memberSearch }}".
                             </p>
                         </div>
-                        <p v-if="searchError" class="mt-1.5 text-sm text-accent-600" role="alert">{{ searchError }}</p>
+                        <p v-if="searchError" class="mt-1.5 text-sm text-danger-fg" role="alert">{{ searchError }}</p>
                     </div>
 
-                    <p v-if="createForm.errors.member_id" class="mt-1.5 text-sm text-accent-600" role="alert">
+                    <p v-if="createForm.errors.member_id" class="mt-1.5 text-sm text-danger-fg" role="alert">
                         {{ createForm.errors.member_id }}
                     </p>
                 </div>
@@ -302,7 +302,7 @@ const submitLift = () => liftForm.post(`/blacklists/${lifting.value.id}/lift`, {
 
         <!-- Lift blacklist modal -->
         <BaseModal :show="!!lifting" title="Lift Blacklist" @close="lifting = null">
-            <p class="text-sm leading-relaxed text-slate-600">
+            <p class="text-sm leading-relaxed text-text-muted">
                 Lifting the blacklist on <strong>{{ lifting?.member.name }}</strong> restores their eligibility for
                 examination assignments. Please record a reason.
             </p>

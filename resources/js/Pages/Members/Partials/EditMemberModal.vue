@@ -108,7 +108,7 @@ const submit = () => {
 <template>
     <BaseModal :show="show" title="Edit Member" max-width="2xl" @close="emit('close')">
         <div v-if="loading" class="flex items-center justify-center py-16">
-            <p class="text-sm text-slate-500">Loading...</p>
+            <p class="text-sm text-text-muted">Loading...</p>
         </div>
 
         <template v-else-if="loaded">
@@ -143,7 +143,7 @@ const submit = () => {
             </div>
         </template>
 
-        <div v-else class="py-16 text-center text-sm text-slate-400">
+        <div v-else class="py-16 text-center text-sm text-text-muted">
             {{ loadError ?? 'Could not load member data.' }}
         </div>
     </BaseModal>

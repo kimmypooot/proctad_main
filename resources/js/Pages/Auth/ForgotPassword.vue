@@ -53,9 +53,9 @@ const backTo = props.fromMember ? '/member/login' : '/login';
             </BaseButton>
         </form>
 
-        <p class="mt-8 text-center text-sm text-slate-500">
+        <p class="mt-8 text-center text-sm text-text-muted">
             {{ fromMember ? 'Prefer to use Google?' : 'Remembered your password?' }}
-            <Link :href="backTo" class="font-semibold text-brand-700 transition-colors hover:text-brand-800 hover:underline">
+            <Link :href="backTo" class="font-semibold text-link transition-colors hover:text-link hover:underline">
                 Back to sign in
             </Link>
         </p>

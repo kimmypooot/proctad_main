@@ -4,7 +4,7 @@ import Spinner from '@cscro8/ui/Components/UI/Spinner.vue';
 
 /**
  * The shared kit's spinner (@cscro8/ui) — a faint track with an arc that turns
- * and stretches. Callers size it by class (`h-8 w-8 text-slate-300`); the size
+ * and stretches. Callers size it by class (`h-8 w-8 text-border-strong`); the size
  * is read from that and the rest of the class (the colour) passes through.
  */
 defineOptions({ inheritAttrs: false });

@@ -139,12 +139,12 @@ const assign = () => assignForm
 
 <template>
     <BaseCard padding="none" class="p-5">
-        <h2 class="text-base font-semibold text-slate-900">Step 2 · Assign Members</h2>
+        <h2 class="text-base font-semibold text-text">Step 2 · Assign Members</h2>
 
-        <p v-if="!venues.length" class="mt-2 rounded-lg border border-slate-200 bg-slate-50/60 px-3 py-2 text-sm text-slate-500">
+        <p v-if="!venues.length" class="mt-2 rounded-lg border border-border bg-surface-muted/60 px-3 py-2 text-sm text-text-muted">
             No venues are attached yet. You can still assign members without a venue — appropriate for
             Regional Committee roles — but most Proctor/Examiner assignments should wait until a venue is set up.
-            <button type="button" class="font-semibold text-brand-700 hover:underline" @click="$emit('jump-to-venues')">
+            <button type="button" class="font-semibold text-link hover:underline" @click="$emit('jump-to-venues')">
                 Go to Step 1 to add a venue →
             </button>
         </p>
@@ -162,9 +162,9 @@ const assign = () => assignForm
                 >
                     <template #label>
                         Role (applies to all selected)
-                        <span class="text-accent-600">*</span>
+                        <span class="text-danger-fg">*</span>
                         <Tooltip text="REC, LEC, and CE for Investigation are 'coverage' roles — stationed at one venue but also responsible for monitoring other schools. REC roles are the only ones that can be assigned with no venue at all." wrap>
-                            <span class="ml-1 inline-flex h-4 w-4 cursor-help items-center justify-center rounded-full bg-slate-300 text-[10px] font-bold text-white hover:bg-slate-400">?</span>
+                            <span class="ml-1 inline-flex h-4 w-4 cursor-help items-center justify-center rounded-full bg-border-strong text-[10px] font-bold text-white hover:bg-border-strong">?</span>
                         </Tooltip>
                     </template>
                 </SelectInput>
@@ -178,14 +178,14 @@ const assign = () => assignForm
                 />
             </div>
 
-            <p class="mt-2 text-xs text-slate-400">
+            <p class="mt-2 text-xs text-text-muted">
                 Only venue and role are assigned here — which room each Proctor/Room Examiner staffs is decided
                 separately in Step 3, closer to the exam date.
             </p>
 
-            <div v-if="isCoverageRole" class="mt-4 rounded-lg border border-slate-200 bg-slate-50/60 p-3">
-                <p class="text-sm font-medium text-slate-700">Covered schools</p>
-                <p class="mt-0.5 text-xs text-slate-500">
+            <div v-if="isCoverageRole" class="mt-4 rounded-lg border border-border bg-surface-muted/60 p-3">
+                <p class="text-sm font-medium text-text">Covered schools</p>
+                <p class="mt-0.5 text-xs text-text-muted">
                     REC/LEC roles are stationed at the one venue above but also monitor other schools —
                     check every school these members are responsible for. No confirmation is sent for
                     these; attendance is scanned/entered per school on exam day.
@@ -194,18 +194,18 @@ const assign = () => assignForm
                     <label
                         v-for="venue in venueOptions"
                         :key="venue.value"
-                        class="flex cursor-pointer items-center gap-2 text-sm text-slate-700"
+                        class="flex cursor-pointer items-center gap-2 text-sm text-text"
                     >
                         <input
                             type="checkbox"
                             :checked="assignForm.covered_school_ids.includes(venue.value)"
-                            class="h-4 w-4 rounded border-slate-300 text-brand-600 accent-brand-600"
+                            class="h-4 w-4 rounded border-border-strong text-link accent-primary"
                             @change="toggleCoveredSchool(venue.value)"
                         >
                         {{ venue.label }}
                     </label>
                 </div>
-                <p v-else class="mt-2 text-xs text-slate-400">No venues attached yet — add venues in Step 1 first.</p>
+                <p v-else class="mt-2 text-xs text-text-muted">No venues attached yet — add venues in Step 1 first.</p>
             </div>
 
             <!--
@@ -213,7 +213,7 @@ const assign = () => assignForm
                 selected above. Showing the pool here would only invite a
                 choice the server is going to reject.
             -->
-            <div v-if="reservedMemberId" class="mt-4 rounded-lg border border-brand-200 bg-brand-50/60 px-3 py-2.5 text-sm text-brand-800">
+            <div v-if="reservedMemberId" class="mt-4 rounded-lg border border-info-border bg-info-bg/60 px-3 py-2.5 text-sm text-link">
                 This designation is held ex officio by
                 <span class="font-semibold">{{ reservedMember ? reservedMember.label : 'the incumbent director' }}</span>,
                 who has been selected automatically.
@@ -221,40 +221,40 @@ const assign = () => assignForm
 
             <template v-else>
                 <div class="mt-4 flex items-center justify-between">
-                    <p class="text-xs font-medium uppercase tracking-wide text-slate-400">
+                    <p class="text-xs font-medium uppercase tracking-wide text-text-muted">
                         {{ filteredMembers.length }} eligible member{{ filteredMembers.length === 1 ? '' : 's' }}
-                        <span v-if="confinedOutCount" class="normal-case tracking-normal text-slate-400">
+                        <span v-if="confinedOutCount" class="normal-case tracking-normal text-text-muted">
                             · {{ confinedOutCount }} hidden — {{ foAdminLabel }} serve only at their own center
                         </span>
                     </p>
-                    <button type="button" class="text-xs font-semibold text-brand-700 hover:underline" @click="selectAllFiltered">
+                    <button type="button" class="text-xs font-semibold text-link hover:underline" @click="selectAllFiltered">
                         Select / clear all filtered
                     </button>
                 </div>
 
-                <div class="mt-2 max-h-64 overflow-y-auto rounded-lg border border-slate-200">
+                <div class="mt-2 max-h-64 overflow-y-auto rounded-lg border border-border">
                     <label
                         v-for="member in filteredMembers"
                         :key="member.id"
-                        class="flex cursor-pointer items-center gap-3 border-b border-slate-100 px-3 py-2 text-sm last:border-b-0 hover:bg-slate-50"
+                        class="flex cursor-pointer items-center gap-3 border-b border-border px-3 py-2 text-sm last:border-b-0 hover:bg-surface-muted"
                     >
                         <input
                             type="checkbox"
                             :checked="selected.includes(member.id)"
-                            class="h-4 w-4 rounded border-slate-300 text-brand-600 accent-brand-600"
+                            class="h-4 w-4 rounded border-border-strong text-link accent-primary"
                             @change="toggle(member.id)"
                         >
-                        <span class="text-slate-700">{{ member.label }}</span>
+                        <span class="text-text">{{ member.label }}</span>
                     </label>
-                    <p v-if="!filteredMembers.length" class="px-3 py-4 text-center text-sm text-slate-400">
+                    <p v-if="!filteredMembers.length" class="px-3 py-4 text-center text-sm text-text-muted">
                         No eligible members match your search.
                     </p>
                 </div>
             </template>
-            <p v-if="assignForm.errors.member_ids" class="mt-1.5 text-sm text-accent-600" role="alert">{{ assignForm.errors.member_ids }}</p>
+            <p v-if="assignForm.errors.member_ids" class="mt-1.5 text-sm text-danger-fg" role="alert">{{ assignForm.errors.member_ids }}</p>
 
             <div class="mt-4 flex items-center justify-between">
-                <p class="text-sm text-slate-500">{{ selected.length }} member{{ selected.length === 1 ? '' : 's' }} selected</p>
+                <p class="text-sm text-text-muted">{{ selected.length }} member{{ selected.length === 1 ? '' : 's' }} selected</p>
                 <BaseButton
                     type="submit"
                     variant="secondary"

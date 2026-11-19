@@ -113,7 +113,7 @@ watch([centersForSelectedOffice, selectedOfficeIsRegional], ([centers, regional]
                 :error="form.errors.testing_center_id"
                 hint="The city this person works in — this decides which staff can see and assign them."
             />
-            <p v-else class="self-center text-sm text-slate-500">
+            <p v-else class="self-center text-sm text-text-muted">
                 Regional office personnel serve region-wide, so no Testing Center applies.
             </p>
         </div>

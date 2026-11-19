@@ -140,10 +140,10 @@ const submit = () => form
 
                 <dl v-if="!editing" class="space-y-4 p-6 text-sm">
                     <div v-for="[icon, label, value] in detailFields(member)" :key="label" class="flex items-start gap-2.5">
-                        <AppIcon :name="icon" class="mt-0.5 h-4 w-4 shrink-0 text-slate-400" />
+                        <AppIcon :name="icon" class="mt-0.5 h-4 w-4 shrink-0 text-text-muted" />
                         <div class="min-w-0">
-                            <dt class="text-xs font-medium uppercase tracking-wide text-slate-400">{{ label }}</dt>
-                            <dd class="mt-0.5 truncate text-slate-700">{{ value }}</dd>
+                            <dt class="text-xs font-medium uppercase tracking-wide text-text-muted">{{ label }}</dt>
+                            <dd class="mt-0.5 truncate text-text">{{ value }}</dd>
                         </div>
                     </div>
 
@@ -151,9 +151,9 @@ const submit = () => form
                          this is information rather than a prompt: an agency account is
                          disabled when government service ends, and knowing that in
                          advance is what lets someone save their records first. -->
-                    <div class="flex items-start gap-2.5 border-t border-slate-100 pt-4">
-                        <AppIcon name="information-circle" class="mt-0.5 h-4 w-4 shrink-0 text-slate-400" />
-                        <p class="text-xs leading-relaxed text-slate-500">
+                    <div class="flex items-start gap-2.5 border-t border-border pt-4">
+                        <AppIcon name="information-circle" class="mt-0.5 h-4 w-4 shrink-0 text-text-muted" />
+                        <p class="text-xs leading-relaxed text-text-muted">
                             You sign in with Google. If that account belongs to your agency, it stops
                             working when you resign or retire — download any certificates and service
                             records you need before then, or ask CSC RO VIII for a copy afterwards.
@@ -234,7 +234,7 @@ const submit = () => form
                         uppercase
                         :error="form.errors.position"
                     />
-                    <p class="text-xs text-slate-400">
+                    <p class="text-xs text-text-muted">
                         Sex, agency, and Testing Center are managed by your Field Office — contact them to update these.
                     </p>
                     <div class="flex justify-end gap-2 pt-2">
@@ -251,28 +251,28 @@ const submit = () => form
             <!-- Eligibility overview (read-only) -->
             <BaseCard class="lg:col-span-2">
                 <div class="flex items-center justify-between">
-                    <h2 class="text-base font-semibold text-slate-900">Eligibility Requirements</h2>
+                    <h2 class="text-base font-semibold text-text">Eligibility Requirements</h2>
                     <BaseBadge :variant="compliedCount === requirementsTotal ? 'success' : 'warning'">
                         {{ compliedCount }} / {{ requirementsTotal }} complied
                     </BaseBadge>
                 </div>
 
-                <div class="mt-4 h-2 overflow-hidden rounded-full bg-slate-100">
+                <div class="mt-4 h-2 overflow-hidden rounded-full bg-surface-muted">
                     <div
                         class="h-full rounded-full transition-all"
-                        :class="compliancePercent === 100 ? 'bg-emerald-500' : 'bg-brand-500'"
+                        :class="compliancePercent === 100 ? 'bg-success' : 'bg-primary'"
                         :style="{ width: `${compliancePercent}%` }"
                     />
                 </div>
 
-                <ul class="mt-5 divide-y divide-slate-100">
+                <ul class="mt-5 divide-y divide-border">
                     <li v-for="req in requirements" :key="req.key" class="py-3">
                         <div class="flex items-start gap-3">
                             <span
                                 class="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full"
                                 :class="req.complied
-                                    ? 'bg-emerald-100 text-emerald-600'
-                                    : req.submitted ? 'bg-amber-100 text-amber-600' : 'bg-slate-100 text-slate-400'"
+                                    ? 'bg-success-bg text-success-fg'
+                                    : req.submitted ? 'bg-warning-bg text-warning-fg' : 'bg-surface-muted text-text-muted'"
                             >
                                 <AppIcon
                                     :name="req.complied ? 'check' : req.submitted ? 'clock' : 'x-mark'"
@@ -280,16 +280,16 @@ const submit = () => form
                                 />
                             </span>
                             <div class="min-w-0 flex-1">
-                                <span class="text-sm text-slate-700">{{ req.label }}</span>
-                                <p v-if="req.remarks" class="mt-0.5 text-xs text-slate-500">{{ req.remarks }}</p>
-                                <p v-if="!req.complied && req.submitted" class="mt-0.5 text-xs text-amber-700">
+                                <span class="text-sm text-text">{{ req.label }}</span>
+                                <p v-if="req.remarks" class="mt-0.5 text-xs text-text-muted">{{ req.remarks }}</p>
+                                <p v-if="!req.complied && req.submitted" class="mt-0.5 text-xs text-warning-fg">
                                     Document submitted — awaiting verification by your Field Office.
                                 </p>
                             </div>
 
                             <label
                                 v-if="!req.complied"
-                                class="shrink-0 cursor-pointer text-xs font-medium text-brand-700 hover:underline"
+                                class="shrink-0 cursor-pointer text-xs font-medium text-link hover:underline"
                                 :class="{ 'pointer-events-none opacity-50': uploadingKey === req.key }"
                             >
                                 <input
@@ -305,12 +305,12 @@ const submit = () => form
                             </label>
                         </div>
 
-                        <p v-if="uploadErrors[req.key]" class="mt-1.5 pl-9 text-xs text-accent-600">
+                        <p v-if="uploadErrors[req.key]" class="mt-1.5 pl-9 text-xs text-danger-fg">
                             {{ uploadErrors[req.key] }}
                         </p>
                     </li>
                 </ul>
-                <p class="mt-4 text-xs text-slate-400">
+                <p class="mt-4 text-xs text-text-muted">
                     You can submit supporting documents here (PDF, JPG or PNG, up to 5&nbsp;MB). Your
                     Field Office verifies each one — contact them about anything already verified.
                 </p>

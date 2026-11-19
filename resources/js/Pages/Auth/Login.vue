@@ -63,7 +63,7 @@ const submit = () => {
                 <CheckboxInput v-model="form.remember">Remember me</CheckboxInput>
                 <Link
                     href="/forgot-password"
-                    class="text-sm font-medium text-brand-700 transition-colors hover:text-brand-800 hover:underline"
+                    class="text-sm font-medium text-link transition-colors hover:text-link hover:underline"
                 >
                     Forgot password?
                 </Link>
@@ -82,14 +82,14 @@ const submit = () => {
         </form>
 
         <div class="mt-6 flex items-center gap-4" aria-hidden="true">
-            <span class="h-px flex-1 bg-slate-200" />
-            <span class="text-xs font-medium uppercase tracking-wide text-slate-400">or</span>
-            <span class="h-px flex-1 bg-slate-200" />
+            <span class="h-px flex-1 bg-border" />
+            <span class="text-xs font-medium uppercase tracking-wide text-text-muted">or</span>
+            <span class="h-px flex-1 bg-border" />
         </div>
 
         <a
             href="/auth/google/redirect"
-            class="mt-6 inline-flex min-h-[3rem] w-full items-center justify-center gap-3 rounded-lg border border-slate-300 bg-white px-6 py-3 text-sm font-semibold text-slate-700 transition-colors hover:border-brand-400 hover:text-brand-700"
+            class="mt-6 inline-flex min-h-[3rem] w-full items-center justify-center gap-3 rounded-lg border border-border-strong bg-surface px-6 py-3 text-sm font-semibold text-text transition-colors hover:border-primary hover:text-link"
         >
             <svg class="h-5 w-5" viewBox="0 0 24 24" aria-hidden="true">
                 <path fill="#4285F4" d="M23.52 12.273c0-.851-.076-1.67-.218-2.455H12v4.642h6.458a5.52 5.52 0 0 1-2.394 3.622v3.011h3.878c2.269-2.089 3.578-5.165 3.578-8.82Z" />
@@ -100,16 +100,16 @@ const submit = () => {
             Continue with Google
         </a>
 
-        <p class="mt-8 text-center text-sm text-slate-500">
+        <p class="mt-8 text-center text-sm text-text-muted">
             Don't have an account?
-            <Link href="/register" class="font-semibold text-brand-700 transition-colors hover:text-brand-800 hover:underline">
+            <Link href="/register" class="font-semibold text-link transition-colors hover:text-link hover:underline">
                 Register here
             </Link>
         </p>
 
-        <p class="mt-3 text-center text-sm text-slate-500">
+        <p class="mt-3 text-center text-sm text-text-muted">
             PROCTAD member?
-            <Link href="/member/login" class="font-semibold text-brand-700 transition-colors hover:text-brand-800 hover:underline">
+            <Link href="/member/login" class="font-semibold text-link transition-colors hover:text-link hover:underline">
                 Use the member login
             </Link>
         </p>

@@ -12,17 +12,17 @@ defineProps({
     <nav aria-label="Breadcrumb">
         <ol class="flex flex-wrap items-center gap-1.5 text-sm">
             <li class="flex items-center gap-1.5">
-                <Link href="/" class="flex items-center gap-1 text-slate-400 transition-colors hover:text-white">
+                <Link href="/" class="flex items-center gap-1 text-text-muted transition-colors hover:text-white">
                     <AppIcon name="home" class="h-4 w-4" />
                     <span class="sr-only">Home</span>
                 </Link>
             </li>
             <li v-for="(item, index) in items" :key="index" class="flex items-center gap-1.5">
-                <AppIcon name="chevron-right" class="h-3.5 w-3.5 text-slate-500" />
+                <AppIcon name="chevron-right" class="h-3.5 w-3.5 text-text-muted" />
                 <Link
                     v-if="item.href && index !== items.length - 1"
                     :href="item.href"
-                    class="text-slate-400 transition-colors hover:text-white"
+                    class="text-text-muted transition-colors hover:text-white"
                 >
                     {{ item.label }}
                 </Link>

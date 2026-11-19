@@ -299,8 +299,8 @@ const submitBulkConfirm = () => {
 </script>
 
 <template>
-    <div v-if="(can.assign || can.bulkRevoke) && selectedForRevoke.length" class="mt-6 flex items-center justify-between rounded-lg border border-accent-200 bg-accent-50 px-4 py-3">
-        <p class="text-sm font-medium text-accent-800">{{ selectedForRevoke.length }} assignment(s) selected</p>
+    <div v-if="(can.assign || can.bulkRevoke) && selectedForRevoke.length" class="mt-6 flex items-center justify-between rounded-lg border border-danger-border bg-danger-bg px-4 py-3">
+        <p class="text-sm font-medium text-danger-fg">{{ selectedForRevoke.length }} assignment(s) selected</p>
         <div class="flex gap-2">
             <BaseButton v-if="can.assign && selectedPendingCount > 0" variant="secondary" size="sm" :loading="confirmForm.processing" @click="submitBulkConfirm">
                 Confirm Selected ({{ selectedPendingCount }})
@@ -316,7 +316,7 @@ const submitBulkConfirm = () => {
                 :key="option.value"
                 type="button"
                 class="rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors"
-                :class="statusFilter === option.value ? 'bg-brand-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'"
+                :class="statusFilter === option.value ? 'bg-primary text-white' : 'bg-surface-muted text-text-muted hover:bg-border'"
                 @click="statusFilter = option.value"
             >
                 {{ option.label }}
@@ -324,16 +324,16 @@ const submitBulkConfirm = () => {
             </button>
         </div>
         <div class="flex items-center gap-2">
-            <span class="text-xs font-medium text-slate-500">Group by committee</span>
+            <span class="text-xs font-medium text-text-muted">Group by committee</span>
             <button
                 type="button"
                 role="switch"
                 :aria-checked="groupByCommittee"
                 class="relative inline-flex h-5 w-9 items-center rounded-full transition-colors"
-                :class="groupByCommittee ? 'bg-brand-600' : 'bg-slate-300'"
+                :class="groupByCommittee ? 'bg-primary' : 'bg-border-strong'"
                 @click="groupByCommittee = !groupByCommittee"
             >
-                <span class="inline-block h-3.5 w-3.5 transform rounded-full bg-white transition-transform" :class="groupByCommittee ? 'translate-x-4.5' : 'translate-x-1'" />
+                <span class="inline-block h-3.5 w-3.5 transform rounded-full bg-surface transition-transform" :class="groupByCommittee ? 'translate-x-4.5' : 'translate-x-1'" />
             </button>
         </div>
     </div>
@@ -346,8 +346,8 @@ const submitBulkConfirm = () => {
     -->
     <div v-if="filteredAssignments.length" class="mt-3 space-y-4 md:hidden">
         <template v-for="group in groupedAssignments" :key="`m-${group.key}`">
-            <p v-if="group.label" class="px-1 pt-2 text-xs font-semibold uppercase tracking-wide text-slate-500">
-                {{ group.label }} <span class="font-normal normal-case text-slate-400">({{ group.rows.length }})</span>
+            <p v-if="group.label" class="px-1 pt-2 text-xs font-semibold uppercase tracking-wide text-text-muted">
+                {{ group.label }} <span class="font-normal normal-case text-text-muted">({{ group.rows.length }})</span>
             </p>
             <BaseCard
                 v-for="assignment in group.rows"
@@ -361,19 +361,19 @@ const submitBulkConfirm = () => {
                         type="checkbox"
                         :value="assignment.id"
                         :aria-label="`Select ${assignment.member.name} for revocation`"
-                        class="mt-1 h-4 w-4 shrink-0 rounded border-slate-300 text-accent-600 accent-accent-600"
+                        class="mt-1 h-4 w-4 shrink-0 rounded border-border-strong text-danger-fg accent-danger"
                     >
                     <div class="min-w-0 flex-1">
                         <div class="flex items-start justify-between gap-2">
                             <div class="min-w-0">
-                                <Link href="/members" class="font-medium text-slate-900 hover:underline">
+                                <Link href="/members" class="font-medium text-text hover:underline">
                                     {{ assignment.member.name }}
                                 </Link>
-                                <p class="font-mono text-xs text-brand-700">{{ assignment.member.proctad_id }}</p>
+                                <p class="font-mono text-xs text-link">{{ assignment.member.proctad_id }}</p>
                             </div>
                             <div class="shrink-0 text-right">
                                 <BaseBadge :variant="assignment.status_variant">{{ assignment.status_label }}</BaseBadge>
-                                <p v-if="assignment.recorded_on_behalf" class="mt-1 text-xs leading-snug text-slate-500">
+                                <p v-if="assignment.recorded_on_behalf" class="mt-1 text-xs leading-snug text-text-muted">
                                     Recorded by {{ assignment.recorded_on_behalf.by }}
                                     <span v-if="assignment.recorded_on_behalf.channel">· {{ assignment.recorded_on_behalf.channel }}</span>
                                 </p>
@@ -382,39 +382,39 @@ const submitBulkConfirm = () => {
 
                         <dl class="mt-3 grid grid-cols-2 gap-x-3 gap-y-2 text-sm">
                             <div class="col-span-2">
-                                <dt class="text-xs font-medium uppercase tracking-wide text-slate-400">Role</dt>
-                                <dd class="text-slate-700">
+                                <dt class="text-xs font-medium uppercase tracking-wide text-text-muted">Role</dt>
+                                <dd class="text-text">
                                     {{ assignment.role_label }}
-                                    <span v-if="assignment.covering_for" class="mt-0.5 block text-xs text-brand-700">
+                                    <span v-if="assignment.covering_for" class="mt-0.5 block text-xs text-link">
                                         covering for {{ assignment.covering_for.member_name }}
                                     </span>
-                                    <span v-else-if="assignment.covered_by" class="mt-0.5 block text-xs text-slate-400">
+                                    <span v-else-if="assignment.covered_by" class="mt-0.5 block text-xs text-text-muted">
                                         covered by {{ assignment.covered_by.member_name }}
                                     </span>
                                 </dd>
                             </div>
                             <div v-if="assignment.field_office?.name">
-                                <dt class="text-xs font-medium uppercase tracking-wide text-slate-400">Field Office</dt>
-                                <dd class="text-slate-700">{{ assignment.field_office.name }}</dd>
+                                <dt class="text-xs font-medium uppercase tracking-wide text-text-muted">Field Office</dt>
+                                <dd class="text-text">{{ assignment.field_office.name }}</dd>
                             </div>
                             <div v-if="assignment.venue">
-                                <dt class="text-xs font-medium uppercase tracking-wide text-slate-400">Venue / Room</dt>
-                                <dd class="text-slate-700">{{ assignment.venue }}<span v-if="assignment.room"> — {{ assignment.room }}</span></dd>
+                                <dt class="text-xs font-medium uppercase tracking-wide text-text-muted">Venue / Room</dt>
+                                <dd class="text-text">{{ assignment.venue }}<span v-if="assignment.room"> — {{ assignment.room }}</span></dd>
                             </div>
                             <div>
-                                <dt class="text-xs font-medium uppercase tracking-wide text-slate-400">Attendance</dt>
+                                <dt class="text-xs font-medium uppercase tracking-wide text-text-muted">Attendance</dt>
                                 <dd>
-                                    <span v-if="assignment.attended" class="inline-flex items-center gap-1 text-xs text-emerald-700">
+                                    <span v-if="assignment.attended" class="inline-flex items-center gap-1 text-xs text-success-fg">
                                         <AppIcon name="check-circle" class="h-4 w-4" />{{ assignment.attendance_confirmed_at }}
                                     </span>
-                                    <span v-else-if="assignment.absent" class="inline-flex items-center gap-1 text-xs text-accent-700">
+                                    <span v-else-if="assignment.absent" class="inline-flex items-center gap-1 text-xs text-danger-fg">
                                         <AppIcon name="x-mark" class="h-4 w-4" />Absent · {{ assignment.marked_absent_at }}
                                     </span>
-                                    <span v-else class="text-slate-400">—</span>
+                                    <span v-else class="text-text-muted">—</span>
                                 </dd>
                             </div>
                             <div v-if="assignment.rating_label">
-                                <dt class="text-xs font-medium uppercase tracking-wide text-slate-400">Rating</dt>
+                                <dt class="text-xs font-medium uppercase tracking-wide text-text-muted">Rating</dt>
                                 <dd>
                                     <BaseBadge :variant="assignment.rating_variant">
                                         {{ assignment.rating_label }}
@@ -428,15 +428,15 @@ const submitBulkConfirm = () => {
                             <span
                                 v-for="school in assignment.covered_schools"
                                 :key="school.id"
-                                class="inline-flex items-center gap-1 rounded-full bg-slate-100 px-1.5 py-0.5 text-[0.65rem] font-medium text-slate-600"
+                                class="inline-flex items-center gap-1 rounded-full bg-surface-muted px-1.5 py-0.5 text-[0.65rem] font-medium text-text-muted"
                                 :title="school.attended ? 'Attendance recorded' : 'Not yet scanned'"
                             >
-                                <span class="h-1.5 w-1.5 rounded-full" :class="school.attended ? 'bg-emerald-500' : 'bg-slate-300'" />
+                                <span class="h-1.5 w-1.5 rounded-full" :class="school.attended ? 'bg-success' : 'bg-border-strong'" />
                                 {{ school.name }}
                             </span>
                         </div>
 
-                        <div v-if="assignment.can_manage" class="mt-3 flex flex-wrap gap-1 border-t border-slate-100 pt-3">
+                        <div v-if="assignment.can_manage" class="mt-3 flex flex-wrap gap-1 border-t border-border pt-3">
                             <IconButton
                                 v-if="assignment.status === 'pending' || assignment.status === 'declined' || assignment.status === 'expired'"
                                 icon="paper-airplane"
@@ -483,30 +483,30 @@ const submitBulkConfirm = () => {
                 </tr>
         </template>
                 <template v-for="group in groupedAssignments" :key="group.key">
-                    <tr v-if="group.label" class="bg-slate-50">
-                        <td :colspan="(can.assign || can.bulkRevoke) ? 9 : 8" class="px-3 py-1.5 text-xs font-semibold uppercase tracking-wide text-slate-500">
-                            {{ group.label }} <span class="font-normal normal-case text-slate-400">({{ group.rows.length }})</span>
+                    <tr v-if="group.label" class="bg-surface-muted">
+                        <td :colspan="(can.assign || can.bulkRevoke) ? 9 : 8" class="px-3 py-1.5 text-xs font-semibold uppercase tracking-wide text-text-muted">
+                            {{ group.label }} <span class="font-normal normal-case text-text-muted">({{ group.rows.length }})</span>
                         </td>
                     </tr>
-                    <tr v-for="assignment in group.rows" :key="assignment.id" class="transition-colors hover:bg-brand-50/40">
+                    <tr v-for="assignment in group.rows" :key="assignment.id" class="transition-colors hover:bg-info-bg/40">
                     <td v-if="can.assign || can.bulkRevoke" class="px-3 py-2">
                         <input
                             v-model="selectedForRevoke"
                             type="checkbox"
                             :value="assignment.id"
                             :aria-label="`Select ${assignment.member.name} for revocation`"
-                            class="h-4 w-4 rounded border-slate-300 text-accent-600 accent-accent-600"
+                            class="h-4 w-4 rounded border-border-strong text-danger-fg accent-danger"
                         >
                     </td>
                     <td class="max-w-[10rem] px-3 py-2 sm:max-w-[12rem]">
-                        <Link href="/members" class="font-medium text-slate-900 hover:underline">
+                        <Link href="/members" class="font-medium text-text hover:underline">
                             {{ assignment.member.name }}
                         </Link>
-                        <p class="font-mono text-xs text-brand-700">{{ assignment.member.proctad_id }}</p>
-                        <p class="mt-0.5 truncate text-xs text-slate-400 xl:hidden">{{ assignment.field_office?.name }}</p>
+                        <p class="font-mono text-xs text-link">{{ assignment.member.proctad_id }}</p>
+                        <p class="mt-0.5 truncate text-xs text-text-muted xl:hidden">{{ assignment.field_office?.name }}</p>
                     </td>
-                    <td class="hidden max-w-[8rem] truncate px-3 py-2 text-slate-600 xl:table-cell" :title="assignment.field_office?.name">{{ assignment.field_office?.name }}</td>
-                    <td class="max-w-[7rem] px-3 py-2 text-slate-600">
+                    <td class="hidden max-w-[8rem] truncate px-3 py-2 text-text-muted xl:table-cell" :title="assignment.field_office?.name">{{ assignment.field_office?.name }}</td>
+                    <td class="max-w-[7rem] px-3 py-2 text-text-muted">
                         {{ assignment.role_label }}
                         <!--
                             Both sides of a substitution are stated on the row.
@@ -514,26 +514,26 @@ const submitBulkConfirm = () => {
                             and the no-show as a Proctor who never attended,
                             with nothing connecting them.
                         -->
-                        <span v-if="assignment.covering_for" class="mt-0.5 block text-xs text-brand-700">
+                        <span v-if="assignment.covering_for" class="mt-0.5 block text-xs text-link">
                             covering for {{ assignment.covering_for.member_name }}
                         </span>
-                        <span v-else-if="assignment.covered_by" class="mt-0.5 block text-xs text-slate-400">
+                        <span v-else-if="assignment.covered_by" class="mt-0.5 block text-xs text-text-muted">
                             covered by {{ assignment.covered_by.member_name }}
                         </span>
                     </td>
-                    <td class="hidden max-w-[9rem] px-3 py-2 text-slate-600 md:table-cell">
+                    <td class="hidden max-w-[9rem] px-3 py-2 text-text-muted md:table-cell">
                         <template v-if="assignment.venue">
                             <span class="line-clamp-2">{{ assignment.venue }}<span v-if="assignment.room"> — {{ assignment.room }}</span></span>
                         </template>
-                        <span v-else class="text-slate-400">—</span>
+                        <span v-else class="text-text-muted">—</span>
                         <div v-if="assignment.covered_schools.length" class="mt-1 flex flex-wrap gap-1">
                             <span
                                 v-for="school in assignment.covered_schools"
                                 :key="school.id"
-                                class="inline-flex items-center gap-1 rounded-full bg-slate-100 px-1.5 py-0.5 text-[0.65rem] font-medium text-slate-600"
+                                class="inline-flex items-center gap-1 rounded-full bg-surface-muted px-1.5 py-0.5 text-[0.65rem] font-medium text-text-muted"
                                 :title="school.attended ? 'Attendance recorded' : 'Not yet scanned'"
                             >
-                                <span class="h-1.5 w-1.5 rounded-full" :class="school.attended ? 'bg-emerald-500' : 'bg-slate-300'" />
+                                <span class="h-1.5 w-1.5 rounded-full" :class="school.attended ? 'bg-success' : 'bg-border-strong'" />
                                 {{ school.name }}
                             </span>
                         </div>
@@ -545,13 +545,13 @@ const submitBulkConfirm = () => {
                             one the member gave themselves — the distinction is
                             the whole audit value of the confirmation trail.
                         -->
-                        <p v-if="assignment.recorded_on_behalf" class="mt-1 text-xs leading-snug text-slate-500">
+                        <p v-if="assignment.recorded_on_behalf" class="mt-1 text-xs leading-snug text-text-muted">
                             Recorded by {{ assignment.recorded_on_behalf.by }}
                             <span v-if="assignment.recorded_on_behalf.channel">· {{ assignment.recorded_on_behalf.channel }}</span>
                         </p>
                     </td>
                     <td class="hidden whitespace-nowrap px-3 py-2 md:table-cell">
-                        <span v-if="assignment.attended" class="inline-flex items-center gap-1.5 text-emerald-700">
+                        <span v-if="assignment.attended" class="inline-flex items-center gap-1.5 text-success-fg">
                             <AppIcon name="check-circle" class="h-4 w-4" />
                             <span class="text-xs">{{ assignment.attendance_confirmed_at }}</span>
                         </span>
@@ -561,11 +561,11 @@ const submitBulkConfirm = () => {
                             the difference is what justifies calling an
                             alternate in.
                         -->
-                        <span v-else-if="assignment.absent" class="inline-flex items-center gap-1.5 text-accent-700">
+                        <span v-else-if="assignment.absent" class="inline-flex items-center gap-1.5 text-danger-fg">
                             <AppIcon name="x-mark" class="h-4 w-4" />
                             <span class="text-xs">Absent · {{ assignment.marked_absent_at }}</span>
                         </span>
-                        <span v-else class="text-slate-400">—</span>
+                        <span v-else class="text-text-muted">—</span>
                     </td>
                     <td class="hidden px-3 py-2 xl:table-cell">
                         <BaseBadge v-if="assignment.rating_label" :variant="assignment.rating_variant">
@@ -577,7 +577,7 @@ const submitBulkConfirm = () => {
                                 title="Computed from evaluations"
                             />
                         </BaseBadge>
-                        <span v-else class="text-slate-400">—</span>
+                        <span v-else class="text-text-muted">—</span>
                     </td>
                     <td class="px-3 py-2 text-center">
                         <div v-if="assignment.can_manage" class="inline-flex gap-1">
@@ -664,9 +664,9 @@ const submitBulkConfirm = () => {
     <!-- Edit assignment modal -->
     <BaseModal :show="!!editingAssignment" title="Edit Service Record" @close="editingAssignment = null">
         <form id="assignment-form" class="space-y-4" novalidate @submit.prevent="saveEdit">
-            <p class="text-sm text-slate-600">
+            <p class="text-sm text-text-muted">
                 <strong>{{ editingAssignment?.member.name }}</strong>
-                <span class="ml-1 font-mono text-xs text-brand-700">{{ editingAssignment?.member.proctad_id }}</span>
+                <span class="ml-1 font-mono text-xs text-link">{{ editingAssignment?.member.proctad_id }}</span>
             </p>
             <SelectInput v-model="editForm.role" label="Role Performed" required :options="roles" :error="editForm.errors.role" />
             <SelectInput
@@ -690,13 +690,13 @@ const submitBulkConfirm = () => {
             />
             <p
                 v-if="editIsRoomExclusiveRole && editForm.examination_school_id && !editRoomOptions.length"
-                class="text-xs text-amber-700"
+                class="text-xs text-warning-fg"
             >
                 Every room at this venue already has a {{ editRoleLabel }} assigned ({{ editStaffedRoomCount }} room(s)).
             </p>
             <div
                 v-if="editingAssignment?.rating_is_computed"
-                class="rounded-lg border border-brand-200 bg-brand-50/60 p-3 text-sm text-brand-800"
+                class="rounded-lg border border-info-border bg-info-bg/60 p-3 text-sm text-link"
             >
                 <p class="font-medium">Rating computed automatically</p>
                 <p class="mt-0.5 text-xs">
@@ -716,31 +716,31 @@ const submitBulkConfirm = () => {
             />
             <TextInput v-model="editForm.remarks" label="Remarks" optional :error="editForm.errors.remarks" />
             <CheckboxInput v-model="editForm.attended">Attendance confirmed</CheckboxInput>
-            <div v-if="editIsCoverageRole" class="rounded-lg border border-slate-200 bg-slate-50/60 p-3">
-                <p class="text-sm font-medium text-slate-700">Covered schools</p>
-                <p class="mt-0.5 text-xs text-slate-500">Reference-only — no confirmation sent; scanned/entered per school on exam day.</p>
-                <p v-if="editIsCenterBoundCoverage" class="mt-0.5 text-xs text-slate-500">
+            <div v-if="editIsCoverageRole" class="rounded-lg border border-border bg-surface-muted/60 p-3">
+                <p class="text-sm font-medium text-text">Covered schools</p>
+                <p class="mt-0.5 text-xs text-text-muted">Reference-only — no confirmation sent; scanned/entered per school on exam day.</p>
+                <p v-if="editIsCenterBoundCoverage" class="mt-0.5 text-xs text-text-muted">
                     Local Examination Committee roles cover only schools within their own field office.
                 </p>
                 <div v-if="editCoveredSchoolOptions.length" class="mt-2 flex flex-wrap gap-x-4 gap-y-1.5">
                     <label
                         v-for="venue in editCoveredSchoolOptions"
                         :key="venue.value"
-                        class="flex cursor-pointer items-center gap-2 text-sm text-slate-700"
+                        class="flex cursor-pointer items-center gap-2 text-sm text-text"
                     >
                         <input
                             type="checkbox"
                             :checked="editForm.covered_school_ids.includes(venue.value)"
-                            class="h-4 w-4 rounded border-slate-300 text-brand-600 accent-brand-600"
+                            class="h-4 w-4 rounded border-border-strong text-link accent-primary"
                             @change="toggleEditCoveredSchool(venue.value)"
                         >
                         {{ venue.label }}
                     </label>
                 </div>
-                <p v-else-if="editIsCenterBoundCoverage && !editForm.examination_school_id" class="mt-2 text-xs text-slate-400">
+                <p v-else-if="editIsCenterBoundCoverage && !editForm.examination_school_id" class="mt-2 text-xs text-text-muted">
                     Set this assignment's venue first — it decides which field office's schools can be covered.
                 </p>
-                <p v-else class="mt-2 text-xs text-slate-400">No venues attached yet.</p>
+                <p v-else class="mt-2 text-xs text-text-muted">No venues attached yet.</p>
             </div>
         </form>
         <template #footer>
@@ -760,7 +760,7 @@ const submitBulkConfirm = () => {
 
     <!-- Remove assignment confirm -->
     <BaseModal :show="!!removing" title="Remove assignment" @close="removing = null">
-        <p class="text-sm leading-relaxed text-slate-600">
+        <p class="text-sm leading-relaxed text-text-muted">
             Remove <strong>{{ removing?.member.name }}</strong> from {{ examination.title }}?
             This deletes the service record for this examination.
         </p>
@@ -774,11 +774,11 @@ const submitBulkConfirm = () => {
 
     <!-- Mark absent -->
     <BaseModal :show="!!markingAbsent" title="Mark absent" @close="markingAbsent = null">
-        <p class="text-sm leading-relaxed text-slate-600">
+        <p class="text-sm leading-relaxed text-text-muted">
             Record that <strong>{{ markingAbsent?.member.name }}</strong> did not report as
             {{ markingAbsent?.role_label }}<span v-if="markingAbsent?.room"> in Room {{ markingAbsent.room }}</span>?
         </p>
-        <p class="mt-3 rounded-lg bg-slate-50 p-3 text-xs text-slate-500">
+        <p class="mt-3 rounded-lg bg-surface-muted p-3 text-xs text-text-muted">
             This frees the seat so an Alternate Examiner can be called in. It is not the same as
             &ldquo;not yet scanned&rdquo; — use it only once you are satisfied they are not coming.
             You can clear it again until an alternate has taken the seat.
@@ -794,7 +794,7 @@ const submitBulkConfirm = () => {
     <!-- Call in an alternate -->
     <BaseModal :show="!!callingIn" title="Call in an alternate" @close="callingIn = null">
         <form id="alternate-form" class="space-y-4" novalidate @submit.prevent="submitAlternate">
-            <p class="text-sm text-slate-600">
+            <p class="text-sm text-text-muted">
                 Covering for <strong>{{ callingIn?.member.name }}</strong> as
                 {{ callingIn?.role_label }}<span v-if="callingIn?.room"> in Room {{ callingIn.room }}</span>.
             </p>
@@ -807,11 +807,11 @@ const submitBulkConfirm = () => {
                 :options="availableAlternates.map((a) => ({ value: a.id, label: `${a.member.name} (${a.member.proctad_id})` }))"
                 :error="alternateForm.errors.alternate_assignment_id"
             />
-            <p v-else class="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">
+            <p v-else class="rounded-lg border border-warning-border bg-warning-bg p-3 text-sm text-warning-fg">
                 No Alternate Examiner is on standby at this venue. Assign one in Step 2 first.
             </p>
 
-            <p class="rounded-lg bg-slate-50 p-3 text-xs text-slate-500">
+            <p class="rounded-lg bg-surface-muted p-3 text-xs text-text-muted">
                 They take over the designation and room above, and are recorded as present — so their
                 certificate and evaluation reflect the role they actually served, not &ldquo;Alternate
                 Examiner&rdquo;. This can be undone.
@@ -834,27 +834,27 @@ const submitBulkConfirm = () => {
     <!-- Record a response on the member's behalf -->
     <BaseModal :show="!!recordingFor" title="Record their response" @close="recordingFor = null">
         <form id="record-response-form" class="space-y-4" novalidate @submit.prevent="submitRecordResponse">
-            <p class="text-sm text-slate-600">
+            <p class="text-sm text-text-muted">
                 <strong>{{ recordingFor?.member.name }}</strong>
-                <span class="ml-1 font-mono text-xs text-brand-700">{{ recordingFor?.member.proctad_id }}</span>
-                <span class="mt-0.5 block text-xs text-slate-500">{{ recordingFor?.role_label }}</span>
+                <span class="ml-1 font-mono text-xs text-link">{{ recordingFor?.member.proctad_id }}</span>
+                <span class="mt-0.5 block text-xs text-text-muted">{{ recordingFor?.role_label }}</span>
             </p>
-            <p class="rounded-lg bg-slate-50 p-3 text-xs text-slate-500">
+            <p class="rounded-lg bg-surface-muted p-3 text-xs text-text-muted">
                 For a member who cannot answer their emailed link — no connection at home, or the
                 seven-day link has lapsed. Record the answer they actually gave you; it is filed under
                 your name and shown on this row as office-recorded.
             </p>
 
             <div>
-                <p class="mb-1.5 block text-sm font-medium text-slate-700">Their answer <span class="text-accent-600">*</span></p>
+                <p class="mb-1.5 block text-sm font-medium text-text">Their answer <span class="text-danger-fg">*</span></p>
                 <div class="grid gap-2 sm:grid-cols-2">
                     <label
                         v-for="option in [{ value: 'confirm', label: 'Confirmed — will serve' }, { value: 'decline', label: 'Declined — cannot serve' }]"
                         :key="option.value"
                         class="flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2.5 text-sm transition-colors"
-                        :class="recordForm.action === option.value ? 'border-brand-500 bg-brand-50 text-brand-900' : 'border-slate-300 text-slate-700 hover:bg-slate-50'"
+                        :class="recordForm.action === option.value ? 'border-primary bg-info-bg text-link' : 'border-border-strong text-text hover:bg-surface-muted'"
                     >
-                        <input v-model="recordForm.action" type="radio" :value="option.value" class="h-4 w-4 accent-brand-600">
+                        <input v-model="recordForm.action" type="radio" :value="option.value" class="h-4 w-4 accent-primary">
                         {{ option.label }}
                     </label>
                 </div>
@@ -884,7 +884,7 @@ const submitBulkConfirm = () => {
                 :error="recordForm.errors.note"
             />
 
-            <p v-if="recordForm.action === 'decline'" class="rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800">
+            <p v-if="recordForm.action === 'decline'" class="rounded-lg border border-warning-border bg-warning-bg p-3 text-xs text-warning-fg">
                 Recording a decline frees the seat and notifies this Field Office that it needs re-staffing.
             </p>
         </form>
@@ -906,11 +906,11 @@ const submitBulkConfirm = () => {
     <!-- Force reassign modal -->
     <BaseModal :show="!!reassigning" title="Force Reassign" @close="reassigning = null">
         <form id="reassign-form" class="space-y-4" novalidate @submit.prevent="submitReassign">
-            <p class="text-sm text-slate-600">
+            <p class="text-sm text-text-muted">
                 <strong>{{ reassigning?.member.name }}</strong>
-                <span class="ml-1 font-mono text-xs text-brand-700">{{ reassigning?.member.proctad_id }}</span>
+                <span class="ml-1 font-mono text-xs text-link">{{ reassigning?.member.proctad_id }}</span>
             </p>
-            <p class="rounded-lg bg-slate-50 p-3 text-xs text-slate-500">
+            <p class="rounded-lg bg-surface-muted p-3 text-xs text-text-muted">
                 This admin override changes the role and venue only. The confirmation/approval status is
                 preserved exactly as-is. The room link is cleared — re-run room staffing for the new venue.
             </p>
@@ -941,7 +941,7 @@ const submitBulkConfirm = () => {
 
     <!-- Bulk revoke confirm -->
     <BaseModal :show="revoking" title="Revoke selected designations" @close="revoking = false">
-        <p class="text-sm leading-relaxed text-slate-600">
+        <p class="text-sm leading-relaxed text-text-muted">
             Permanently revoke <strong>{{ selectedForRevoke.length }}</strong> assignment(s), regardless of their
             confirmation status? This bypasses the normal removal rules and cannot be undone.
         </p>

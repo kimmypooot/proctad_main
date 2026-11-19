@@ -72,14 +72,14 @@ const viewMember = (id) => {
             <StatCard label="Examinations Served" :value="summary.total_served" icon="clipboard-check" accent="emerald" />
             <StatCard label="Most Recent Assignment" icon="clock" accent="brand">
                 <span class="line-clamp-2 text-base leading-snug">{{ summary.most_recent?.title ?? '—' }}</span>
-                <span v-if="summary.most_recent?.date" class="mt-1 block text-xs font-normal text-slate-400">
+                <span v-if="summary.most_recent?.date" class="mt-1 block text-xs font-normal text-text-muted">
                     {{ summary.most_recent.date }}
                 </span>
             </StatCard>
             <StatCard compact label="Services by Designation" icon="academic-cap" accent="amber">
-                <div class="flex flex-wrap gap-x-3 gap-y-1 text-xs text-slate-600">
+                <div class="flex flex-wrap gap-x-3 gap-y-1 text-xs text-text-muted">
                     <span v-for="d in summary.by_designation" :key="d.label">
-                        {{ d.label }}: <strong class="text-slate-800">{{ d.count }}</strong>
+                        {{ d.label }}: <strong class="text-text">{{ d.count }}</strong>
                     </span>
                 </div>
             </StatCard>
@@ -118,12 +118,12 @@ const viewMember = (id) => {
                 { label: 'Action' },
             ]"
         >
-                    <tr v-for="member in members.data" :key="member.id" class="transition-colors hover:bg-brand-50/40">
+                    <tr v-for="member in members.data" :key="member.id" class="transition-colors hover:bg-info-bg/40">
                         <td class="px-3 py-2">
-                            <p class="font-medium text-slate-900">{{ member.name }}</p>
-                            <p class="font-mono text-xs text-brand-700">{{ member.proctad_id }}</p>
+                            <p class="font-medium text-text">{{ member.name }}</p>
+                            <p class="font-mono text-xs text-link">{{ member.proctad_id }}</p>
                         </td>
-                        <td class="hidden px-3 py-2 text-slate-600 sm:table-cell">{{ member.field_office?.name ?? '—' }}</td>
+                        <td class="hidden px-3 py-2 text-text-muted sm:table-cell">{{ member.field_office?.name ?? '—' }}</td>
                         <td class="px-3 py-2">
                             <div class="flex flex-wrap gap-1">
                                 <BaseBadge v-for="d in member.designations" :key="d.role" variant="neutral" size="xs">
@@ -131,14 +131,14 @@ const viewMember = (id) => {
                                 </BaseBadge>
                             </div>
                         </td>
-                        <td class="hidden px-3 py-2 text-slate-600 md:table-cell">
+                        <td class="hidden px-3 py-2 text-text-muted md:table-cell">
                             <template v-if="member.latest">
                                 <p>{{ member.latest.exam_title }}</p>
-                                <p class="text-xs text-slate-400">{{ member.latest.exam_date }} — {{ member.latest.role_label }}</p>
+                                <p class="text-xs text-text-muted">{{ member.latest.exam_date }} — {{ member.latest.role_label }}</p>
                             </template>
-                            <span v-else class="text-slate-400">—</span>
+                            <span v-else class="text-text-muted">—</span>
                         </td>
-                        <td class="px-3 py-2 text-center font-semibold text-slate-800">{{ member.total_served }}</td>
+                        <td class="px-3 py-2 text-center font-semibold text-text">{{ member.total_served }}</td>
                         <td class="px-3 py-2">
                             <BaseButton variant="link" size="sm" @click="viewMember(member.id)">View</BaseButton>
                         </td>

@@ -96,7 +96,7 @@ const attendanceRate = (total, attended) => (total > 0 ? Math.round((attended / 
             <StatCard label="Service Records" :value="summary.service_records" />
             <StatCard label="Attendance Confirmed">
                 {{ summary.attended }}
-                <span v-if="summary.service_records" class="text-sm font-normal text-slate-400">
+                <span v-if="summary.service_records" class="text-sm font-normal text-text-muted">
                     ({{ attendanceRate(summary.service_records, summary.attended) }}%)
                 </span>
             </StatCard>
@@ -118,61 +118,61 @@ const attendanceRate = (total, attended) => (total > 0 ? Math.round((attended / 
         <!-- Breakdowns -->
         <div class="mt-8 grid gap-6 lg:grid-cols-2">
             <BaseCard padding="none" class="p-5">
-                <h2 class="text-base font-semibold text-slate-900">By Field Office</h2>
+                <h2 class="text-base font-semibold text-text">By Field Office</h2>
                 <table v-if="byFieldOffice.length" class="mt-3 w-full text-sm">
-                    <tbody class="divide-y divide-slate-100">
-                        <tr v-for="row in byFieldOffice" :key="row.label" class="transition-colors hover:bg-brand-50/40">
-                            <td class="max-w-[10rem] truncate py-2 text-slate-700" :title="row.label">{{ row.label }}</td>
-                            <td class="whitespace-nowrap py-2 text-right text-slate-500">{{ row.attended }} / {{ row.total }} attended</td>
+                    <tbody class="divide-y divide-border">
+                        <tr v-for="row in byFieldOffice" :key="row.label" class="transition-colors hover:bg-info-bg/40">
+                            <td class="max-w-[10rem] truncate py-2 text-text" :title="row.label">{{ row.label }}</td>
+                            <td class="whitespace-nowrap py-2 text-right text-text-muted">{{ row.attended }} / {{ row.total }} attended</td>
                         </tr>
                     </tbody>
                 </table>
-                <p v-else class="mt-3 text-sm text-slate-400">No data for the selected filters.</p>
+                <p v-else class="mt-3 text-sm text-text-muted">No data for the selected filters.</p>
             </BaseCard>
 
             <BaseCard padding="none" class="p-5">
-                <h2 class="text-base font-semibold text-slate-900">By Gender</h2>
+                <h2 class="text-base font-semibold text-text">By Gender</h2>
                 <table v-if="byGender.length" class="mt-3 w-full text-sm">
-                    <tbody class="divide-y divide-slate-100">
-                        <tr v-for="row in byGender" :key="row.label" class="transition-colors hover:bg-brand-50/40">
-                            <td class="py-2 text-slate-700">{{ row.label }}</td>
-                            <td class="py-2 text-right text-slate-500">{{ row.attended }} / {{ row.total }} attended</td>
+                    <tbody class="divide-y divide-border">
+                        <tr v-for="row in byGender" :key="row.label" class="transition-colors hover:bg-info-bg/40">
+                            <td class="py-2 text-text">{{ row.label }}</td>
+                            <td class="py-2 text-right text-text-muted">{{ row.attended }} / {{ row.total }} attended</td>
                         </tr>
                     </tbody>
                 </table>
-                <p v-else class="mt-3 text-sm text-slate-400">No data for the selected filters.</p>
+                <p v-else class="mt-3 text-sm text-text-muted">No data for the selected filters.</p>
             </BaseCard>
 
             <BaseCard padding="none" class="p-5">
-                <h2 class="text-base font-semibold text-slate-900">By Exam Type</h2>
+                <h2 class="text-base font-semibold text-text">By Exam Type</h2>
                 <table v-if="byExamType.length" class="mt-3 w-full text-sm">
-                    <tbody class="divide-y divide-slate-100">
-                        <tr v-for="row in byExamType" :key="row.label" class="transition-colors hover:bg-brand-50/40">
-                            <td class="py-2 text-slate-700">{{ row.label }}</td>
-                            <td class="py-2 text-right text-slate-500">{{ row.attended }} / {{ row.total }} attended</td>
+                    <tbody class="divide-y divide-border">
+                        <tr v-for="row in byExamType" :key="row.label" class="transition-colors hover:bg-info-bg/40">
+                            <td class="py-2 text-text">{{ row.label }}</td>
+                            <td class="py-2 text-right text-text-muted">{{ row.attended }} / {{ row.total }} attended</td>
                         </tr>
                     </tbody>
                 </table>
-                <p v-else class="mt-3 text-sm text-slate-400">No data for the selected filters.</p>
+                <p v-else class="mt-3 text-sm text-text-muted">No data for the selected filters.</p>
             </BaseCard>
 
             <BaseCard padding="none" class="p-5">
-                <h2 class="text-base font-semibold text-slate-900">By Year</h2>
+                <h2 class="text-base font-semibold text-text">By Year</h2>
                 <table v-if="byYear.length" class="mt-3 w-full text-sm">
-                    <tbody class="divide-y divide-slate-100">
-                        <tr v-for="row in byYear" :key="row.label" class="transition-colors hover:bg-brand-50/40">
-                            <td class="py-2 text-slate-700">{{ row.label }}</td>
-                            <td class="py-2 text-right text-slate-500">{{ row.attended }} / {{ row.total }} attended</td>
+                    <tbody class="divide-y divide-border">
+                        <tr v-for="row in byYear" :key="row.label" class="transition-colors hover:bg-info-bg/40">
+                            <td class="py-2 text-text">{{ row.label }}</td>
+                            <td class="py-2 text-right text-text-muted">{{ row.attended }} / {{ row.total }} attended</td>
                         </tr>
                     </tbody>
                 </table>
-                <p v-else class="mt-3 text-sm text-slate-400">No data for the selected filters.</p>
+                <p v-else class="mt-3 text-sm text-text-muted">No data for the selected filters.</p>
             </BaseCard>
         </div>
 
         <!-- Training attendance stats -->
         <BaseCard padding="none" class="mt-8 p-5">
-            <h2 class="text-base font-semibold text-slate-900">Training Attendance</h2>
+            <h2 class="text-base font-semibold text-text">Training Attendance</h2>
             <div class="mt-3 grid gap-4 sm:grid-cols-3">
                 <StatCard label="Total Participants" :value="trainingStats.total_participants" :bordered="false" />
                 <StatCard label="Attendance Confirmed" :value="trainingStats.attended" :bordered="false" />
@@ -186,11 +186,11 @@ const attendanceRate = (total, attended) => (total > 0 ? Math.round((attended / 
 
         <!-- Venue readiness -->
         <BaseCard padding="none" class="mt-8 p-5">
-            <h2 class="text-base font-semibold text-slate-900">Venue Staffing Readiness</h2>
-            <p class="mt-1 text-xs text-slate-500">Rooms with at least one staff member assigned, vs total rooms, per venue.</p>
+            <h2 class="text-base font-semibold text-text">Venue Staffing Readiness</h2>
+            <p class="mt-1 text-xs text-text-muted">Rooms with at least one staff member assigned, vs total rooms, per venue.</p>
             <div v-if="venueReadiness.length" class="overflow-x-auto">
             <table class="mt-3 w-full text-sm">
-                <thead class="text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+                <thead class="text-left text-xs font-semibold uppercase tracking-wide text-text-muted">
                     <tr>
                         <th class="py-2 pr-3">School</th>
                         <th class="hidden py-2 pr-3 sm:table-cell">Examination</th>
@@ -199,26 +199,26 @@ const attendanceRate = (total, attended) => (total > 0 ? Math.round((attended / 
                         <th class="py-2">Readiness</th>
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-slate-100">
-                    <tr v-for="row in venueReadiness" :key="`${row.school}-${row.examination}`" class="transition-colors hover:bg-brand-50/40">
-                        <td class="max-w-[10rem] truncate py-2 pr-3 text-slate-700" :title="row.school">
+                <tbody class="divide-y divide-border">
+                    <tr v-for="row in venueReadiness" :key="`${row.school}-${row.examination}`" class="transition-colors hover:bg-info-bg/40">
+                        <td class="max-w-[10rem] truncate py-2 pr-3 text-text" :title="row.school">
                             {{ row.school }}
-                            <p class="truncate text-xs text-slate-400 sm:hidden">{{ row.examination }}</p>
+                            <p class="truncate text-xs text-text-muted sm:hidden">{{ row.examination }}</p>
                         </td>
-                        <td class="hidden max-w-[12rem] truncate py-2 pr-3 text-slate-700 sm:table-cell" :title="row.examination">{{ row.examination }}</td>
-                        <td class="hidden whitespace-nowrap py-2 pr-3 text-slate-500 md:table-cell">{{ row.exam_date }}</td>
-                        <td class="whitespace-nowrap py-2 pr-3 text-slate-500">{{ row.staffed_rooms }} / {{ row.total_rooms }}</td>
+                        <td class="hidden max-w-[12rem] truncate py-2 pr-3 text-text sm:table-cell" :title="row.examination">{{ row.examination }}</td>
+                        <td class="hidden whitespace-nowrap py-2 pr-3 text-text-muted md:table-cell">{{ row.exam_date }}</td>
+                        <td class="whitespace-nowrap py-2 pr-3 text-text-muted">{{ row.staffed_rooms }} / {{ row.total_rooms }}</td>
                         <td class="py-2">
                             <BaseBadge v-if="row.readiness_percent !== null" :variant="row.readiness_percent >= 100 ? 'success' : row.readiness_percent >= 50 ? 'warning' : 'neutral'">
                                 {{ row.readiness_percent }}%
                             </BaseBadge>
-                            <span v-else class="text-slate-400">No rooms</span>
+                            <span v-else class="text-text-muted">No rooms</span>
                         </td>
                     </tr>
                 </tbody>
             </table>
             </div>
-            <p v-else class="mt-3 text-sm text-slate-400">No venues for the selected filters.</p>
+            <p v-else class="mt-3 text-sm text-text-muted">No venues for the selected filters.</p>
         </BaseCard>
     </DashboardLayout>
 </template>

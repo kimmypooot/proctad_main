@@ -76,14 +76,14 @@ const confirmDelete = () => destroyForm.delete(`/exam-types/${deleting.value.id}
             >
                 <div class="flex items-start justify-between gap-2">
                     <div class="min-w-0">
-                        <p class="font-medium text-slate-900">{{ type.name }}</p>
-                        <p class="mt-0.5 text-xs text-slate-500">{{ type.examinations_count }} examination(s)</p>
+                        <p class="font-medium text-text">{{ type.name }}</p>
+                        <p class="mt-0.5 text-xs text-text-muted">{{ type.examinations_count }} examination(s)</p>
                     </div>
                     <BaseBadge :variant="type.is_active ? 'success' : 'neutral'" class="shrink-0">
                         {{ type.is_active ? 'Active' : 'Inactive' }}
                     </BaseBadge>
                 </div>
-                <div v-if="can.manage" class="mt-3 flex flex-wrap gap-1 border-t border-slate-100 pt-3">
+                <div v-if="can.manage" class="mt-3 flex flex-wrap gap-1 border-t border-border pt-3">
                     <IconButton icon="pencil" label="Edit" @click="openEdit(type)" />
                     <IconButton v-if="type.examinations_count === 0" icon="trash" label="Remove" variant="danger" @click="deleting = type" />
                 </div>
@@ -100,9 +100,9 @@ const confirmDelete = () => destroyForm.delete(`/exam-types/${deleting.value.id}
                 { label: 'Actions', align: 'center' },
             ]"
         >
-                    <tr v-for="type in examTypes" :key="type.id" class="transition-colors hover:bg-brand-50/40">
-                        <td class="px-3 py-2 font-medium text-slate-900">{{ type.name }}</td>
-                        <td class="hidden px-3 py-2 text-slate-600 sm:table-cell">{{ type.examinations_count }}</td>
+                    <tr v-for="type in examTypes" :key="type.id" class="transition-colors hover:bg-info-bg/40">
+                        <td class="px-3 py-2 font-medium text-text">{{ type.name }}</td>
+                        <td class="hidden px-3 py-2 text-text-muted sm:table-cell">{{ type.examinations_count }}</td>
                         <td class="px-3 py-2">
                             <BaseBadge :variant="type.is_active ? 'success' : 'neutral'">
                                 {{ type.is_active ? 'Active' : 'Inactive' }}
@@ -154,7 +154,7 @@ const confirmDelete = () => destroyForm.delete(`/exam-types/${deleting.value.id}
 
         <!-- Delete confirm -->
         <BaseModal :show="!!deleting" title="Remove examination type" @close="deleting = null">
-            <p class="text-sm leading-relaxed text-slate-600">
+            <p class="text-sm leading-relaxed text-text-muted">
                 Remove <strong>{{ deleting?.name }}</strong>?
             </p>
             <template #footer>

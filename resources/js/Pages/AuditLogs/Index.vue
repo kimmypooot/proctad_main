@@ -80,19 +80,19 @@ const changeSummary = (log) => {
                 { label: 'Fields Changed', class: 'hidden md:table-cell' },
             ]"
         >
-                    <tr v-for="log in logs.data" :key="log.id" class="align-top transition-colors hover:bg-brand-50/40">
-                        <td class="whitespace-nowrap px-3 py-2 text-slate-500">{{ log.created_at }}</td>
-                        <td class="px-3 py-2 font-medium text-slate-800">{{ log.actor }}</td>
+                    <tr v-for="log in logs.data" :key="log.id" class="align-top transition-colors hover:bg-info-bg/40">
+                        <td class="whitespace-nowrap px-3 py-2 text-text-muted">{{ log.created_at }}</td>
+                        <td class="px-3 py-2 font-medium text-text">{{ log.actor }}</td>
                         <td class="px-3 py-2">
                             <BaseBadge :variant="actionVariant[log.action] ?? 'neutral'">{{ log.action }}</BaseBadge>
-                            <p class="mt-1 whitespace-nowrap text-xs text-slate-400 sm:hidden">
+                            <p class="mt-1 whitespace-nowrap text-xs text-text-muted sm:hidden">
                                 {{ log.model }} #{{ log.record_id }}
                             </p>
                         </td>
-                        <td class="hidden whitespace-nowrap px-3 py-2 text-slate-600 sm:table-cell">
-                            {{ log.model }} <span class="text-slate-400">#{{ log.record_id }}</span>
+                        <td class="hidden whitespace-nowrap px-3 py-2 text-text-muted sm:table-cell">
+                            {{ log.model }} <span class="text-text-muted">#{{ log.record_id }}</span>
                         </td>
-                        <td class="hidden max-w-xs truncate px-3 py-2 text-xs text-slate-500 md:table-cell" :title="changeSummary(log) ?? ''">
+                        <td class="hidden max-w-xs truncate px-3 py-2 text-xs text-text-muted md:table-cell" :title="changeSummary(log) ?? ''">
                             {{ changeSummary(log) ?? '—' }}
                         </td>
                     </tr>

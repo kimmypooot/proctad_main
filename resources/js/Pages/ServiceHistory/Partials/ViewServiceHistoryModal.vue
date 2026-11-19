@@ -32,7 +32,7 @@ watch(() => props.show, (open) => {
 
 <template>
     <BaseModal :show="show" title="Service History" max-width="4xl" @close="emit('close')">
-        <div v-if="loading" class="py-16 text-center text-sm text-slate-400">
+        <div v-if="loading" class="py-16 text-center text-sm text-text-muted">
             Loading service history…
         </div>
 
@@ -40,16 +40,16 @@ watch(() => props.show, (open) => {
             <div class="space-y-6">
                 <div class="flex items-start justify-between gap-4">
                     <div>
-                        <p class="text-xs font-medium uppercase tracking-wide text-brand-700">{{ member().proctad_id }}</p>
-                        <h3 class="text-xl font-semibold text-slate-900">{{ member().name }}</h3>
+                        <p class="text-xs font-medium uppercase tracking-wide text-link">{{ member().proctad_id }}</p>
+                        <h3 class="text-xl font-semibold text-text">{{ member().name }}</h3>
                         <BaseBadge v-if="member().field_office" variant="neutral" class="mt-1">
                             <AppIcon name="building-office" class="h-3.5 w-3.5" />
                             {{ member().field_office.name }}
                         </BaseBadge>
                     </div>
                     <div class="text-right">
-                        <p class="text-2xl font-bold text-slate-900">{{ summary().total_served }}</p>
-                        <p class="text-xs text-slate-400">Examinations Served</p>
+                        <p class="text-2xl font-bold text-text">{{ summary().total_served }}</p>
+                        <p class="text-xs text-text-muted">Examinations Served</p>
                     </div>
                 </div>
 
@@ -69,19 +69,19 @@ watch(() => props.show, (open) => {
                         { label: 'Status' },
                     ]"
                 >
-                            <tr v-for="record in records()" :key="record.id" class="transition-colors hover:bg-brand-50/40">
+                            <tr v-for="record in records()" :key="record.id" class="transition-colors hover:bg-info-bg/40">
                                 <td class="px-3 py-2">
-                                    <p class="font-medium text-slate-900">{{ record.exam_title }}</p>
-                                    <p class="text-xs text-slate-500">{{ record.exam_type }}</p>
-                                    <p class="text-xs text-slate-400 sm:hidden">{{ record.role_label }}</p>
+                                    <p class="font-medium text-text">{{ record.exam_title }}</p>
+                                    <p class="text-xs text-text-muted">{{ record.exam_type }}</p>
+                                    <p class="text-xs text-text-muted sm:hidden">{{ record.role_label }}</p>
                                 </td>
-                                <td class="whitespace-nowrap px-3 py-2 text-slate-600">{{ record.exam_date }}</td>
-                                <td class="hidden whitespace-nowrap px-3 py-2 text-slate-600 sm:table-cell">{{ record.role_label }}</td>
-                                <td class="hidden px-3 py-2 text-slate-600 md:table-cell">
+                                <td class="whitespace-nowrap px-3 py-2 text-text-muted">{{ record.exam_date }}</td>
+                                <td class="hidden whitespace-nowrap px-3 py-2 text-text-muted sm:table-cell">{{ record.role_label }}</td>
+                                <td class="hidden px-3 py-2 text-text-muted md:table-cell">
                                     <template v-if="record.testing_center">
                                         {{ record.testing_center }}<span v-if="record.room"> — {{ record.room }}</span>
                                     </template>
-                                    <span v-else class="text-slate-400">—</span>
+                                    <span v-else class="text-text-muted">—</span>
                                 </td>
                                 <td class="px-3 py-2">
                                     <BaseBadge :variant="record.status_variant">{{ record.status_label }}</BaseBadge>
@@ -97,7 +97,7 @@ watch(() => props.show, (open) => {
             </div>
         </template>
 
-        <div v-else class="py-16 text-center text-sm text-slate-400">
+        <div v-else class="py-16 text-center text-sm text-text-muted">
             {{ error ?? 'Could not load service history.' }}
         </div>
 

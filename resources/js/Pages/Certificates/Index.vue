@@ -133,10 +133,10 @@ const submitResign = () => {
                 @update:model-value="applyFilters"
             />
         </BaseCard>
-        <p class="mt-2 text-sm text-slate-500">{{ certificates.total }} certificate(s) found.</p>
+        <p class="mt-2 text-sm text-text-muted">{{ certificates.total }} certificate(s) found.</p>
 
-        <div v-if="can.bulkResign && selected.length" class="mt-4 flex items-center justify-between rounded-lg border border-brand-200 bg-brand-50 px-4 py-3">
-            <p class="text-sm font-medium text-brand-800">{{ selected.length }} certificate(s) selected</p>
+        <div v-if="can.bulkResign && selected.length" class="mt-4 flex items-center justify-between rounded-lg border border-info-border bg-info-bg px-4 py-3">
+            <p class="text-sm font-medium text-link">{{ selected.length }} certificate(s) selected</p>
             <BaseButton variant="secondary" size="sm" @click="showResign = true">Re-sign Selected</BaseButton>
         </div>
 
@@ -158,13 +158,13 @@ const submitResign = () => {
                         type="checkbox"
                         :value="certificate.id"
                         :aria-label="`Select ${certificate.type_label} for ${certificate.member.name}`"
-                        class="mt-1 h-4 w-4 shrink-0 rounded border-slate-300 text-brand-600 accent-brand-600"
+                        class="mt-1 h-4 w-4 shrink-0 rounded border-border-strong text-link accent-primary"
                     >
                     <div class="min-w-0 flex-1">
                         <div class="flex items-start justify-between gap-2">
                             <div class="min-w-0">
-                                <p class="font-mono text-xs font-semibold text-brand-700">{{ certificate.certificate_no ?? '— pending —' }}</p>
-                                <p class="text-xs text-slate-500">{{ certificate.type_label }}</p>
+                                <p class="font-mono text-xs font-semibold text-link">{{ certificate.certificate_no ?? '— pending —' }}</p>
+                                <p class="text-xs text-text-muted">{{ certificate.type_label }}</p>
                             </div>
                             <div class="flex shrink-0 flex-col items-end gap-1">
                                 <BaseBadge :variant="certificate.status_variant">{{ certificate.status_label }}</BaseBadge>
@@ -174,32 +174,32 @@ const submitResign = () => {
                             </div>
                         </div>
 
-                        <p class="mt-2 truncate font-medium text-slate-900" :title="certificate.member.name">{{ certificate.member.name }}</p>
-                        <p class="font-mono text-xs text-brand-700">{{ certificate.member.proctad_id }}</p>
+                        <p class="mt-2 truncate font-medium text-text" :title="certificate.member.name">{{ certificate.member.name }}</p>
+                        <p class="font-mono text-xs text-link">{{ certificate.member.proctad_id }}</p>
 
-                        <dl class="mt-2 space-y-1 text-xs text-slate-500">
+                        <dl class="mt-2 space-y-1 text-xs text-text-muted">
                             <div v-if="certificate.testing_center" class="flex gap-1">
-                                <dt class="font-medium text-slate-400">Testing Center:</dt>
-                                <dd class="text-slate-600">{{ certificate.testing_center }}</dd>
+                                <dt class="font-medium text-text-muted">Testing Center:</dt>
+                                <dd class="text-text-muted">{{ certificate.testing_center }}</dd>
                             </div>
                             <div v-if="certificate.source" class="flex gap-1">
-                                <dt class="font-medium text-slate-400">Source:</dt>
-                                <dd class="text-slate-600">{{ certificate.source }}</dd>
+                                <dt class="font-medium text-text-muted">Source:</dt>
+                                <dd class="text-text-muted">{{ certificate.source }}</dd>
                             </div>
                             <div v-if="certificate.released_at" class="flex gap-1">
-                                <dt class="font-medium text-slate-400">Released:</dt>
-                                <dd class="text-slate-600">{{ certificate.released_at }}</dd>
+                                <dt class="font-medium text-text-muted">Released:</dt>
+                                <dd class="text-text-muted">{{ certificate.released_at }}</dd>
                             </div>
                         </dl>
 
-                        <p v-if="certificate.disapproval_remarks" class="mt-1 text-xs text-accent-600">{{ certificate.disapproval_remarks }}</p>
+                        <p v-if="certificate.disapproval_remarks" class="mt-1 text-xs text-danger-fg">{{ certificate.disapproval_remarks }}</p>
 
-                        <div v-if="certificate.downloadable" class="mt-3 flex flex-wrap gap-1 border-t border-slate-100 pt-3">
+                        <div v-if="certificate.downloadable" class="mt-3 flex flex-wrap gap-1 border-t border-border pt-3">
                             <IconButton icon="eye" label="View" @click="viewCertificate(certificate)" />
                             <IconButton icon="arrow-down-tray" label="Download" external :href="`/certificates/${certificate.id}/download`" />
                             <IconButton v-if="certificate.regenerable" icon="arrow-path" label="Regenerate PDF" @click="regenTarget = certificate" />
                         </div>
-                        <div v-else-if="certificate.previewable" class="mt-3 flex flex-wrap gap-1 border-t border-slate-100 pt-3">
+                        <div v-else-if="certificate.previewable" class="mt-3 flex flex-wrap gap-1 border-t border-border pt-3">
                             <IconButton icon="eye" label="Preview" @click="previewCertificate(certificate)" />
                         </div>
                     </div>
@@ -218,7 +218,7 @@ const submitResign = () => {
                         <th v-if="can.bulkResign" class="w-8 px-3 py-2">
                             <input
                                 type="checkbox"
-                                class="h-4 w-4 rounded border-slate-300 text-brand-600 accent-brand-600"
+                                class="h-4 w-4 rounded border-border-strong text-link accent-primary"
                                 :checked="releasedIds().length > 0 && selected.length === releasedIds().length"
                                 aria-label="Select all released certificates on this page"
                                 @change="toggleSelectAllReleased($event.target.checked)"
@@ -234,7 +234,7 @@ const submitResign = () => {
                         <th class="w-16 px-3 py-2 text-center">Actions</th>
                     </tr>
             </template>
-                    <tr v-for="certificate in certificates.data" :key="certificate.id" class="transition-colors hover:bg-brand-50/40">
+                    <tr v-for="certificate in certificates.data" :key="certificate.id" class="transition-colors hover:bg-info-bg/40">
                         <td v-if="can.bulkResign" class="px-3 py-2">
                             <input
                                 v-if="certificate.status === 'released'"
@@ -242,21 +242,21 @@ const submitResign = () => {
                                 type="checkbox"
                                 :value="certificate.id"
                                 :aria-label="`Select ${certificate.type_label} for ${certificate.member.name}`"
-                                class="h-4 w-4 rounded border-slate-300 text-brand-600 accent-brand-600"
+                                class="h-4 w-4 rounded border-border-strong text-link accent-primary"
                             >
                         </td>
-                        <td class="whitespace-nowrap px-3 py-2 font-mono text-xs font-semibold text-brand-700">
+                        <td class="whitespace-nowrap px-3 py-2 font-mono text-xs font-semibold text-link">
                             {{ certificate.certificate_no ?? '— pending —' }}
-                            <p class="font-sans font-normal text-slate-400 sm:hidden">{{ certificate.type_label }}</p>
+                            <p class="font-sans font-normal text-text-muted sm:hidden">{{ certificate.type_label }}</p>
                         </td>
-                        <td class="hidden whitespace-nowrap px-3 py-2 text-slate-600 sm:table-cell">{{ certificate.type_label }}</td>
+                        <td class="hidden whitespace-nowrap px-3 py-2 text-text-muted sm:table-cell">{{ certificate.type_label }}</td>
                         <td class="max-w-[10rem] px-3 py-2 sm:max-w-[12rem]">
-                            <p class="truncate font-medium text-slate-900" :title="certificate.member.name">{{ certificate.member.name }}</p>
-                            <p class="font-mono text-xs text-brand-700">{{ certificate.member.proctad_id }}</p>
+                            <p class="truncate font-medium text-text" :title="certificate.member.name">{{ certificate.member.name }}</p>
+                            <p class="font-mono text-xs text-link">{{ certificate.member.proctad_id }}</p>
                         </td>
-                        <td class="hidden max-w-[10rem] truncate px-3 py-2 text-slate-600 xl:table-cell" :title="certificate.testing_center ?? ''">{{ certificate.testing_center ?? '—' }}</td>
-                        <td class="hidden px-3 py-2 text-slate-600 xl:table-cell">{{ certificate.source }}</td>
-                        <td class="hidden px-3 py-2 text-slate-500 lg:table-cell">{{ certificate.released_at ?? '—' }}</td>
+                        <td class="hidden max-w-[10rem] truncate px-3 py-2 text-text-muted xl:table-cell" :title="certificate.testing_center ?? ''">{{ certificate.testing_center ?? '—' }}</td>
+                        <td class="hidden px-3 py-2 text-text-muted xl:table-cell">{{ certificate.source }}</td>
+                        <td class="hidden px-3 py-2 text-text-muted lg:table-cell">{{ certificate.released_at ?? '—' }}</td>
                         <td class="px-3 py-2">
                             <BaseBadge :variant="certificate.status_variant">{{ certificate.status_label }}</BaseBadge>
                             <BaseBadge
@@ -269,7 +269,7 @@ const submitResign = () => {
                             </BaseBadge>
                             <p
                                 v-if="certificate.disapproval_remarks"
-                                class="mt-1 max-w-[12rem] truncate text-xs text-accent-600"
+                                class="mt-1 max-w-[12rem] truncate text-xs text-danger-fg"
                                 :title="certificate.disapproval_remarks"
                             >
                                 {{ certificate.disapproval_remarks }}
@@ -317,8 +317,8 @@ const submitResign = () => {
             max-width="3xl"
             @close="viewing = null"
         >
-            <div v-if="viewing" class="-mx-6 -my-5 overflow-hidden rounded-b-xl bg-slate-100">
-                <p v-if="viewing.mode === 'preview'" class="bg-amber-50 px-4 py-2 text-xs text-amber-800">
+            <div v-if="viewing" class="-mx-6 -my-5 overflow-hidden rounded-b-xl bg-surface-muted">
+                <p v-if="viewing.mode === 'preview'" class="bg-warning-bg px-4 py-2 text-xs text-warning-fg">
                     This is a live preview using the current signatory and letterhead — it is watermarked and not
                     saved. The final certificate is generated only once this request is approved.
                 </p>
@@ -345,7 +345,7 @@ const submitResign = () => {
 
         <!-- Regenerate PDF confirmation -->
         <BaseModal :show="!!regenTarget" title="Regenerate Certificate PDF" @close="regenTarget = null">
-            <p class="text-sm text-slate-600">
+            <p class="text-sm text-text-muted">
                 Re-render the PDF for <strong class="font-mono">{{ regenTarget?.certificate_no }}</strong>
                 using the current template and active letterhead. The certificate number, signatory, and
                 release date stay the same.
@@ -367,7 +367,7 @@ const submitResign = () => {
         <!-- Bulk re-sign modal -->
         <BaseModal :show="showResign" title="Re-sign Selected Certificates" @close="showResign = false">
             <form id="resign-form" class="space-y-4" novalidate @submit.prevent="submitResign">
-                <p class="text-sm text-slate-600">
+                <p class="text-sm text-text-muted">
                     Replace the signatory on <strong>{{ selected.length }}</strong> released certificate(s) and
                     regenerate their PDFs. Certificate numbers and release dates are unchanged.
                 </p>

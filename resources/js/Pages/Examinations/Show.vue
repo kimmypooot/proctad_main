@@ -119,7 +119,7 @@ const jumpTo = (key) => (currentStep.value = key);
             </template>
             <template #badges>
                 <BaseBadge v-if="examination.upcoming" variant="brand">Upcoming</BaseBadge>
-                <span class="text-sm text-slate-500">
+                <span class="text-sm text-text-muted">
                     {{ examination.type }} · {{ examination.exam_date }}
                     <template v-if="venues.length"> · {{ venues.map((v) => v.school_name).join(', ') }}</template>
                 </span>

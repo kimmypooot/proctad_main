@@ -277,6 +277,26 @@ layout kept.
   the cache purge are kept.
 - Change from before: PROCTAD's desktop icon rail is gone — the sidebar is
   shown or hidden, as in IMIS.
+- Visual pass done (Dashboard, Members, Approvals, Users, menus, sign-out
+  dialog, sidebar collapse). Phone width still to be checked by hand.
+
+**Phase 4 — Page sweep: done (2026-11-19).**
+- `scripts/theme-sweep.cjs` rewrote 1,687 raw colour classes in 67 files to
+  theme tokens (slate → `text`/`text-muted`/`surface*`/`border*`, brand →
+  `link`/`primary`/`info-*`, emerald/amber/rose/accent → `success`/`warning`/
+  `danger`). It keeps variants and opacity, skips `print:`, leaves faint white
+  on navy and the kit's own `brand`/`accent` alone, and is idempotent.
+- Unchanged on purpose: navy hero surfaces and their text (as in IMIS), white
+  text on fills; out of scope: public pages and the scanner (Phase 5), ID
+  cards, QR codes, the email preview (emails are light).
+- Charts (line, bar, status bar) draw with theme variables instead of fixed hex.
+- Checked in both themes: Dashboard, Members, Examinations (list, detail,
+  roster), Settings, Reports, Trainings, the member workspace (dashboard,
+  profile, QR / ID card, certificates) and a form dialog. Light mode is
+  unchanged apart from darker form-control borders (`border-strong`, as the
+  kit's — meets 3:1) and slate-400 text moving to `text-muted` (now AA).
+- The appearance switch stays local-only until Phase 5: a staff member who
+  chose dark would otherwise get a half-converted scanner on exam day.
 
 ## 9. Decisions needed before Phase 1
 

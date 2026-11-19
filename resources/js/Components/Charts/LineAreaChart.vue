@@ -5,7 +5,8 @@ const props = defineProps({
     title: { type: String, required: true },
     labels: { type: Array, required: true },
     values: { type: Array, required: true },
-    color: { type: String, default: '#2A338F' },
+    // A CSS colour; the default follows the theme (lighter in dark mode).
+    color: { type: String, default: 'var(--color-chart-1)' },
     valueSuffix: { type: String, default: '' },
 });
 
@@ -69,25 +70,25 @@ const tooltipX = computed(() => {
 </script>
 
 <template>
-    <div class="rounded-xl border border-slate-200 bg-white p-5">
+    <div class="rounded-xl border border-border bg-surface p-5">
         <div class="flex items-center justify-between">
-            <h3 class="text-sm font-semibold text-slate-900">{{ title }}</h3>
-            <button type="button" class="text-xs font-medium text-brand-700 hover:underline" @click="showTable = !showTable">
+            <h3 class="text-sm font-semibold text-text">{{ title }}</h3>
+            <button type="button" class="text-xs font-medium text-link hover:underline" @click="showTable = !showTable">
                 {{ showTable ? 'View chart' : 'View as table' }}
             </button>
         </div>
 
         <table v-if="showTable" class="mt-4 w-full text-sm">
             <thead>
-                <tr class="border-b border-slate-200 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+                <tr class="border-b border-border text-left text-xs font-semibold uppercase tracking-wide text-text-muted">
                     <th class="py-1.5">Period</th>
                     <th class="py-1.5 text-right">Value</th>
                 </tr>
             </thead>
-            <tbody class="divide-y divide-slate-100">
+            <tbody class="divide-y divide-border">
                 <tr v-for="p in points" :key="p.label">
-                    <td class="py-1.5 text-slate-700">{{ p.label }}</td>
-                    <td class="py-1.5 text-right font-medium text-slate-900">{{ p.value.toLocaleString() }}{{ valueSuffix }}</td>
+                    <td class="py-1.5 text-text">{{ p.label }}</td>
+                    <td class="py-1.5 text-right font-medium text-text">{{ p.value.toLocaleString() }}{{ valueSuffix }}</td>
                 </tr>
             </tbody>
         </table>
@@ -109,15 +110,15 @@ const tooltipX = computed(() => {
                 :x2="width - padding.right"
                 :y1="g.y"
                 :y2="g.y"
-                stroke="#e1e0d9"
+                style="stroke: var(--color-border)"
                 stroke-width="1"
             />
-            <text v-for="g in gridLines" :key="`t-${g.y}`" :x="padding.left - 8" :y="g.y + 3" text-anchor="end" font-size="11" fill="#898781">
+            <text v-for="g in gridLines" :key="`t-${g.y}`" :x="padding.left - 8" :y="g.y + 3" text-anchor="end" font-size="11" style="fill: var(--color-text-muted)">
                 {{ g.label }}
             </text>
 
-            <path :d="areaPath" :fill="color" fill-opacity="0.1" stroke="none" />
-            <path :d="linePath" fill="none" :stroke="color" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+            <path :d="areaPath" :style="{ fill: color }" fill-opacity="0.1" stroke="none" />
+            <path :d="linePath" fill="none" :style="{ stroke: color }" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
 
             <circle
                 v-for="(p, i) in points"
@@ -125,12 +126,11 @@ const tooltipX = computed(() => {
                 :cx="p.x"
                 :cy="p.y"
                 :r="hoverIndex === i ? 6 : 4"
-                :fill="color"
-                stroke="#fcfcfb"
+                :style="{ fill: color, stroke: 'var(--color-surface)' }"
                 stroke-width="2"
             />
 
-            <text v-for="(p, i) in points" :key="`x-${i}`" :x="p.x" :y="height - 8" text-anchor="middle" font-size="11" fill="#898781">
+            <text v-for="(p, i) in points" :key="`x-${i}`" :x="p.x" :y="height - 8" text-anchor="middle" font-size="11" style="fill: var(--color-text-muted)">
                 {{ p.label }}
             </text>
 
@@ -140,7 +140,7 @@ const tooltipX = computed(() => {
                 :x2="hovered.x"
                 :y1="padding.top"
                 :y2="padding.top + plotHeight"
-                stroke="#c3c2b7"
+                style="stroke: var(--color-border-strong)"
                 stroke-width="1"
                 stroke-dasharray="3,3"
             />

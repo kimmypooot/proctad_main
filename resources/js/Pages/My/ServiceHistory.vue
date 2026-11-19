@@ -103,11 +103,11 @@ const closeViewer = () => (viewing.value = null);
                  history would otherwise have to scan for the flag to notice. -->
             <div
                 v-if="pendingEvaluations"
-                class="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3"
+                class="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-warning-border bg-warning-bg px-4 py-3"
             >
                 <div class="flex items-start gap-2.5">
-                    <AppIcon name="exclamation-triangle" class="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
-                    <p class="text-sm text-amber-900">
+                    <AppIcon name="exclamation-triangle" class="mt-0.5 h-4 w-4 shrink-0 text-warning-fg" />
+                    <p class="text-sm text-warning-fg">
                         <span class="font-semibold">
                             {{ pendingEvaluations }} examination{{ pendingEvaluations === 1 ? '' : 's' }}
                             awaiting your evaluation.
@@ -141,7 +141,7 @@ const closeViewer = () => (viewing.value = null);
                     :options="[{ value: '', label: 'All statuses' }, ...statusOptions]"
                 />
             </BaseCard>
-            <div v-if="hasActiveFilters" class="mt-2 flex items-center justify-between text-sm text-slate-500">
+            <div v-if="hasActiveFilters" class="mt-2 flex items-center justify-between text-sm text-text-muted">
                 <span>{{ filteredRecords.length }} of {{ records.length }} assignment(s)</span>
                 <BaseButton variant="link" size="sm" @click="resetFilters">Clear filters</BaseButton>
             </div>
@@ -158,21 +158,21 @@ const closeViewer = () => (viewing.value = null);
                     { label: 'Actions', class: 'w-10', align: 'center' },
                 ]"
             >
-                        <tr v-for="record in filteredRecords" :key="record.id" class="transition-colors hover:bg-brand-50/40">
+                        <tr v-for="record in filteredRecords" :key="record.id" class="transition-colors hover:bg-info-bg/40">
                             <td class="px-3 py-2">
-                                <p class="font-medium text-slate-900">{{ record.exam_title }}</p>
-                                <p class="text-xs text-slate-500">{{ record.exam_type }}</p>
-                                <p class="text-xs text-slate-400 sm:hidden">{{ record.role_label }}</p>
+                                <p class="font-medium text-text">{{ record.exam_title }}</p>
+                                <p class="text-xs text-text-muted">{{ record.exam_type }}</p>
+                                <p class="text-xs text-text-muted sm:hidden">{{ record.role_label }}</p>
                             </td>
-                            <td class="whitespace-nowrap px-3 py-2 text-slate-600">{{ record.exam_date }}</td>
-                            <td class="hidden whitespace-nowrap px-3 py-2 text-slate-600 sm:table-cell">
+                            <td class="whitespace-nowrap px-3 py-2 text-text-muted">{{ record.exam_date }}</td>
+                            <td class="hidden whitespace-nowrap px-3 py-2 text-text-muted sm:table-cell">
                                 {{ record.role_label }}
-                                <span v-if="record.service_note" class="mt-0.5 block text-xs text-slate-400">
+                                <span v-if="record.service_note" class="mt-0.5 block text-xs text-text-muted">
                                     {{ record.service_note }}
                                 </span>
                             </td>
                             <td class="hidden px-3 py-2 md:table-cell">
-                                <span v-if="record.attended" class="inline-flex items-center gap-1 text-emerald-700">
+                                <span v-if="record.attended" class="inline-flex items-center gap-1 text-success-fg">
                                     <AppIcon name="check-circle" class="h-4 w-4" /> Confirmed
                                 </span>
                                 <!--
@@ -180,21 +180,21 @@ const closeViewer = () => (viewing.value = null);
                                     blank that reads like a missing scan — this
                                     is the member's own record of their service.
                                 -->
-                                <span v-else-if="record.attendance_outcome === 'Absent'" class="text-accent-700">Absent</span>
-                                <span v-else class="text-slate-400">Not confirmed</span>
+                                <span v-else-if="record.attendance_outcome === 'Absent'" class="text-danger-fg">Absent</span>
+                                <span v-else class="text-text-muted">Not confirmed</span>
                             </td>
                             <td class="px-3 py-2">
                                 <BaseBadge v-if="record.rating_label" :variant="record.rating_variant">
                                     {{ record.rating_label }}
                                 </BaseBadge>
-                                <span v-else class="text-slate-400">—</span>
+                                <span v-else class="text-text-muted">—</span>
                                 <!-- The evaluation is theirs to submit, so this is a
                                      prompt rather than a status: link straight to the
                                      form instead of only marking it outstanding. -->
                                 <a
                                     v-if="record.needs_evaluation"
                                     href="/evaluation"
-                                    class="mt-1 flex items-center gap-1 text-xs font-medium text-amber-700 hover:underline"
+                                    class="mt-1 flex items-center gap-1 text-xs font-medium text-warning-fg hover:underline"
                                 >
                                     <AppIcon name="exclamation-triangle" class="h-3.5 w-3.5 shrink-0" />
                                     Evaluation needed
@@ -226,68 +226,68 @@ const closeViewer = () => (viewing.value = null);
         <BaseModal :show="!!viewing" title="Assignment Details" max-width="lg" @close="closeViewer">
             <div v-if="viewing" class="space-y-4">
                 <div>
-                    <p class="text-xs font-semibold uppercase tracking-wide text-brand-700">{{ viewing.exam_type }}</p>
-                    <p class="mt-1 text-base font-semibold text-slate-900">{{ viewing.exam_title }}</p>
-                    <p class="mt-0.5 text-sm text-slate-500">{{ viewing.exam_date }}</p>
+                    <p class="text-xs font-semibold uppercase tracking-wide text-link">{{ viewing.exam_type }}</p>
+                    <p class="mt-1 text-base font-semibold text-text">{{ viewing.exam_title }}</p>
+                    <p class="mt-0.5 text-sm text-text-muted">{{ viewing.exam_date }}</p>
                 </div>
 
                 <div class="grid gap-4 sm:grid-cols-2">
                     <div>
-                        <p class="text-xs font-medium uppercase tracking-wide text-slate-400">Role Performed</p>
-                        <p class="mt-0.5 text-sm text-slate-800">{{ viewing.role_label }}</p>
+                        <p class="text-xs font-medium uppercase tracking-wide text-text-muted">Role Performed</p>
+                        <p class="mt-0.5 text-sm text-text">{{ viewing.role_label }}</p>
                     </div>
                     <div>
-                        <p class="text-xs font-medium uppercase tracking-wide text-slate-400">Assignment Status</p>
+                        <p class="text-xs font-medium uppercase tracking-wide text-text-muted">Assignment Status</p>
                         <p class="mt-0.5">
                             <BaseBadge :variant="viewing.status_variant">{{ viewing.status_label }}</BaseBadge>
                         </p>
                     </div>
                     <div>
-                        <p class="text-xs font-medium uppercase tracking-wide text-slate-400">Venue</p>
-                        <p class="mt-0.5 text-sm text-slate-800">{{ viewing.venue ?? '—' }}</p>
+                        <p class="text-xs font-medium uppercase tracking-wide text-text-muted">Venue</p>
+                        <p class="mt-0.5 text-sm text-text">{{ viewing.venue ?? '—' }}</p>
                     </div>
                     <div>
-                        <p class="text-xs font-medium uppercase tracking-wide text-slate-400">Room</p>
-                        <p v-if="viewing.room" class="mt-0.5 text-sm text-slate-800">{{ viewing.room }}</p>
+                        <p class="text-xs font-medium uppercase tracking-wide text-text-muted">Room</p>
+                        <p v-if="viewing.room" class="mt-0.5 text-sm text-text">{{ viewing.room }}</p>
                         <!-- Distinguishes "deliberately withheld" from "no room recorded",
                              so a member doesn't read it as missing data and call the office. -->
-                        <p v-else-if="viewing.room_withheld" class="mt-0.5 text-sm leading-snug text-slate-400">
+                        <p v-else-if="viewing.room_withheld" class="mt-0.5 text-sm leading-snug text-text-muted">
                             Given by the secretariat when you report on exam day.
                         </p>
-                        <p v-else class="mt-0.5 text-sm text-slate-800">—</p>
+                        <p v-else class="mt-0.5 text-sm text-text">—</p>
                     </div>
                     <div>
-                        <p class="text-xs font-medium uppercase tracking-wide text-slate-400">Attendance</p>
-                        <p class="mt-0.5 text-sm text-slate-800">
-                            <span v-if="viewing.attended" class="inline-flex items-center gap-1 text-emerald-700">
+                        <p class="text-xs font-medium uppercase tracking-wide text-text-muted">Attendance</p>
+                        <p class="mt-0.5 text-sm text-text">
+                            <span v-if="viewing.attended" class="inline-flex items-center gap-1 text-success-fg">
                                 <AppIcon name="check-circle" class="h-4 w-4" /> Confirmed
                             </span>
-                            <span v-else-if="viewing.attendance_outcome === 'Absent'" class="text-accent-700">Absent</span>
-                            <span v-else class="text-slate-400">Not confirmed</span>
+                            <span v-else-if="viewing.attendance_outcome === 'Absent'" class="text-danger-fg">Absent</span>
+                            <span v-else class="text-text-muted">Not confirmed</span>
                         </p>
-                        <p v-if="viewing.attendance_confirmed_at" class="text-xs text-slate-400">{{ viewing.attendance_confirmed_at }}</p>
-                        <p v-if="viewing.service_note" class="mt-1 text-xs text-slate-500">{{ viewing.service_note }}</p>
-                        <p v-if="viewing.confirmed_by" class="text-xs text-slate-400">by {{ viewing.confirmed_by }}</p>
+                        <p v-if="viewing.attendance_confirmed_at" class="text-xs text-text-muted">{{ viewing.attendance_confirmed_at }}</p>
+                        <p v-if="viewing.service_note" class="mt-1 text-xs text-text-muted">{{ viewing.service_note }}</p>
+                        <p v-if="viewing.confirmed_by" class="text-xs text-text-muted">by {{ viewing.confirmed_by }}</p>
                     </div>
                     <div>
-                        <p class="text-xs font-medium uppercase tracking-wide text-slate-400">Performance Rating</p>
+                        <p class="text-xs font-medium uppercase tracking-wide text-text-muted">Performance Rating</p>
                         <p class="mt-0.5">
                             <BaseBadge v-if="viewing.rating_label" :variant="viewing.rating_variant">{{ viewing.rating_label }}</BaseBadge>
-                            <span v-else class="text-slate-400">—</span>
+                            <span v-else class="text-text-muted">—</span>
                         </p>
-                        <p v-if="viewing.rating_average" class="text-xs text-slate-400">
+                        <p v-if="viewing.rating_average" class="text-xs text-text-muted">
                             Average {{ viewing.rating_average }} from {{ viewing.rating_count }} rating(s)
                         </p>
                     </div>
                 </div>
 
                 <div v-if="viewing.decline_reason">
-                    <p class="text-xs font-medium uppercase tracking-wide text-slate-400">Decline Reason</p>
-                    <p class="mt-0.5 text-sm text-accent-600">{{ viewing.decline_reason }}</p>
+                    <p class="text-xs font-medium uppercase tracking-wide text-text-muted">Decline Reason</p>
+                    <p class="mt-0.5 text-sm text-danger-fg">{{ viewing.decline_reason }}</p>
                 </div>
                 <div v-if="viewing.remarks">
-                    <p class="text-xs font-medium uppercase tracking-wide text-slate-400">Remarks</p>
-                    <p class="mt-0.5 text-sm text-slate-800">{{ viewing.remarks }}</p>
+                    <p class="text-xs font-medium uppercase tracking-wide text-text-muted">Remarks</p>
+                    <p class="mt-0.5 text-sm text-text">{{ viewing.remarks }}</p>
                 </div>
             </div>
             <template #footer>

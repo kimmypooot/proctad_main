@@ -103,38 +103,38 @@ watch(() => props.show, (open) => {
         <div v-if="loading" class="space-y-6 animate-pulse">
             <div class="flex items-start justify-between gap-4">
                 <div class="space-y-2">
-                    <div class="h-3 w-24 rounded bg-slate-200" />
-                    <div class="h-5 w-56 rounded bg-slate-200" />
+                    <div class="h-3 w-24 rounded bg-border" />
+                    <div class="h-5 w-56 rounded bg-border" />
                     <div class="flex gap-2">
-                        <div class="h-5 w-16 rounded-full bg-slate-200" />
-                        <div class="h-5 w-28 rounded bg-slate-200" />
+                        <div class="h-5 w-16 rounded-full bg-border" />
+                        <div class="h-5 w-28 rounded bg-border" />
                     </div>
                 </div>
-                <div class="h-8 w-28 rounded-lg bg-slate-200" />
+                <div class="h-8 w-28 rounded-lg bg-border" />
             </div>
 
             <BaseCard padding="none" class="p-5 space-y-4">
                 <div class="flex items-center gap-3">
-                    <div class="h-4 w-4 rounded bg-slate-200" />
-                    <div class="h-5 w-44 rounded bg-slate-200" />
+                    <div class="h-4 w-4 rounded bg-border" />
+                    <div class="h-5 w-44 rounded bg-border" />
                 </div>
                 <div class="grid gap-3 sm:grid-cols-[1fr_1fr_auto]">
-                    <div class="h-8 rounded-lg bg-slate-200" />
-                    <div class="h-8 rounded-lg bg-slate-200" />
-                    <div class="h-8 w-16 rounded-lg bg-slate-200" />
+                    <div class="h-8 rounded-lg bg-border" />
+                    <div class="h-8 rounded-lg bg-border" />
+                    <div class="h-8 w-16 rounded-lg bg-border" />
                 </div>
             </BaseCard>
 
             <BaseCard padding="none">
-                <div class="px-5 py-3 border-b border-slate-100">
-                    <div class="h-5 w-28 rounded bg-slate-200" />
+                <div class="px-5 py-3 border-b border-border">
+                    <div class="h-5 w-28 rounded bg-border" />
                 </div>
                 <div class="p-5 space-y-3">
                     <div v-for="i in 3" :key="i" class="flex items-center gap-4">
-                        <div class="h-4 flex-1 rounded bg-slate-200" />
-                        <div class="h-4 w-20 rounded bg-slate-200 hidden sm:block" />
-                        <div class="h-4 w-24 rounded bg-slate-200" />
-                        <div class="h-4 w-16 rounded bg-slate-200" />
+                        <div class="h-4 flex-1 rounded bg-border" />
+                        <div class="h-4 w-20 rounded bg-border hidden sm:block" />
+                        <div class="h-4 w-24 rounded bg-border" />
+                        <div class="h-4 w-16 rounded bg-border" />
                     </div>
                 </div>
             </BaseCard>
@@ -145,25 +145,25 @@ watch(() => props.show, (open) => {
                 <!-- Header -->
                 <div class="flex items-start justify-between gap-4">
                     <div>
-                        <p class="text-xs font-medium uppercase tracking-wide text-brand-700">
+                        <p class="text-xs font-medium uppercase tracking-wide text-link">
                             {{ training().type_label }} · {{ training().training_date }} · {{ training().session_label }}
                         </p>
-                        <h3 class="text-xl font-semibold text-slate-900">{{ training().title }}</h3>
+                        <h3 class="text-xl font-semibold text-text">{{ training().title }}</h3>
                         <div class="mt-1 flex flex-wrap items-center gap-2">
                             <BaseBadge :variant="training().completed ? 'success' : 'warning'">
                                 {{ training().completed ? 'Completed' : 'Scheduled' }}
                             </BaseBadge>
-                            <span class="text-xs text-slate-500">
+                            <span class="text-xs text-text-muted">
                                 <AppIcon name="building-office" class="inline h-3.5 w-3.5" />
                                 <!-- Regional trainings carry no field office —
                                      every office sees them, none owns them. -->
                                 {{ training().field_office?.name ?? 'Regional' }}
                             </span>
-                            <span v-if="training().exam" class="text-xs text-slate-500">
+                            <span v-if="training().exam" class="text-xs text-text-muted">
                                 <AppIcon name="briefcase" class="inline h-3.5 w-3.5" />
                                 {{ training().exam.title }}
                             </span>
-                            <span v-if="training().venue" class="text-xs text-slate-500">
+                            <span v-if="training().venue" class="text-xs text-text-muted">
                                 <AppIcon name="map-pin" class="inline h-3.5 w-3.5" />
                                 {{ training().venue }}
                             </span>
@@ -181,7 +181,7 @@ watch(() => props.show, (open) => {
 
                 <!-- Add participant -->
                 <BaseCard v-if="can().assign" padding="none" class="p-5">
-                    <h4 class="text-base font-semibold text-slate-900">Add a Participant</h4>
+                    <h4 class="text-base font-semibold text-text">Add a Participant</h4>
                     <form class="mt-4 grid gap-4 sm:grid-cols-[1fr_1fr_auto] sm:items-end" @submit.prevent="assign">
                         <TextInput
                             v-model="memberSearch"
@@ -210,9 +210,9 @@ watch(() => props.show, (open) => {
 
                 <!-- Participants -->
                 <div>
-                    <h4 class="text-base font-semibold text-slate-900">
+                    <h4 class="text-base font-semibold text-text">
                         Participants
-                        <span v-if="assignments().length" class="ml-1 text-sm font-normal text-slate-400">({{ assignments().length }})</span>
+                        <span v-if="assignments().length" class="ml-1 text-sm font-normal text-text-muted">({{ assignments().length }})</span>
                     </h4>
                     <BaseTable
                         v-if="assignments().length"
@@ -224,20 +224,20 @@ watch(() => props.show, (open) => {
                             { label: 'Actions', align: 'center' },
                         ]"
                     >
-                                <tr v-for="assignment in assignments()" :key="assignment.id" class="transition-colors hover:bg-brand-50/40">
+                                <tr v-for="assignment in assignments()" :key="assignment.id" class="transition-colors hover:bg-info-bg/40">
                                     <td class="px-3 py-2">
-                                        <p class="font-medium text-slate-900">{{ assignment.member.name }}</p>
-                                        <p class="font-mono text-xs text-brand-700">{{ assignment.member.proctad_id }}</p>
+                                        <p class="font-medium text-text">{{ assignment.member.name }}</p>
+                                        <p class="font-mono text-xs text-link">{{ assignment.member.proctad_id }}</p>
                                     </td>
-                                    <td class="hidden whitespace-nowrap px-3 py-2 text-slate-600 sm:table-cell">
+                                    <td class="hidden whitespace-nowrap px-3 py-2 text-text-muted sm:table-cell">
                                         {{ assignment.field_office?.name ?? '—' }}
                                     </td>
                                     <td class="whitespace-nowrap px-3 py-2">
-                                        <span v-if="assignment.attended" class="inline-flex items-center gap-1.5 text-emerald-700">
+                                        <span v-if="assignment.attended" class="inline-flex items-center gap-1.5 text-success-fg">
                                             <AppIcon name="check-circle" class="h-4 w-4" />
                                             <span class="text-xs">{{ assignment.attendance_confirmed_at }}</span>
                                         </span>
-                                        <span v-else class="text-slate-400">Not marked</span>
+                                        <span v-else class="text-text-muted">Not marked</span>
                                     </td>
                                     <td class="px-3 py-2 text-center">
                                         <div v-if="assignment.can_manage" class="inline-flex gap-1">
@@ -268,16 +268,16 @@ watch(() => props.show, (open) => {
             </div>
         </template>
 
-        <div v-else class="py-16 text-center text-sm text-slate-400">
+        <div v-else class="py-16 text-center text-sm text-text-muted">
             {{ error ?? 'Could not load training details.' }}
         </div>
 
         <!-- Edit attendance modal -->
         <BaseModal :show="!!editingAssignment" title="Update Attendance" @close="editingAssignment = null">
             <form id="attendance-form" class="space-y-4" novalidate @submit.prevent="saveEdit">
-                <p class="text-sm text-slate-600">
+                <p class="text-sm text-text-muted">
                     <strong>{{ editingAssignment?.member.name }}</strong>
-                    <span class="ml-1 font-mono text-xs text-brand-700">{{ editingAssignment?.member.proctad_id }}</span>
+                    <span class="ml-1 font-mono text-xs text-link">{{ editingAssignment?.member.proctad_id }}</span>
                 </p>
                 <CheckboxInput v-model="editForm.attended">Attendance confirmed</CheckboxInput>
             </form>
@@ -298,7 +298,7 @@ watch(() => props.show, (open) => {
 
         <!-- Remove confirm -->
         <BaseModal :show="!!removing" title="Remove participant" @close="removing = null">
-            <p class="text-sm leading-relaxed text-slate-600">
+            <p class="text-sm leading-relaxed text-text-muted">
                 Remove <strong>{{ removing?.member.name }}</strong> from {{ training()?.title }}?
             </p>
             <template #footer>
@@ -311,12 +311,12 @@ watch(() => props.show, (open) => {
 
         <!-- Complete confirm -->
         <BaseModal :show="confirmingComplete" title="Mark training completed" @close="confirmingComplete = false">
-            <p v-if="training()?.issues_completion" class="text-sm leading-relaxed text-slate-600">
+            <p v-if="training()?.issues_completion" class="text-sm leading-relaxed text-text-muted">
                 This will mark <strong>{{ training()?.title }}</strong> as completed. Attendance-confirmed participants
                 already received their Certificate of Completion when they were scanned in; anyone still missing one
                 gets it issued and emailed now. This cannot be undone.
             </p>
-            <p v-else class="text-sm leading-relaxed text-slate-600">
+            <p v-else class="text-sm leading-relaxed text-text-muted">
                 This will mark <strong>{{ training()?.title }}</strong> as completed. A briefing carries no Certificate
                 of Completion — participants keep the Certificate of Appearance earned when they were scanned in. This
                 cannot be undone.

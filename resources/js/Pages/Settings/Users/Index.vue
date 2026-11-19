@@ -315,7 +315,7 @@ const onMemberRegistered = () => {
                     :href="imisPortalUrl"
                     target="_blank"
                     rel="noopener"
-                    class="inline-flex items-center rounded-lg bg-brand-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-brand-700"
+                    class="inline-flex items-center rounded-lg bg-primary px-3 py-1.5 text-sm font-medium text-white hover:bg-primary-hover"
                 >
                     Manage in IMIS
                 </a>
@@ -336,13 +336,13 @@ const onMemberRegistered = () => {
             />
         </div>
 
-        <div v-if="imisSync" class="mt-4 text-xs text-slate-500" role="status">
+        <div v-if="imisSync" class="mt-4 text-xs text-text-muted" role="status">
             {{ lastSyncLabel }}
             <template v-if="imisSync.changes.length">
-                <button type="button" class="ml-1 font-medium text-brand-700 underline" @click="showSyncChanges = !showSyncChanges">
+                <button type="button" class="ml-1 font-medium text-link underline" @click="showSyncChanges = !showSyncChanges">
                     {{ showSyncChanges ? 'Hide' : 'Show' }} what changed
                 </button>
-                <ul v-if="showSyncChanges" class="mt-2 max-h-64 list-disc space-y-0.5 overflow-y-auto rounded-lg border border-slate-200 bg-white py-2 pl-7 pr-3 text-slate-600">
+                <ul v-if="showSyncChanges" class="mt-2 max-h-64 list-disc space-y-0.5 overflow-y-auto rounded-lg border border-border bg-surface py-2 pl-7 pr-3 text-text-muted">
                     <li v-for="(change, i) in imisSync.changes" :key="i">{{ change }}</li>
                 </ul>
             </template>
@@ -401,15 +401,15 @@ const onMemberRegistered = () => {
                 type="button"
                 class="inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors"
                 :class="linked === 'pending'
-                    ? 'border-brand-300 bg-brand-100 text-brand-900'
-                    : 'border-brand-200 bg-brand-50 text-brand-800 hover:bg-brand-100'"
+                    ? 'border-info-border bg-info-bg text-link'
+                    : 'border-info-border bg-info-bg text-link hover:bg-info-bg'"
                 :aria-pressed="linked === 'pending'"
                 @click="togglePending"
             >
                 {{ counts.pending }} cleared in IMIS, not signed in yet
-                <span v-if="linked === 'pending'" class="text-brand-600">✕</span>
+                <span v-if="linked === 'pending'" class="text-link">✕</span>
             </button>
-            <p v-if="linked === 'pending'" class="mt-2 max-w-2xl text-xs leading-relaxed text-slate-500">
+            <p v-if="linked === 'pending'" class="mt-2 max-w-2xl text-xs leading-relaxed text-text-muted">
                 Read from IMIS. Regional-office employees can be assigned to any examination
                 in Region VIII; those placed in a field office serve that office's testing centers.
                 Their PROCTAD account is created when they first open the system from IMIS.
@@ -421,13 +421,13 @@ const onMemberRegistered = () => {
                 type="button"
                 class="inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors"
                 :class="linked === 'unlinked'
-                    ? 'border-amber-300 bg-amber-100 text-amber-900'
-                    : 'border-amber-200 bg-amber-50 text-amber-800 hover:bg-amber-100'"
+                    ? 'border-warning-border bg-warning-bg text-warning-fg'
+                    : 'border-warning-border bg-warning-bg text-warning-fg hover:bg-warning-bg'"
                 :aria-pressed="linked === 'unlinked'"
                 @click="toggleUnlinked"
             >
                 {{ counts.unlinked }} with no linked PROCTAD record
-                <span v-if="linked === 'unlinked'" class="text-amber-600">✕</span>
+                <span v-if="linked === 'unlinked'" class="text-warning-fg">✕</span>
             </button>
             <!--
                 Deliberately says what to do, because signing in again will not fix
@@ -436,7 +436,7 @@ const onMemberRegistered = () => {
                 form that would create the record. Deactivating is the only remedy
                 this page offers.
             -->
-            <p v-if="linked === 'unlinked'" class="mt-2 max-w-2xl text-xs leading-relaxed text-slate-500">
+            <p v-if="linked === 'unlinked'" class="mt-2 max-w-2xl text-xs leading-relaxed text-text-muted">
                 These accounts can sign in, but have no record in the registry — their
                 dashboard is empty and they cannot be assigned to an examination.
                 Registration creates both together, so these predate the current
@@ -454,13 +454,13 @@ const onMemberRegistered = () => {
             >
                 <div class="flex items-start justify-between gap-2">
                     <div class="flex min-w-0 items-center gap-3">
-                        <span class="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-brand-100 text-xs font-semibold text-brand-700">
+                        <span class="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-info-bg text-xs font-semibold text-link">
                             <UserAvatar :src="user.photo_url" :name="user.name" />
                         </span>
                         <div class="min-w-0">
-                            <p class="truncate font-medium text-slate-900" :title="user.name">{{ user.name }}</p>
-                            <p class="truncate text-xs text-slate-500" :title="user.email">{{ user.email }}</p>
-                            <p v-if="user.position" class="truncate text-xs text-slate-400" :title="user.position">{{ user.position }}</p>
+                            <p class="truncate font-medium text-text" :title="user.name">{{ user.name }}</p>
+                            <p class="truncate text-xs text-text-muted" :title="user.email">{{ user.email }}</p>
+                            <p v-if="user.position" class="truncate text-xs text-text-muted" :title="user.position">{{ user.position }}</p>
                         </div>
                     </div>
                     <div class="flex shrink-0 flex-col items-end gap-1">
@@ -475,19 +475,19 @@ const onMemberRegistered = () => {
                         <BaseBadge v-else-if="isMembers && user.role !== 'member'" variant="brand">{{ user.role_label }}</BaseBadge>
                     </div>
                 </div>
-                <dl class="mt-2 space-y-1 text-xs text-slate-500">
+                <dl class="mt-2 space-y-1 text-xs text-text-muted">
                     <template v-if="isMembers">
-                        <div class="flex gap-1"><dt class="font-medium text-slate-400">PROCTAD ID:</dt><dd class="text-slate-600">{{ user.member?.proctad_id ?? '—' }}</dd></div>
-                        <div class="flex gap-1"><dt class="font-medium text-slate-400">Testing Center:</dt><dd class="text-slate-600">{{ centerLabel(user) }}</dd></div>
-                        <div v-if="user.member" class="flex gap-1"><dt class="font-medium text-slate-400">Member status:</dt><dd class="text-slate-600">{{ user.member.status_label }}</dd></div>
+                        <div class="flex gap-1"><dt class="font-medium text-text-muted">PROCTAD ID:</dt><dd class="text-text-muted">{{ user.member?.proctad_id ?? '—' }}</dd></div>
+                        <div class="flex gap-1"><dt class="font-medium text-text-muted">Testing Center:</dt><dd class="text-text-muted">{{ centerLabel(user) }}</dd></div>
+                        <div v-if="user.member" class="flex gap-1"><dt class="font-medium text-text-muted">Member status:</dt><dd class="text-text-muted">{{ user.member.status_label }}</dd></div>
                     </template>
                     <template v-else>
-                        <div class="flex gap-1"><dt class="font-medium text-slate-400">Role:</dt><dd class="text-slate-600">{{ user.role_label }}</dd></div>
-                        <div v-if="user.office_label ?? user.field_office?.name" class="flex gap-1"><dt class="font-medium text-slate-400">Office:</dt><dd class="text-slate-600">{{ user.office_label ?? user.field_office.name }}</dd></div>
+                        <div class="flex gap-1"><dt class="font-medium text-text-muted">Role:</dt><dd class="text-text-muted">{{ user.role_label }}</dd></div>
+                        <div v-if="user.office_label ?? user.field_office?.name" class="flex gap-1"><dt class="font-medium text-text-muted">Office:</dt><dd class="text-text-muted">{{ user.office_label ?? user.field_office.name }}</dd></div>
                     </template>
-                    <div class="flex gap-1"><dt class="font-medium text-slate-400">Last login:</dt><dd class="text-slate-600">{{ user.last_login_at ?? 'Never' }}</dd></div>
+                    <div class="flex gap-1"><dt class="font-medium text-text-muted">Last login:</dt><dd class="text-text-muted">{{ user.last_login_at ?? 'Never' }}</dd></div>
                 </dl>
-                <div class="mt-3 flex flex-wrap gap-1 border-t border-slate-100 pt-3">
+                <div class="mt-3 flex flex-wrap gap-1 border-t border-border pt-3">
                     <IconButton
                         v-if="user.member"
                         icon="identification"
@@ -542,33 +542,33 @@ const onMemberRegistered = () => {
                     { label: 'Actions', align: 'center' },
                 ]"
         >
-                    <tr v-for="user in users.data" :key="rowKey(user)" class="transition-colors hover:bg-brand-50/40">
+                    <tr v-for="user in users.data" :key="rowKey(user)" class="transition-colors hover:bg-info-bg/40">
                         <td class="max-w-[14rem] px-3 py-2 sm:max-w-[18rem]">
                             <div class="flex items-center gap-3">
-                                <span class="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-brand-100 text-xs font-semibold text-brand-700">
+                                <span class="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-info-bg text-xs font-semibold text-link">
                                     <UserAvatar :src="user.photo_url" :name="user.name" />
                                 </span>
                                 <div class="min-w-0">
-                                    <p class="truncate font-medium text-slate-900" :title="user.name">{{ user.name }}</p>
-                                    <p class="truncate text-xs text-slate-500" :title="user.email">{{ user.email }}</p>
-                                    <p v-if="user.position" class="truncate text-xs text-slate-400" :title="user.position">{{ user.position }}</p>
-                                    <p class="truncate text-xs text-slate-400 xl:hidden">
+                                    <p class="truncate font-medium text-text" :title="user.name">{{ user.name }}</p>
+                                    <p class="truncate text-xs text-text-muted" :title="user.email">{{ user.email }}</p>
+                                    <p v-if="user.position" class="truncate text-xs text-text-muted" :title="user.position">{{ user.position }}</p>
+                                    <p class="truncate text-xs text-text-muted xl:hidden">
                                         {{ isMembers ? centerLabel(user) : user.office_label ?? user.field_office?.name ?? '—' }}
                                     </p>
                                 </div>
                             </div>
                         </td>
                         <template v-if="isMembers">
-                            <td class="whitespace-nowrap px-3 py-2 font-mono text-xs text-slate-600">{{ user.member?.proctad_id ?? '—' }}</td>
-                            <td class="hidden max-w-[10rem] truncate px-3 py-2 text-slate-600 xl:table-cell" :title="centerLabel(user)">
+                            <td class="whitespace-nowrap px-3 py-2 font-mono text-xs text-text-muted">{{ user.member?.proctad_id ?? '—' }}</td>
+                            <td class="hidden max-w-[10rem] truncate px-3 py-2 text-text-muted xl:table-cell" :title="centerLabel(user)">
                                 {{ centerLabel(user) }}
                             </td>
                         </template>
                         <template v-else>
-                            <td class="max-w-[8rem] truncate px-3 py-2 text-slate-600">{{ user.role_label }}</td>
-                            <td class="hidden max-w-[10rem] truncate px-3 py-2 text-slate-600 xl:table-cell" :title="user.office_label ?? user.field_office?.name ?? ''">{{ user.office_label ?? user.field_office?.name ?? '—' }}</td>
+                            <td class="max-w-[8rem] truncate px-3 py-2 text-text-muted">{{ user.role_label }}</td>
+                            <td class="hidden max-w-[10rem] truncate px-3 py-2 text-text-muted xl:table-cell" :title="user.office_label ?? user.field_office?.name ?? ''">{{ user.office_label ?? user.field_office?.name ?? '—' }}</td>
                         </template>
-                        <td class="hidden whitespace-nowrap px-3 py-2 text-slate-600 md:table-cell">{{ user.last_login_at ?? 'Never' }}</td>
+                        <td class="hidden whitespace-nowrap px-3 py-2 text-text-muted md:table-cell">{{ user.last_login_at ?? 'Never' }}</td>
                         <td class="px-3 py-2">
                             <div class="flex flex-col gap-1 items-start">
                                 <BaseBadge :variant="user.is_active ? 'success' : 'neutral'">
@@ -665,11 +665,11 @@ const onMemberRegistered = () => {
 
         <!-- Reset password confirmation -->
         <BaseModal :show="!!resettingUser" title="Send password reset" @close="resettingUser = null">
-            <p class="text-sm leading-relaxed text-slate-600">
+            <p class="text-sm leading-relaxed text-text-muted">
                 Email a password reset link to <strong>{{ resettingUser?.name }}</strong>
-                at <span class="font-medium text-slate-800">{{ resettingUser?.email }}</span>?
+                at <span class="font-medium text-text">{{ resettingUser?.email }}</span>?
             </p>
-            <p class="mt-3 rounded-lg bg-slate-50 p-3 text-xs text-slate-500">
+            <p class="mt-3 rounded-lg bg-surface-muted p-3 text-xs text-text-muted">
                 They will be asked to choose a new password the next time they sign in.
                 Only do this if they have asked for it — an unexpected reset email is
                 indistinguishable from a phishing attempt.
@@ -688,7 +688,7 @@ const onMemberRegistered = () => {
             :title="togglingUser?.is_active ? 'Deactivate account' : 'Reactivate account'"
             @close="togglingUser = null"
         >
-            <p class="text-sm leading-relaxed text-slate-600">
+            <p class="text-sm leading-relaxed text-text-muted">
                 <template v-if="togglingUser?.is_active">
                     <strong>{{ togglingUser?.name }}</strong> will no longer be able to sign in to PROCTAD.
                 </template>
@@ -696,7 +696,7 @@ const onMemberRegistered = () => {
                     <strong>{{ togglingUser?.name }}</strong> will be able to sign in to PROCTAD again.
                 </template>
             </p>
-            <p class="mt-3 rounded-lg bg-slate-50 p-3 text-xs text-slate-500">
+            <p class="mt-3 rounded-lg bg-surface-muted p-3 text-xs text-text-muted">
                 This only affects PROCTAD. Their IMIS account, name, role and office are unchanged
                 and are managed in IMIS.
             </p>
@@ -763,7 +763,7 @@ const onMemberRegistered = () => {
                 <!-- Email and username identify the account for login and password
                      resets, so they stay read-only here; correcting a name must not
                      be a chance to change who can sign in. -->
-                <p class="text-sm text-slate-400">{{ editing?.email }}</p>
+                <p class="text-sm text-text-muted">{{ editing?.email }}</p>
                 <div class="grid gap-4 sm:grid-cols-2">
                     <TextInput v-model="editForm.first_name" label="First Name" required :error="editForm.errors.first_name" />
                     <TextInput v-model="editForm.last_name" label="Last Name" required :error="editForm.errors.last_name" />
@@ -781,7 +781,7 @@ const onMemberRegistered = () => {
                 <!-- The pointer to the Members page applies to anyone holding an
                      accreditation, staff included; only the sentence about the
                      role is specific to a member-role account. -->
-                <p v-if="editing?.member || editingMember" class="rounded-lg bg-slate-50 p-3 text-xs leading-relaxed text-slate-500">
+                <p v-if="editing?.member || editingMember" class="rounded-lg bg-surface-muted p-3 text-xs leading-relaxed text-text-muted">
                     Testing center, agency and member status belong to this person's
                     PROCTAD record and are edited on the Members page.
                     <template v-if="editingMember">
@@ -800,7 +800,7 @@ const onMemberRegistered = () => {
                 />
                 <CheckboxInput v-model="editForm.is_active" :disabled="editing?.id === currentUserId">
                     Active
-                    <span v-if="editing?.id === currentUserId" class="text-xs text-slate-400">(you cannot deactivate your own account)</span>
+                    <span v-if="editing?.id === currentUserId" class="text-xs text-text-muted">(you cannot deactivate your own account)</span>
                 </CheckboxInput>
             </form>
             <template #footer>
@@ -836,18 +836,18 @@ const onMemberRegistered = () => {
 
         <BaseModal :show="!!registeringImis" title="Register test administrator" @close="registeringImis = null">
             <template v-if="registeringImis">
-                <p class="text-sm leading-relaxed text-slate-600">
+                <p class="text-sm leading-relaxed text-text-muted">
                     Register <strong>{{ registeringImis.name }}</strong> as a test administrator? Their record is made
                     from IMIS — name, sex, birthday, mobile number and position — and kept current at each IMIS
                     sign-in. Nothing needs to be filled in.
                 </p>
-                <dl class="mt-4 grid grid-cols-[auto,1fr] gap-x-4 gap-y-1 rounded-lg bg-slate-50 p-3 text-sm">
-                    <dt class="text-slate-400">Position</dt>
-                    <dd class="text-slate-700">{{ registeringImis.position || '—' }}</dd>
-                    <dt class="text-slate-400">Office</dt>
-                    <dd class="text-slate-700">{{ registeringImis.office_label ?? registeringImis.field_office?.name ?? '—' }}</dd>
-                    <dt class="text-slate-400">Email</dt>
-                    <dd class="text-slate-700">{{ registeringImis.email }}</dd>
+                <dl class="mt-4 grid grid-cols-[auto,1fr] gap-x-4 gap-y-1 rounded-lg bg-surface-muted p-3 text-sm">
+                    <dt class="text-text-muted">Position</dt>
+                    <dd class="text-text">{{ registeringImis.position || '—' }}</dd>
+                    <dt class="text-text-muted">Office</dt>
+                    <dd class="text-text">{{ registeringImis.office_label ?? registeringImis.field_office?.name ?? '—' }}</dd>
+                    <dt class="text-text-muted">Email</dt>
+                    <dd class="text-text">{{ registeringImis.email }}</dd>
                 </dl>
             </template>
             <template #footer>

@@ -38,7 +38,7 @@ const highlights = [
 </script>
 
 <template>
-    <div class="flex min-h-screen bg-white">
+    <div class="flex min-h-screen bg-surface">
         <!-- Branding panel -->
         <aside class="relative hidden w-1/2 flex-col overflow-hidden bg-brand-800 px-12 pb-12 pt-10 text-white lg:flex" aria-hidden="false">
             <!-- CSC facade background -->
@@ -63,7 +63,7 @@ const highlights = [
                     <rect width="400" height="400" fill="url(#auth-grid)" />
                 </svg>
             </div>
-            <div class="pointer-events-none absolute -right-24 -top-24 h-96 w-96 rounded-full bg-brand-600/40 blur-3xl" aria-hidden="true" />
+            <div class="pointer-events-none absolute -right-24 -top-24 h-96 w-96 rounded-full bg-primary/40 blur-3xl" aria-hidden="true" />
 
             <Link href="/" class="relative z-10 inline-flex w-fit rounded-md" aria-label="ProCTAD — Home">
                 <AppLogo variant="light" />
@@ -108,7 +108,7 @@ const highlights = [
                 </Link>
                 <Link
                     href="/"
-                    class="inline-flex items-center gap-1.5 text-sm font-medium text-slate-500 transition-colors hover:text-brand-700"
+                    class="inline-flex items-center gap-1.5 text-sm font-medium text-text-muted transition-colors hover:text-link"
                 >
                     <AppIcon name="chevron-left" class="h-4 w-4" />
                     Back to website
@@ -117,10 +117,10 @@ const highlights = [
 
             <div class="flex flex-1 items-center justify-center px-4 pb-12 sm:px-6">
                 <div class="w-full animate-fade-up" :class="wide ? 'max-w-xl' : 'max-w-md'">
-                    <h1 class="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+                    <h1 class="text-2xl font-bold tracking-tight text-text sm:text-3xl">
                         {{ title }}
                     </h1>
-                    <p v-if="subtitle" class="mt-2 text-sm leading-relaxed text-slate-500">
+                    <p v-if="subtitle" class="mt-2 text-sm leading-relaxed text-text-muted">
                         {{ subtitle }}
                     </p>
 

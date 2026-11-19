@@ -76,8 +76,8 @@ const submit = () => {
             <meta head-key="description" name="description" content="Register for the ProCTAD portal of CSC Regional Office VIII.">
         </Head>
 
-        <div v-if="google" class="mb-5 flex items-center gap-3 rounded-xl border border-brand-200 bg-brand-50 p-4">
-            <span class="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-brand-600 text-xs font-semibold text-white">
+        <div v-if="google" class="mb-5 flex items-center gap-3 rounded-xl border border-info-border bg-info-bg p-4">
+            <span class="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-primary text-xs font-semibold text-white">
                 <UserAvatar
                     :src="google.avatar"
                     :name="`${google.first_name ?? ''} ${google.last_name ?? ''}`.trim()"
@@ -85,10 +85,10 @@ const submit = () => {
                 />
             </span>
             <div class="min-w-0">
-                <p class="text-sm font-semibold text-slate-900">Continuing with Google</p>
-                <p class="truncate text-xs text-slate-600">{{ google.email }}</p>
+                <p class="text-sm font-semibold text-text">Continuing with Google</p>
+                <p class="truncate text-xs text-text-muted">{{ google.email }}</p>
             </div>
-            <a href="/auth/google/cancel" class="ml-auto shrink-0 text-xs font-medium text-brand-700 hover:underline">
+            <a href="/auth/google/cancel" class="ml-auto shrink-0 text-xs font-medium text-link hover:underline">
                 Not you?
             </a>
         </div>
@@ -97,7 +97,7 @@ const submit = () => {
              the account is chosen. A DepEd or agency Google account and its mailbox
              are disabled together when someone resigns or retires, which leaves no
              way back into the record. -->
-        <div v-if="google" class="mb-5 flex gap-2.5 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+        <div v-if="google" class="mb-5 flex gap-2.5 rounded-lg border border-warning-border bg-warning-bg px-4 py-3 text-sm text-warning-fg">
             <AppIcon name="information-circle" class="mt-0.5 h-4 w-4 shrink-0" />
             <p>
                 <span class="font-semibold">Use an account you'll keep.</span>
@@ -110,7 +110,7 @@ const submit = () => {
         <a
             v-if="!google"
             href="/auth/google/redirect"
-            class="inline-flex min-h-[3rem] w-full items-center justify-center gap-3 rounded-lg border border-slate-300 bg-white px-6 py-3 text-sm font-semibold text-slate-700 transition-colors hover:border-brand-400 hover:text-brand-700"
+            class="inline-flex min-h-[3rem] w-full items-center justify-center gap-3 rounded-lg border border-border-strong bg-surface px-6 py-3 text-sm font-semibold text-text transition-colors hover:border-primary hover:text-link"
         >
             <svg class="h-5 w-5" viewBox="0 0 24 24" aria-hidden="true">
                 <path fill="#4285F4" d="M23.52 12.273c0-.851-.076-1.67-.218-2.455H12v4.642h6.458a5.52 5.52 0 0 1-2.394 3.622v3.011h3.878c2.269-2.089 3.578-5.165 3.578-8.82Z" />
@@ -218,9 +218,9 @@ const submit = () => {
 
             <CheckboxInput v-model="form.terms" name="terms" :error="form.errors.terms">
                 I have read and agree to the
-                <a href="/terms-and-conditions" target="_blank" rel="noopener noreferrer" class="font-medium text-brand-700 hover:underline">Terms and Conditions</a>
+                <a href="/terms-and-conditions" target="_blank" rel="noopener noreferrer" class="font-medium text-link hover:underline">Terms and Conditions</a>
                 and
-                <a href="/privacy-policy" target="_blank" rel="noopener noreferrer" class="font-medium text-brand-700 hover:underline">Privacy Policy</a>.
+                <a href="/privacy-policy" target="_blank" rel="noopener noreferrer" class="font-medium text-link hover:underline">Privacy Policy</a>.
             </CheckboxInput>
 
             <BaseButton
@@ -239,9 +239,9 @@ const submit = () => {
              already having an account is a member: send them to the member sign-in
              rather than the staff username/password form, which they never set up.
              That page links on to /login for staff. -->
-        <p class="mt-8 text-center text-sm text-slate-500">
+        <p class="mt-8 text-center text-sm text-text-muted">
             Already have an account?
-            <Link href="/member/login" class="font-semibold text-brand-700 transition-colors hover:text-brand-800 hover:underline">
+            <Link href="/member/login" class="font-semibold text-link transition-colors hover:text-link hover:underline">
                 Login here
             </Link>
         </p>

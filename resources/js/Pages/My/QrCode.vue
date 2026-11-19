@@ -105,20 +105,20 @@ onBeforeUnmount(() => {
              the same code as the one on the card, at a size a scanner can read. -->
         <div v-if="idCard" class="mt-6 print:hidden">
             <BaseCard padding="none" class="flex flex-col items-center gap-4 p-6 sm:flex-row sm:items-center sm:gap-6">
-                <div class="shrink-0 rounded-lg border border-slate-200 bg-white p-3">
+                <div class="shrink-0 rounded-lg border border-border bg-surface p-3">
                     <QrCode :value="idCard.qr_value" :size="180" />
                 </div>
 
                 <div class="min-w-0 flex-1 text-center sm:text-left">
-                    <h2 class="text-base font-semibold text-slate-900">Attendance QR</h2>
-                    <p class="mt-1 text-sm leading-relaxed text-slate-600">
+                    <h2 class="text-base font-semibold text-text">Attendance QR</h2>
+                    <p class="mt-1 text-sm leading-relaxed text-text-muted">
                         Show this at the venue for attendance scanning. Open it full screen so it scans
                         cleanly in bright light.
                     </p>
-                    <p class="mt-3 font-mono text-lg font-semibold tracking-tight text-brand-700">
+                    <p class="mt-3 font-mono text-lg font-semibold tracking-tight text-link">
                         {{ idCard.proctad_id }}
                     </p>
-                    <p class="text-xs text-slate-400">Read this out if the scanner can't pick up the code.</p>
+                    <p class="text-xs text-text-muted">Read this out if the scanner can't pick up the code.</p>
 
                     <BaseButton class="mt-4" variant="primary" size="sm" @click="openScanMode" icon="qr-code">
                         Show full screen
@@ -130,7 +130,7 @@ onBeforeUnmount(() => {
         <div v-if="idCard" class="mt-8 grid gap-8 lg:grid-cols-5">
             <!-- ID card -->
             <div id="print-id-card" class="lg:col-span-2">
-                <div class="rounded-2xl border border-slate-200 bg-gradient-to-b from-brand-50 to-white p-8 print:border-0 print:bg-none print:p-0">
+                <div class="rounded-2xl border border-border bg-gradient-to-b from-info-bg to-surface p-8 print:border-0 print:bg-none print:p-0">
                     <MemberIdCard :card="idCard" />
                 </div>
             </div>
@@ -140,8 +140,8 @@ onBeforeUnmount(() => {
                 <BaseCard>
                     <div class="flex flex-wrap items-start justify-between gap-3">
                         <div class="min-w-0">
-                            <p class="truncate text-xl font-bold text-slate-900">{{ idCard.name }}</p>
-                            <p class="mt-0.5 font-mono text-sm font-semibold text-brand-700">{{ idCard.proctad_id }}</p>
+                            <p class="truncate text-xl font-bold text-text">{{ idCard.name }}</p>
+                            <p class="mt-0.5 font-mono text-sm font-semibold text-link">{{ idCard.proctad_id }}</p>
                         </div>
                         <BaseBadge :variant="idCard.status === 'active' ? 'success' : 'warning'">
                             {{ idCard.status_label }}
@@ -150,42 +150,42 @@ onBeforeUnmount(() => {
 
                     <dl class="mt-5 grid gap-4 sm:grid-cols-2">
                         <div v-if="idCard.position" class="flex items-start gap-2.5">
-                            <AppIcon name="briefcase" class="mt-0.5 h-4 w-4 shrink-0 text-slate-400" />
+                            <AppIcon name="briefcase" class="mt-0.5 h-4 w-4 shrink-0 text-text-muted" />
                             <div class="min-w-0">
-                                <dt class="text-xs font-medium uppercase tracking-wide text-slate-400">Position</dt>
-                                <dd class="mt-0.5 truncate text-sm text-slate-700">{{ idCard.position }}</dd>
+                                <dt class="text-xs font-medium uppercase tracking-wide text-text-muted">Position</dt>
+                                <dd class="mt-0.5 truncate text-sm text-text">{{ idCard.position }}</dd>
                             </div>
                         </div>
                         <div class="flex items-start gap-2.5">
-                            <AppIcon name="building-office" class="mt-0.5 h-4 w-4 shrink-0 text-slate-400" />
+                            <AppIcon name="building-office" class="mt-0.5 h-4 w-4 shrink-0 text-text-muted" />
                             <div class="min-w-0">
-                                <dt class="text-xs font-medium uppercase tracking-wide text-slate-400">Agency</dt>
-                                <dd class="mt-0.5 truncate text-sm text-slate-700">{{ idCard.agency }}</dd>
+                                <dt class="text-xs font-medium uppercase tracking-wide text-text-muted">Agency</dt>
+                                <dd class="mt-0.5 truncate text-sm text-text">{{ idCard.agency }}</dd>
                             </div>
                         </div>
                         <div class="flex items-start gap-2.5">
-                            <AppIcon name="map-pin" class="mt-0.5 h-4 w-4 shrink-0 text-slate-400" />
+                            <AppIcon name="map-pin" class="mt-0.5 h-4 w-4 shrink-0 text-text-muted" />
                             <div class="min-w-0">
-                                <dt class="text-xs font-medium uppercase tracking-wide text-slate-400">Testing Center</dt>
-                                <dd class="mt-0.5 truncate text-sm text-slate-700">{{ idCard.testing_center ?? '—' }}</dd>
+                                <dt class="text-xs font-medium uppercase tracking-wide text-text-muted">Testing Center</dt>
+                                <dd class="mt-0.5 truncate text-sm text-text">{{ idCard.testing_center ?? '—' }}</dd>
                             </div>
                         </div>
                         <!-- Only the members who are CSC staff have an office of
                              their own — external test administrators do not. -->
                         <div v-if="idCard.field_office" class="flex items-start gap-2.5">
-                            <AppIcon name="building-library" class="mt-0.5 h-4 w-4 shrink-0 text-slate-400" />
+                            <AppIcon name="building-library" class="mt-0.5 h-4 w-4 shrink-0 text-text-muted" />
                             <div class="min-w-0">
-                                <dt class="text-xs font-medium uppercase tracking-wide text-slate-400">Field Office</dt>
-                                <dd class="mt-0.5 truncate text-sm text-slate-700">{{ idCard.field_office }}</dd>
+                                <dt class="text-xs font-medium uppercase tracking-wide text-text-muted">Field Office</dt>
+                                <dd class="mt-0.5 truncate text-sm text-text">{{ idCard.field_office }}</dd>
                             </div>
                         </div>
                         <div v-if="idCard.signatory" class="flex items-start gap-2.5">
-                            <AppIcon name="check-badge" class="mt-0.5 h-4 w-4 shrink-0 text-slate-400" />
+                            <AppIcon name="check-badge" class="mt-0.5 h-4 w-4 shrink-0 text-text-muted" />
                             <div class="min-w-0">
-                                <dt class="text-xs font-medium uppercase tracking-wide text-slate-400">Certified By</dt>
-                                <dd class="mt-0.5 truncate text-sm text-slate-700">
+                                <dt class="text-xs font-medium uppercase tracking-wide text-text-muted">Certified By</dt>
+                                <dd class="mt-0.5 truncate text-sm text-text">
                                     {{ idCard.signatory.name }}
-                                    <span class="text-slate-400">— {{ idCard.signatory.position }}</span>
+                                    <span class="text-text-muted">— {{ idCard.signatory.position }}</span>
                                 </dd>
                             </div>
                         </div>
@@ -193,22 +193,22 @@ onBeforeUnmount(() => {
                 </BaseCard>
 
                 <BaseCard>
-                    <h2 class="flex items-center gap-2 text-base font-semibold text-slate-900">
-                        <AppIcon name="light-bulb" class="h-5 w-5 text-brand-600" />
+                    <h2 class="flex items-center gap-2 text-base font-semibold text-text">
+                        <AppIcon name="light-bulb" class="h-5 w-5 text-link" />
                         How to use your Digital ID
                     </h2>
                     <ul class="mt-4 space-y-3">
                         <li class="flex gap-3">
-                            <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand-50 text-xs font-bold text-brand-700">1</span>
-                            <p class="text-sm text-slate-600">Tap or click the card to flip between front and back.</p>
+                            <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-info-bg text-xs font-bold text-link">1</span>
+                            <p class="text-sm text-text-muted">Tap or click the card to flip between front and back.</p>
                         </li>
                         <li class="flex gap-3">
-                            <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand-50 text-xs font-bold text-brand-700">2</span>
-                            <p class="text-sm text-slate-600">Present the QR code to a scanner for attendance at trainings, briefings, and examinations.</p>
+                            <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-info-bg text-xs font-bold text-link">2</span>
+                            <p class="text-sm text-text-muted">Present the QR code to a scanner for attendance at trainings, briefings, and examinations.</p>
                         </li>
                         <li class="flex gap-3">
-                            <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand-50 text-xs font-bold text-brand-700">3</span>
-                            <p class="text-sm text-slate-600">Download the PDF for a printable, wallet-sized front-and-back copy of your official ID.</p>
+                            <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-info-bg text-xs font-bold text-link">3</span>
+                            <p class="text-sm text-text-muted">Download the PDF for a printable, wallet-sized front-and-back copy of your official ID.</p>
                         </li>
                     </ul>
                 </BaseCard>
@@ -222,7 +222,7 @@ onBeforeUnmount(() => {
          phone held up at a gate and stays square on a desktop. -->
     <div
         v-if="scanMode && idCard"
-        class="fixed inset-0 z-50 flex flex-col items-center justify-center gap-6 bg-white p-6 print:hidden"
+        class="fixed inset-0 z-50 flex flex-col items-center justify-center gap-6 bg-surface p-6 print:hidden"
         role="dialog"
         aria-modal="true"
         aria-label="Attendance QR code, full screen"
@@ -234,11 +234,11 @@ onBeforeUnmount(() => {
         />
 
         <div class="text-center">
-            <p class="font-mono text-2xl font-bold tracking-tight text-slate-900">{{ idCard.proctad_id }}</p>
-            <p class="mt-1 text-base font-medium text-slate-700">{{ idCard.name }}</p>
+            <p class="font-mono text-2xl font-bold tracking-tight text-text">{{ idCard.proctad_id }}</p>
+            <p class="mt-1 text-base font-medium text-text">{{ idCard.name }}</p>
         </div>
 
-        <p class="text-xs text-slate-400">Tap anywhere to close</p>
+        <p class="text-xs text-text-muted">Tap anywhere to close</p>
     </div>
 </template>
 

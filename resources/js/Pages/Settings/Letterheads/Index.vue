@@ -51,24 +51,24 @@ const confirmDelete = () => useForm({}).delete(`/letterheads/${deleting.value.id
         />
 
         <!-- Upload -->
-        <div class="mt-6 rounded-xl border border-slate-200 bg-white p-5">
-            <h2 class="text-base font-semibold text-slate-900">Upload a Letterhead</h2>
+        <div class="mt-6 rounded-xl border border-border bg-surface p-5">
+            <h2 class="text-base font-semibold text-text">Upload a Letterhead</h2>
             <form class="mt-4 grid gap-4 sm:grid-cols-[1fr_1fr_auto_auto] sm:items-start" novalidate @submit.prevent="submit">
                 <TextInput v-model="form.name" label="Name" required placeholder="e.g. Official Letterhead 2026" :error="form.errors.name" />
 
                 <div>
-                    <label class="mb-1.5 block text-sm font-medium text-slate-700">
-                        Letterhead File <span class="text-accent-600" aria-hidden="true">*</span>
+                    <label class="mb-1.5 block text-sm font-medium text-text">
+                        Letterhead File <span class="text-danger-fg" aria-hidden="true">*</span>
                     </label>
                     <input
                         ref="fileInput"
                         type="file"
                         accept="image/png,image/jpeg,image/webp,application/pdf"
-                        class="block w-full rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-900 file:mr-3 file:rounded-md file:border-0 file:bg-slate-100 file:px-3 file:py-1.5 file:text-sm file:font-medium min-h-[2.75rem]"
+                        class="block w-full rounded-lg border border-border-strong bg-surface px-4 py-2.5 text-sm text-text file:mr-3 file:rounded-md file:border-0 file:bg-surface-muted file:px-3 file:py-1.5 file:text-sm file:font-medium min-h-[2.75rem]"
                         @change="form.file = $event.target.files[0]"
                     >
-                    <p v-if="form.errors.file" class="mt-1.5 text-sm text-accent-600" role="alert">{{ form.errors.file }}</p>
-                    <p v-else class="mt-1.5 text-xs text-slate-400">PDF, PNG, JPG, or WEBP — full-page portrait, max 5MB.</p>
+                    <p v-if="form.errors.file" class="mt-1.5 text-sm text-danger-fg" role="alert">{{ form.errors.file }}</p>
+                    <p v-else class="mt-1.5 text-xs text-text-muted">PDF, PNG, JPG, or WEBP — full-page portrait, max 5MB.</p>
                 </div>
 
                 <CheckboxInput v-model="form.activate" class="sm:mt-7">Set active</CheckboxInput>
@@ -83,14 +83,14 @@ const confirmDelete = () => useForm({}).delete(`/letterheads/${deleting.value.id
 
         <!-- List -->
         <div v-if="letterheads.length" class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            <div v-for="letterhead in letterheads" :key="letterhead.id" class="overflow-hidden rounded-xl border border-slate-200 bg-white">
-                <img v-if="!letterhead.is_pdf" :src="letterhead.preview_url" :alt="letterhead.name" class="h-48 w-full border-b border-slate-100 object-cover object-top">
+            <div v-for="letterhead in letterheads" :key="letterhead.id" class="overflow-hidden rounded-xl border border-border bg-surface">
+                <img v-if="!letterhead.is_pdf" :src="letterhead.preview_url" :alt="letterhead.name" class="h-48 w-full border-b border-border object-cover object-top">
                 <a
                     v-else
                     :href="letterhead.preview_url"
                     target="_blank"
                     rel="noopener"
-                    class="flex h-48 w-full flex-col items-center justify-center gap-2 border-b border-slate-100 bg-slate-50 text-slate-400 hover:text-slate-500"
+                    class="flex h-48 w-full flex-col items-center justify-center gap-2 border-b border-border bg-surface-muted text-text-muted hover:text-text-muted"
                 >
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="h-10 w-10" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5.586a1 1 0 0 1 .707.293l5.414 5.414a1 1 0 0 1 .293.707V19a2 2 0 0 1-2 2Z" />
@@ -99,10 +99,10 @@ const confirmDelete = () => useForm({}).delete(`/letterheads/${deleting.value.id
                 </a>
                 <div class="p-4">
                     <div class="flex items-start justify-between gap-2">
-                        <p class="font-medium text-slate-900">{{ letterhead.name }}</p>
+                        <p class="font-medium text-text">{{ letterhead.name }}</p>
                         <BaseBadge v-if="letterhead.is_active" variant="success">Active</BaseBadge>
                     </div>
-                    <p class="mt-0.5 text-xs text-slate-400">Uploaded {{ letterhead.uploaded_at }}</p>
+                    <p class="mt-0.5 text-xs text-text-muted">Uploaded {{ letterhead.uploaded_at }}</p>
                     <div class="mt-3 flex flex-wrap gap-1">
                         <IconButton v-if="!letterhead.is_active" icon="check-circle" label="Set Active" @click="activate(letterhead)" />
                         <IconButton icon="trash" label="Delete" variant="danger" @click="deleting = letterhead" />
@@ -121,7 +121,7 @@ const confirmDelete = () => useForm({}).delete(`/letterheads/${deleting.value.id
 
         <!-- Delete confirm -->
         <BaseModal :show="!!deleting" title="Remove letterhead" @close="deleting = null">
-            <p class="text-sm leading-relaxed text-slate-600">
+            <p class="text-sm leading-relaxed text-text-muted">
                 Remove <strong>{{ deleting?.name }}</strong>? Certificates already released keep their original appearance.
             </p>
             <template #footer>

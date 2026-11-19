@@ -59,30 +59,30 @@ const confirmReset = () => router.delete('/role-permissions', {
         />
 
         <BaseCard padding="sm" class="mt-6">
-            <p class="text-sm leading-relaxed text-slate-600">
+            <p class="text-sm leading-relaxed text-text-muted">
                 These control <strong>what</strong> a role may do, not <strong>which records</strong> it may
                 reach. Field Office roles stay limited to their own testing centers however
                 these are set, and rules tied to a record's status — only a pending certificate
                 can be approved — are not affected either.
             </p>
-            <p class="mt-2 text-sm leading-relaxed text-slate-600">
+            <p class="mt-2 text-sm leading-relaxed text-text-muted">
                 {{ lockedRoleLabel }} always holds every permission, so there is always a way
                 back into this page.
             </p>
         </BaseCard>
 
         <div v-for="group in groups" :key="group.name" class="mt-6">
-            <h2 class="text-sm font-semibold uppercase tracking-wide text-slate-500">{{ group.name }}</h2>
+            <h2 class="text-sm font-semibold uppercase tracking-wide text-text-muted">{{ group.name }}</h2>
 
             <BaseCard padding="none" class="mt-2 overflow-x-auto">
                 <table class="w-full min-w-[46rem] text-sm">
                     <thead>
-                        <tr class="border-b border-slate-200 bg-slate-50">
-                            <th class="px-3 py-2 text-left font-medium text-slate-600">Permission</th>
+                        <tr class="border-b border-border bg-surface-muted">
+                            <th class="px-3 py-2 text-left font-medium text-text-muted">Permission</th>
                             <th
                                 v-for="role in roles"
                                 :key="role.value"
-                                class="px-2 py-2 text-center font-medium text-slate-600"
+                                class="px-2 py-2 text-center font-medium text-text-muted"
                             >
                                 <span class="block max-w-[6rem] text-xs leading-tight">{{ role.label }}</span>
                             </th>
@@ -92,11 +92,11 @@ const confirmReset = () => router.delete('/role-permissions', {
                         <tr
                             v-for="permission in group.permissions"
                             :key="permission.value"
-                            class="border-b border-slate-100 last:border-0 hover:bg-brand-50/40"
+                            class="border-b border-border last:border-0 hover:bg-info-bg/40"
                         >
                             <td class="px-3 py-2">
-                                <p class="text-slate-800">{{ permission.label }}</p>
-                                <p v-if="permission.scope_note" class="mt-0.5 text-xs text-slate-400">
+                                <p class="text-text">{{ permission.label }}</p>
+                                <p v-if="permission.scope_note" class="mt-0.5 text-xs text-text-muted">
                                     {{ permission.scope_note }}
                                 </p>
                             </td>
@@ -107,7 +107,7 @@ const confirmReset = () => router.delete('/role-permissions', {
                             >
                                 <input
                                     type="checkbox"
-                                    class="size-4 rounded border-slate-300 text-brand-600 focus:ring-brand-500 disabled:opacity-40"
+                                    class="size-4 rounded border-border-strong text-link focus:ring-focus-ring disabled:opacity-40"
                                     :checked="permission.roles[role.value].granted"
                                     :disabled="role.locked || saving === `${role.value}|${permission.value}`"
                                     :title="role.locked
@@ -122,7 +122,7 @@ const confirmReset = () => router.delete('/role-permissions', {
                                      changed without remembering the original grid. -->
                                 <span
                                     v-if="!role.locked && permission.roles[role.value].granted !== permission.roles[role.value].is_default"
-                                    class="mx-auto mt-1 block size-1.5 rounded-full bg-amber-400"
+                                    class="mx-auto mt-1 block size-1.5 rounded-full bg-warning"
                                     title="Changed from the default"
                                 />
                             </td>
@@ -133,8 +133,8 @@ const confirmReset = () => router.delete('/role-permissions', {
         </div>
 
         <BaseCard padding="sm" class="mt-6">
-            <h2 class="text-sm font-medium text-slate-700">Reset a role</h2>
-            <p class="mt-1 text-xs text-slate-500">Discards every change made to that role and restores the built-in defaults.</p>
+            <h2 class="text-sm font-medium text-text">Reset a role</h2>
+            <p class="mt-1 text-xs text-text-muted">Discards every change made to that role and restores the built-in defaults.</p>
             <div class="mt-3 flex flex-wrap gap-2">
                 <BaseButton
                     v-for="role in roles.filter((r) => !r.locked)"
@@ -149,7 +149,7 @@ const confirmReset = () => router.delete('/role-permissions', {
         </BaseCard>
 
         <BaseModal :show="!!resetting" title="Reset permissions" @close="resetting = null">
-            <p class="text-sm leading-relaxed text-slate-600">
+            <p class="text-sm leading-relaxed text-text-muted">
                 Restore <strong>{{ resetting?.label }}</strong> to its default permissions?
                 Every change made to this role will be discarded.
             </p>

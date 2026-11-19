@@ -191,7 +191,7 @@ const confirmBulkDisapprove = () => {
             subtitle="Certificate and Designation Order requests awaiting your decision — oldest first."
         />
 
-        <div v-if="releasing" class="mt-6 flex items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800" role="status">
+        <div v-if="releasing" class="mt-6 flex items-center gap-2 rounded-lg border border-success-border bg-success-bg px-4 py-3 text-sm text-success-fg" role="status">
             <AppIcon name="clock" class="h-4 w-4 shrink-0" />
             {{ releasing }} approved certificate(s) are being released and emailed in the background.
         </div>
@@ -237,7 +237,7 @@ const confirmBulkDisapprove = () => {
                     @update:model-value="applyFilters"
                 />
             </BaseCard>
-            <div v-if="hasActiveFilters" class="mt-2 flex items-center justify-between text-sm text-slate-500">
+            <div v-if="hasActiveFilters" class="mt-2 flex items-center justify-between text-sm text-text-muted">
                 <span>{{ pending.total }} of {{ stats.total }} request(s) match</span>
                 <BaseButton variant="link" size="sm" @click="resetFilters">Clear filters</BaseButton>
             </div>
@@ -246,7 +246,7 @@ const confirmBulkDisapprove = () => {
                  runs to thousands, and approving it page by page is not workable. -->
             <div
                 v-if="allOnPageSelected && pending.total > rows.length && !allMatching"
-                class="mt-4 rounded-lg border border-slate-200 bg-white px-4 py-2 text-center text-sm text-slate-600"
+                class="mt-4 rounded-lg border border-border bg-surface px-4 py-2 text-center text-sm text-text-muted"
             >
                 All {{ rows.length }} on this page are selected.
                 <BaseButton variant="link" size="sm" @click="allMatching = true">
@@ -255,8 +255,8 @@ const confirmBulkDisapprove = () => {
             </div>
 
             <!-- Bulk action bar -->
-            <div v-if="selectedCount" class="sticky top-2 z-10 mt-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-brand-200 bg-brand-50 px-4 py-3 shadow-sm">
-                <p class="text-sm font-medium text-brand-800">
+            <div v-if="selectedCount" class="sticky top-2 z-10 mt-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-info-border bg-info-bg px-4 py-3 shadow-sm">
+                <p class="text-sm font-medium text-link">
                     {{ selectedCount }} request(s) selected<span v-if="allMatching"> — every match across all pages</span>
                 </p>
                 <div class="flex flex-wrap gap-2">
@@ -277,7 +277,7 @@ const confirmBulkDisapprove = () => {
                             <th class="w-8 px-3 py-2">
                                 <input
                                     type="checkbox"
-                                    class="h-4 w-4 rounded border-slate-300 text-brand-600 accent-brand-600"
+                                    class="h-4 w-4 rounded border-border-strong text-link accent-primary"
                                     :checked="allOnPageSelected"
                                     aria-label="Select all requests on this page"
                                     @change="toggleSelectPage"
@@ -291,35 +291,35 @@ const confirmBulkDisapprove = () => {
                             <th class="px-3 py-2 text-center">Actions</th>
                         </tr>
                 </template>
-                        <tr v-for="certificate in rows" :key="certificate.id" class="transition-colors hover:bg-brand-50/40">
+                        <tr v-for="certificate in rows" :key="certificate.id" class="transition-colors hover:bg-info-bg/40">
                             <td class="px-3 py-2">
                                 <input
                                     type="checkbox"
-                                    class="h-4 w-4 rounded border-slate-300 text-brand-600 accent-brand-600"
+                                    class="h-4 w-4 rounded border-border-strong text-link accent-primary"
                                     :checked="allMatching || selected.has(certificate.id)"
                                     :aria-label="`Select ${certificate.type_label} for ${certificate.member.name}`"
                                     @change="toggleOne(certificate.id)"
                                 >
                             </td>
                             <td class="px-3 py-2">
-                                <p class="font-medium text-slate-900">{{ certificate.member.name }}</p>
-                                <p class="font-mono text-xs text-brand-700">{{ certificate.member.proctad_id }}</p>
-                                <p class="mt-0.5 text-xs text-slate-400 sm:hidden">{{ certificate.type_label }}</p>
+                                <p class="font-medium text-text">{{ certificate.member.name }}</p>
+                                <p class="font-mono text-xs text-link">{{ certificate.member.proctad_id }}</p>
+                                <p class="mt-0.5 text-xs text-text-muted sm:hidden">{{ certificate.type_label }}</p>
                             </td>
-                            <td class="hidden whitespace-nowrap px-3 py-2 text-slate-600 sm:table-cell">{{ certificate.type_label }}</td>
-                            <td class="hidden max-w-[10rem] truncate px-3 py-2 text-slate-600 lg:table-cell" :title="certificate.testing_center ?? ''">
+                            <td class="hidden whitespace-nowrap px-3 py-2 text-text-muted sm:table-cell">{{ certificate.type_label }}</td>
+                            <td class="hidden max-w-[10rem] truncate px-3 py-2 text-text-muted lg:table-cell" :title="certificate.testing_center ?? ''">
                                 {{ certificate.testing_center ?? '—' }}
                             </td>
-                            <td class="hidden max-w-[12rem] truncate px-3 py-2 text-slate-600 xl:table-cell" :title="certificate.source">
+                            <td class="hidden max-w-[12rem] truncate px-3 py-2 text-text-muted xl:table-cell" :title="certificate.source">
                                 {{ certificate.source }}
-                                <span v-if="certificate.source_date" class="text-slate-400"> · {{ certificate.source_date }}</span>
+                                <span v-if="certificate.source_date" class="text-text-muted"> · {{ certificate.source_date }}</span>
                             </td>
                             <td class="whitespace-nowrap px-3 py-2">
                                 <BaseBadge :variant="waitingVariant(certificate.waiting_days)" size="xs">{{ certificate.requested_ago }}</BaseBadge>
-                                <p class="mt-1 text-xs text-slate-400">{{ certificate.requested_by }}</p>
+                                <p class="mt-1 text-xs text-text-muted">{{ certificate.requested_by }}</p>
                                 <!-- Allowed (a Director must be able to cover for an absent
                                      FO Admin), but surfaced so it stays a conscious act. -->
-                                <p v-if="certificate.self_requested" class="mt-0.5 inline-flex items-center gap-1 text-xs font-medium text-amber-700">
+                                <p v-if="certificate.self_requested" class="mt-0.5 inline-flex items-center gap-1 text-xs font-medium text-warning-fg">
                                     <AppIcon name="exclamation-triangle" class="h-3 w-3 shrink-0" />
                                     You requested this
                                 </p>
@@ -362,8 +362,8 @@ const confirmBulkDisapprove = () => {
 
         <!-- Preview modal -->
         <BaseModal :show="!!previewing" title="Certificate Preview (not yet released)" max-width="3xl" @close="previewing = null">
-            <div v-if="previewing" class="-mx-6 -my-5 overflow-hidden rounded-b-xl bg-slate-100">
-                <p class="bg-amber-50 px-4 py-2 text-xs text-amber-800">
+            <div v-if="previewing" class="-mx-6 -my-5 overflow-hidden rounded-b-xl bg-surface-muted">
+                <p class="bg-warning-bg px-4 py-2 text-xs text-warning-fg">
                     Live preview using the current signatory and letterhead — watermarked, and nothing is saved. The
                     final certificate is only generated once you approve this request.
                 </p>
@@ -389,7 +389,7 @@ const confirmBulkDisapprove = () => {
 
         <!-- Approve modal (single) -->
         <BaseModal :show="!!approving" title="Approve & release certificate" @close="approving = null">
-            <p class="text-sm leading-relaxed text-slate-600 text-justify indent-6">
+            <p class="text-sm leading-relaxed text-text-muted text-justify indent-6">
                 Approve and immediately release <strong>{{ approving?.type_label }}</strong> for
                 <strong>{{ approving?.member.name }}</strong>? This mints the certificate number, renders the PDF,
                 and emails it to the member right away — this cannot be undone.
@@ -410,7 +410,7 @@ const confirmBulkDisapprove = () => {
 
         <!-- Approve modal (bulk) -->
         <BaseModal :show="showBulkApprove" title="Approve & release selected" @close="showBulkApprove = false">
-            <p class="text-sm leading-relaxed text-slate-600 text-justify indent-6">
+            <p class="text-sm leading-relaxed text-text-muted text-justify indent-6">
                 Approve <strong>{{ selectedCount }}</strong> request(s)? They leave this queue now and are released in
                 the background: each certificate number is minted, its PDF rendered and emailed to the member within
                 a few minutes. This cannot be undone.
@@ -431,7 +431,7 @@ const confirmBulkDisapprove = () => {
 
         <!-- Disapprove modal (single) -->
         <BaseModal :show="!!disapproving" title="Disapprove request" @close="disapproving = null">
-            <p class="text-sm leading-relaxed text-slate-600 text-justify indent-6">
+            <p class="text-sm leading-relaxed text-text-muted text-justify indent-6">
                 Disapproving <strong>{{ disapproving?.type_label }}</strong> for
                 <strong>{{ disapproving?.member.name }}</strong> requires a reason. The requester will be able to
                 see this remark.
@@ -460,7 +460,7 @@ const confirmBulkDisapprove = () => {
 
         <!-- Disapprove modal (bulk) -->
         <BaseModal :show="showBulkDisapprove" title="Disapprove selected requests" @close="showBulkDisapprove = false">
-            <p class="text-sm leading-relaxed text-slate-600 text-justify indent-6">
+            <p class="text-sm leading-relaxed text-text-muted text-justify indent-6">
                 Disapproving <strong>{{ selectedCount }}</strong> request(s) requires one shared reason, applied to
                 all of them. Each requester will be able to see this remark.
             </p>

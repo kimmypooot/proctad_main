@@ -118,25 +118,25 @@ const submit = () => {
         </div>
 
         <!-- Next Examination spotlight -->
-        <div v-if="nextExamination" class="mt-6 overflow-hidden rounded-xl border border-brand-200 bg-gradient-to-br from-white to-brand-50 shadow-sm">
+        <div v-if="nextExamination" class="mt-6 overflow-hidden rounded-xl border border-info-border bg-gradient-to-br from-surface to-info-bg shadow-sm">
             <div class="p-5 sm:p-6">
                 <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                     <div class="min-w-0 space-y-3">
                         <div class="flex items-center gap-2">
-                            <span class="flex h-6 w-6 items-center justify-center rounded-full bg-brand-600 text-xs text-white">★</span>
-                            <span class="text-xs font-semibold uppercase tracking-wider text-brand-600">Next Examination</span>
+                            <span class="flex h-6 w-6 items-center justify-center rounded-full bg-primary text-xs text-white">★</span>
+                            <span class="text-xs font-semibold uppercase tracking-wider text-link">Next Examination</span>
                         </div>
 
                         <div>
-                            <h2 class="text-lg font-bold text-slate-900 sm:text-xl">{{ nextExamination.title }}</h2>
-                            <p class="mt-0.5 text-sm text-slate-500">{{ nextExamination.type }}</p>
+                            <h2 class="text-lg font-bold text-text sm:text-xl">{{ nextExamination.title }}</h2>
+                            <p class="mt-0.5 text-sm text-text-muted">{{ nextExamination.type }}</p>
                         </div>
 
-                        <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-slate-600">
+                        <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-text-muted">
                             <span class="inline-flex items-center gap-1.5">
                                 <span class="text-base">📅</span>
                                 <span>{{ formattedExamDate }}</span>
-                                <span class="ml-1 rounded-full bg-brand-100 px-2 py-0.5 text-xs font-semibold text-brand-700">
+                                <span class="ml-1 rounded-full bg-info-bg px-2 py-0.5 text-xs font-semibold text-link">
                                     {{ daysUntil }} day{{ daysUntil === 1 ? '' : 's' }} away
                                 </span>
                             </span>
@@ -147,27 +147,27 @@ const submit = () => {
                         </div>
 
                         <div v-if="nextExamination.assignments_count" class="flex items-center gap-3">
-                            <div class="h-2 w-36 overflow-hidden rounded-full bg-slate-200">
+                            <div class="h-2 w-36 overflow-hidden rounded-full bg-border">
                                 <div
                                     class="h-full rounded-full transition-all"
                                     :class="{
-                                        'bg-emerald-500': (nextExamination.staffing_ratio ?? 0) >= 100,
-                                        'bg-amber-500': (nextExamination.staffing_ratio ?? 0) > 0 && (nextExamination.staffing_ratio ?? 0) < 100,
-                                        'bg-slate-300': (nextExamination.staffing_ratio ?? 0) === 0,
+                                        'bg-success': (nextExamination.staffing_ratio ?? 0) >= 100,
+                                        'bg-warning': (nextExamination.staffing_ratio ?? 0) > 0 && (nextExamination.staffing_ratio ?? 0) < 100,
+                                        'bg-border-strong': (nextExamination.staffing_ratio ?? 0) === 0,
                                     }"
                                     :style="{ width: `${nextExamination.staffing_ratio ?? 0}%` }"
                                 />
                             </div>
-                            <span class="text-xs font-medium text-slate-500">
+                            <span class="text-xs font-medium text-text-muted">
                                 {{ nextExamination.confirmed_count }}/{{ nextExamination.assignments_count }} confirmed
                             </span>
                         </div>
-                        <p v-else class="text-xs text-slate-400">No members assigned yet</p>
+                        <p v-else class="text-xs text-text-muted">No members assigned yet</p>
                     </div>
 
                     <Link
                         :href="`/examinations/${nextExamination.id}`"
-                        class="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-brand-700"
+                        class="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-primary-hover"
                     >
                         Manage Examination
                         <span class="text-base">→</span>
@@ -181,7 +181,7 @@ const submit = () => {
             <button
                 type="button"
                 class="rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors"
-                :class="filter === 'all' ? 'bg-brand-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'"
+                :class="filter === 'all' ? 'bg-primary text-white' : 'bg-surface-muted text-text-muted hover:bg-border'"
                 @click="filter = 'all'"
             >
                 All
@@ -189,7 +189,7 @@ const submit = () => {
             <button
                 type="button"
                 class="rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors"
-                :class="filter === 'upcoming' ? 'bg-brand-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'"
+                :class="filter === 'upcoming' ? 'bg-primary text-white' : 'bg-surface-muted text-text-muted hover:bg-border'"
                 @click="filter = 'upcoming'"
             >
                 Upcoming
@@ -197,7 +197,7 @@ const submit = () => {
             <button
                 type="button"
                 class="rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors"
-                :class="filter === 'ongoing' ? 'bg-brand-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'"
+                :class="filter === 'ongoing' ? 'bg-primary text-white' : 'bg-surface-muted text-text-muted hover:bg-border'"
                 @click="filter = 'ongoing'"
             >
                 Ongoing
@@ -205,7 +205,7 @@ const submit = () => {
             <button
                 type="button"
                 class="rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors"
-                :class="filter === 'completed' ? 'bg-brand-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'"
+                :class="filter === 'completed' ? 'bg-primary text-white' : 'bg-surface-muted text-text-muted hover:bg-border'"
                 @click="filter = 'completed'"
             >
                 Completed
@@ -223,31 +223,31 @@ const submit = () => {
                 <div class="flex items-start justify-between gap-2">
                     <div class="min-w-0">
                         <div class="flex items-center gap-1.5">
-                            <Link :href="`/examinations/${exam.id}`" class="font-medium text-slate-900 hover:underline">{{ exam.title }}</Link>
-                            <span v-if="!exam.is_active" class="rounded bg-slate-200 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-slate-500">Hidden</span>
+                            <Link :href="`/examinations/${exam.id}`" class="font-medium text-text hover:underline">{{ exam.title }}</Link>
+                            <span v-if="!exam.is_active" class="rounded bg-border px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-text-muted">Hidden</span>
                         </div>
-                        <p class="text-xs text-slate-500">{{ exam.type }}</p>
+                        <p class="text-xs text-text-muted">{{ exam.type }}</p>
                     </div>
                     <BaseBadge :variant="statusBadge(exam.status).variant" class="shrink-0">{{ statusBadge(exam.status).label }}</BaseBadge>
                 </div>
-                <dl class="mt-2 grid grid-cols-2 gap-x-3 gap-y-1 text-xs text-slate-500">
-                    <div><dt class="font-medium text-slate-400">Date</dt><dd class="text-slate-600">{{ exam.exam_date }}</dd></div>
+                <dl class="mt-2 grid grid-cols-2 gap-x-3 gap-y-1 text-xs text-text-muted">
+                    <div><dt class="font-medium text-text-muted">Date</dt><dd class="text-text-muted">{{ exam.exam_date }}</dd></div>
                     <div>
-                        <dt class="font-medium text-slate-400">Venues / Rooms</dt>
-                        <dd class="text-slate-600">
+                        <dt class="font-medium text-text-muted">Venues / Rooms</dt>
+                        <dd class="text-text-muted">
                             <template v-if="exam.venues_count">{{ exam.venues_count }} venue{{ exam.venues_count === 1 ? '' : 's' }} · {{ exam.rooms_count }} room{{ exam.rooms_count === 1 ? '' : 's' }}</template>
-                            <span v-else class="text-slate-400">No venues yet</span>
+                            <span v-else class="text-text-muted">No venues yet</span>
                         </dd>
                     </div>
                     <div class="col-span-2">
-                        <dt class="font-medium text-slate-400">Staffing</dt>
-                        <dd class="text-slate-600">
+                        <dt class="font-medium text-text-muted">Staffing</dt>
+                        <dd class="text-text-muted">
                             <span v-if="exam.assignments_count">{{ exam.confirmed_count }}/{{ exam.assignments_count }} confirmed</span>
-                            <span v-else class="text-slate-400">No assignments</span>
+                            <span v-else class="text-text-muted">No assignments</span>
                         </dd>
                     </div>
                 </dl>
-                <div class="mt-3 flex flex-wrap gap-1 border-t border-slate-100 pt-3">
+                <div class="mt-3 flex flex-wrap gap-1 border-t border-border pt-3">
                     <IconButton :href="`/examinations/${exam.id}`" icon="eye" label="Manage" />
                     <IconButton v-if="can.manage" icon="pencil" label="Edit" @click="openEdit(exam)" />
                     <IconButton v-if="can.manage" :icon="exam.is_active ? 'eye-slash' : 'eye'" :label="exam.is_active ? 'Hide from dropdowns' : 'Show in dropdowns'" @click="router.patch(`/examinations/${exam.id}/toggle-visibility`)" />
@@ -267,36 +267,36 @@ const submit = () => {
                 { label: 'Actions', class: 'w-24', align: 'center' },
             ]"
         >
-                    <tr v-for="exam in filteredExaminations" :key="exam.id" class="transition-colors hover:bg-brand-50/40" :class="{ 'opacity-50': !exam.is_active }">
+                    <tr v-for="exam in filteredExaminations" :key="exam.id" class="transition-colors hover:bg-info-bg/40" :class="{ 'opacity-50': !exam.is_active }">
                         <td class="px-3 py-2">
                             <div class="flex items-center gap-1.5">
-                                <Link :href="`/examinations/${exam.id}`" class="font-medium text-slate-900 hover:underline">
+                                <Link :href="`/examinations/${exam.id}`" class="font-medium text-text hover:underline">
                                     {{ exam.title }}
                                 </Link>
-                                <span v-if="!exam.is_active" class="rounded bg-slate-200 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-slate-500">Hidden</span>
+                                <span v-if="!exam.is_active" class="rounded bg-border px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-text-muted">Hidden</span>
                             </div>
-                            <p class="text-xs text-slate-500">{{ exam.type }}</p>
+                            <p class="text-xs text-text-muted">{{ exam.type }}</p>
                         </td>
                         <td class="whitespace-nowrap px-3 py-2">
                             <BaseBadge :variant="statusBadge(exam.status).variant">{{ statusBadge(exam.status).label }}</BaseBadge>
                         </td>
-                        <td class="whitespace-nowrap px-3 py-2 text-slate-600">{{ exam.exam_date }}</td>
-                        <td class="hidden whitespace-nowrap px-3 py-2 text-slate-600 xl:table-cell">
+                        <td class="whitespace-nowrap px-3 py-2 text-text-muted">{{ exam.exam_date }}</td>
+                        <td class="hidden whitespace-nowrap px-3 py-2 text-text-muted xl:table-cell">
                             <template v-if="exam.venues_count">
                                 {{ exam.venues_count }} venue{{ exam.venues_count === 1 ? '' : 's' }} ·
                                 {{ exam.rooms_count }} room{{ exam.rooms_count === 1 ? '' : 's' }}
                             </template>
-                            <span v-else class="text-slate-400">No venues yet</span>
+                            <span v-else class="text-text-muted">No venues yet</span>
                         </td>
                         <td class="hidden px-3 py-2 md:table-cell">
                             <template v-if="exam.assignments_count">
                                 <div class="flex items-center gap-2">
-                                    <div class="h-1.5 w-16 overflow-hidden rounded-full bg-slate-100">
+                                    <div class="h-1.5 w-16 overflow-hidden rounded-full bg-surface-muted">
                                         <div
                                             class="h-full rounded-full transition-all"
                                             :class="{
-                                                'bg-emerald-500': staffingVariant(exam) === 'success',
-                                                'bg-amber-500': staffingVariant(exam) === 'warning',
+                                                'bg-success': staffingVariant(exam) === 'success',
+                                                'bg-warning': staffingVariant(exam) === 'warning',
                                             }"
                                             :style="{ width: `${exam.staffing_ratio}%` }"
                                         />
@@ -306,7 +306,7 @@ const submit = () => {
                                     </BaseBadge>
                                 </div>
                             </template>
-                            <span v-else class="text-slate-400">No assignments</span>
+                            <span v-else class="text-text-muted">No assignments</span>
                         </td>
                         <td class="px-3 py-2 text-center">
                             <div class="inline-flex gap-1">
@@ -342,7 +342,7 @@ const submit = () => {
                     :error="form.errors.exam_type_id"
                 />
                 <TextInput v-model="form.exam_date" label="Examination Date" type="date" required :error="form.errors.exam_date" />
-                <p v-if="!editing" class="rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-500">
+                <p v-if="!editing" class="rounded-lg bg-surface-muted px-3 py-2 text-xs text-text-muted">
                     Venues are attached after creation, in Step 1 of the setup wizard.
                 </p>
             </form>

@@ -55,37 +55,37 @@ const totals = computed(() => props.assignments.reduce(
 
 <template>
     <BaseCard padding="none" class="p-5">
-        <h2 class="text-base font-semibold text-slate-900">Step 4 · Review Roster</h2>
-        <p class="mt-1 text-sm text-slate-500">
+        <h2 class="text-base font-semibold text-text">Step 4 · Review Roster</h2>
+        <p class="mt-1 text-sm text-text-muted">
             Read-only summary of who is assigned to this examination and their confirmation status.
         </p>
 
         <div v-if="assignments.length" class="mt-5 space-y-5">
             <!-- Overall totals -->
             <div class="grid gap-3 sm:grid-cols-4">
-                <div class="rounded-lg border border-slate-200 bg-slate-50/60 p-3">
-                    <p class="text-xs font-medium uppercase tracking-wide text-slate-400">Total Assigned</p>
-                    <p class="mt-1 text-xl font-bold text-slate-900">{{ totals.total }}</p>
+                <div class="rounded-lg border border-border bg-surface-muted/60 p-3">
+                    <p class="text-xs font-medium uppercase tracking-wide text-text-muted">Total Assigned</p>
+                    <p class="mt-1 text-xl font-bold text-text">{{ totals.total }}</p>
                 </div>
-                <div class="rounded-lg border border-emerald-200 bg-emerald-50 p-3">
-                    <p class="text-xs font-medium uppercase tracking-wide text-emerald-600">Confirmed</p>
-                    <p class="mt-1 text-xl font-bold text-emerald-700">{{ totals.confirmed }}</p>
+                <div class="rounded-lg border border-success-border bg-success-bg p-3">
+                    <p class="text-xs font-medium uppercase tracking-wide text-success-fg">Confirmed</p>
+                    <p class="mt-1 text-xl font-bold text-success-fg">{{ totals.confirmed }}</p>
                 </div>
-                <div class="rounded-lg border border-amber-200 bg-amber-50 p-3">
-                    <p class="text-xs font-medium uppercase tracking-wide text-amber-600">Pending</p>
-                    <p class="mt-1 text-xl font-bold text-amber-700">{{ totals.pending }}</p>
+                <div class="rounded-lg border border-warning-border bg-warning-bg p-3">
+                    <p class="text-xs font-medium uppercase tracking-wide text-warning-fg">Pending</p>
+                    <p class="mt-1 text-xl font-bold text-warning-fg">{{ totals.pending }}</p>
                 </div>
-                <div class="rounded-lg border border-rose-200 bg-rose-50 p-3">
-                    <p class="text-xs font-medium uppercase tracking-wide text-rose-600">Declined</p>
-                    <p class="mt-1 text-xl font-bold text-rose-700">{{ totals.declined }}</p>
+                <div class="rounded-lg border border-danger-border bg-danger-bg p-3">
+                    <p class="text-xs font-medium uppercase tracking-wide text-danger-fg">Declined</p>
+                    <p class="mt-1 text-xl font-bold text-danger-fg">{{ totals.declined }}</p>
                 </div>
             </div>
 
             <!-- Breakdown by role group -->
             <BaseTable :columns="groupColumns">
-                <tr v-for="group in groups" :key="group.label" class="transition-colors hover:bg-brand-50/40">
-                    <td class="px-3 py-2 font-medium text-slate-900">{{ group.label }}</td>
-                    <td class="px-3 py-2 text-slate-600">{{ group.total }}</td>
+                <tr v-for="group in groups" :key="group.label" class="transition-colors hover:bg-info-bg/40">
+                    <td class="px-3 py-2 font-medium text-text">{{ group.label }}</td>
+                    <td class="px-3 py-2 text-text-muted">{{ group.total }}</td>
                     <td class="px-3 py-2">
                         <BaseBadge variant="success">{{ group.confirmed }}</BaseBadge>
                     </td>
@@ -95,15 +95,15 @@ const totals = computed(() => props.assignments.reduce(
                     <td class="px-3 py-2">
                         <BaseBadge :variant="group.declined ? 'accent' : 'neutral'">{{ group.declined }}</BaseBadge>
                     </td>
-                    <td class="px-3 py-2 text-slate-600">
-                        <span :class="group.unassignedVenue ? 'text-amber-600' : 'text-slate-400'">
+                    <td class="px-3 py-2 text-text-muted">
+                        <span :class="group.unassignedVenue ? 'text-warning-fg' : 'text-text-muted'">
                             {{ group.unassignedVenue }}
                         </span>
                     </td>
                 </tr>
             </BaseTable>
 
-            <p v-if="totals.notYetAttended > 0" class="rounded-lg border border-slate-200 bg-slate-50/60 px-3 py-2 text-sm text-slate-600">
+            <p v-if="totals.notYetAttended > 0" class="rounded-lg border border-border bg-surface-muted/60 px-3 py-2 text-sm text-text-muted">
                 {{ totals.notYetAttended }} assignment{{ totals.notYetAttended === 1 ? '' : 's' }} not yet marked present on exam day.
             </p>
 

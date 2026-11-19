@@ -77,36 +77,36 @@ const submitDecline = () => {
                 <li
                     v-for="record in records"
                     :key="record.id"
-                    class="rounded-xl border bg-white p-5"
-                    :class="record.awaiting_response ? 'border-amber-300' : 'border-slate-200'"
+                    class="rounded-xl border bg-surface p-5"
+                    :class="record.awaiting_response ? 'border-warning-border' : 'border-border'"
                 >
                     <div class="flex flex-wrap items-start justify-between gap-3">
                         <div class="min-w-0">
-                            <h3 class="break-words text-base font-semibold text-slate-900">{{ record.exam_title }}</h3>
-                            <p class="mt-0.5 text-sm text-slate-500">{{ record.exam_date }}</p>
+                            <h3 class="break-words text-base font-semibold text-text">{{ record.exam_title }}</h3>
+                            <p class="mt-0.5 text-sm text-text-muted">{{ record.exam_date }}</p>
                         </div>
                         <BaseBadge :variant="record.status_variant">{{ record.status_label }}</BaseBadge>
                     </div>
 
                     <dl class="mt-4 grid gap-3 text-sm sm:grid-cols-2">
                         <div class="min-w-0">
-                            <dt class="text-xs font-medium uppercase tracking-wide text-slate-400">Role</dt>
-                            <dd class="mt-0.5 break-words text-slate-700">{{ record.role_label }}</dd>
+                            <dt class="text-xs font-medium uppercase tracking-wide text-text-muted">Role</dt>
+                            <dd class="mt-0.5 break-words text-text">{{ record.role_label }}</dd>
                         </div>
                         <div class="min-w-0">
-                            <dt class="text-xs font-medium uppercase tracking-wide text-slate-400">Venue</dt>
-                            <dd class="mt-0.5 break-words text-slate-700">{{ record.venue ?? 'To be announced' }}</dd>
+                            <dt class="text-xs font-medium uppercase tracking-wide text-text-muted">Venue</dt>
+                            <dd class="mt-0.5 break-words text-text">{{ record.venue ?? 'To be announced' }}</dd>
                         </div>
                     </dl>
 
                     <!-- Room is disclosed in person on exam day, so it is never sent to this page. -->
-                    <p class="mt-3 flex items-start gap-1.5 text-xs text-slate-400">
+                    <p class="mt-3 flex items-start gap-1.5 text-xs text-text-muted">
                         <AppIcon name="information-circle" class="mt-0.5 h-3.5 w-3.5 shrink-0" />
                         Your assigned room is given to you by the secretariat on examination day.
                     </p>
 
-                    <div v-if="record.awaiting_response" class="mt-4 border-t border-slate-100 pt-4">
-                        <p v-if="record.respond_by" class="text-sm text-amber-700">
+                    <div v-if="record.awaiting_response" class="mt-4 border-t border-border pt-4">
+                        <p v-if="record.respond_by" class="text-sm text-warning-fg">
                             Please respond by <strong>{{ record.respond_by }}</strong>.
                         </p>
                         <div class="mt-3 flex flex-wrap gap-2">
@@ -124,10 +124,10 @@ const submitDecline = () => {
                         </div>
                     </div>
 
-                    <div v-else class="mt-4 border-t border-slate-100 pt-4 text-sm text-slate-500">
+                    <div v-else class="mt-4 border-t border-border pt-4 text-sm text-text-muted">
                         <p v-if="record.responded_at">You responded on {{ record.responded_at }}.</p>
                         <p v-if="record.decline_reason" class="mt-1">
-                            <span class="font-medium text-slate-600">Reason given:</span> {{ record.decline_reason }}
+                            <span class="font-medium text-text-muted">Reason given:</span> {{ record.decline_reason }}
                         </p>
                         <p class="mt-1">
                             To change your response, please contact your Field Office.
@@ -148,7 +148,7 @@ const submitDecline = () => {
 
     <!-- Decline, with a reason -->
     <BaseModal :show="declining !== null" title="Decline this assignment" @close="declining = null">
-        <p class="text-sm leading-relaxed text-slate-600">
+        <p class="text-sm leading-relaxed text-text-muted">
             You are declining <strong>{{ declining?.exam_title }}</strong> on {{ declining?.exam_date }}.
             Your Field Office will be notified so the slot can be re-staffed.
         </p>

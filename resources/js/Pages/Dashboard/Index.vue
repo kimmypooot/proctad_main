@@ -81,10 +81,10 @@ const eligibilityPercent = computed(() => {
 
 // Static class map — Tailwind's content scanner needs literal class strings.
 const actionChipClasses = {
-    brand: 'bg-brand-50 text-brand-600',
-    emerald: 'bg-emerald-50 text-emerald-600',
-    amber: 'bg-amber-50 text-amber-600',
-    accent: 'bg-accent-50 text-accent-600',
+    brand: 'bg-info-bg text-link',
+    emerald: 'bg-success-bg text-success-fg',
+    amber: 'bg-warning-bg text-warning-fg',
+    accent: 'bg-danger-bg text-danger-fg',
 };
 const actionChip = (accent) => actionChipClasses[accent] ?? actionChipClasses.brand;
 
@@ -165,17 +165,17 @@ const applyFeedFilter = () => {
             <div class="mt-4 grid gap-4 xl:grid-cols-3">
                 <!-- Upcoming examinations with assignment-confirmation progress -->
                 <BaseCard padding="none" class="xl:col-span-2 p-5">
-                    <h3 class="text-sm font-semibold text-slate-900">Upcoming Examinations</h3>
+                    <h3 class="text-sm font-semibold text-text">Upcoming Examinations</h3>
                     <div v-if="!analytics.upcomingExaminations.length" class="mt-4">
                         <EmptyState icon="calendar" title="No upcoming examinations" description="Scheduled exams will appear here." />
                     </div>
-                    <ul v-else class="mt-3 divide-y divide-slate-100">
+                    <ul v-else class="mt-3 divide-y divide-border">
                         <li v-for="exam in analytics.upcomingExaminations" :key="exam.id" class="flex items-center justify-between gap-4 py-2.5">
                             <div class="min-w-0">
-                                <Link href="/examinations" class="truncate text-sm font-medium text-slate-900 hover:text-brand-700 hover:underline">
+                                <Link href="/examinations" class="truncate text-sm font-medium text-text hover:text-link hover:underline">
                                     {{ exam.title }}
                                 </Link>
-                                <p class="text-xs text-slate-500">{{ exam.exam_date }}</p>
+                                <p class="text-xs text-text-muted">{{ exam.exam_date }}</p>
                             </div>
                             <BaseBadge :variant="exam.assignments_confirmed === exam.assignments_total && exam.assignments_total > 0 ? 'success' : 'warning'">
                                 {{ exam.assignments_confirmed }} / {{ exam.assignments_total }} confirmed
@@ -202,7 +202,7 @@ const applyFeedFilter = () => {
             <!-- Recent registrations -->
             <BaseCard padding="none" class="mt-4 p-5">
                 <div class="flex flex-wrap items-center justify-between gap-3">
-                    <h3 class="text-sm font-semibold text-slate-900">Recent Registrations</h3>
+                    <h3 class="text-sm font-semibold text-text">Recent Registrations</h3>
                     <div v-if="analytics.fieldOffices" class="w-56">
                         <SelectInput
                             v-model="feedFieldOfficeId"
@@ -213,7 +213,7 @@ const applyFeedFilter = () => {
                         />
                     </div>
                 </div>
-                <p v-if="analytics.regionTotalThisMonth !== null" class="mt-1 text-xs text-slate-400">
+                <p v-if="analytics.regionTotalThisMonth !== null" class="mt-1 text-xs text-text-muted">
                     Region-wide, {{ analytics.regionTotalThisMonth }} member(s) registered this month.
                 </p>
 
@@ -221,8 +221,8 @@ const applyFeedFilter = () => {
                     <EmptyState icon="users" title="No registrations yet" description="New member registrations will appear here." />
                 </div>
                 <div v-else class="mt-3 overflow-x-auto">
-                    <table class="min-w-full divide-y divide-slate-100 text-sm">
-                        <thead class="text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+                    <table class="min-w-full divide-y divide-border text-sm">
+                        <thead class="text-left text-xs font-semibold uppercase tracking-wide text-text-muted">
                             <tr>
                                 <th class="py-2 pr-3 font-semibold">Member</th>
                                 <th class="hidden py-2 pr-3 font-semibold sm:table-cell">Field Office</th>
@@ -230,20 +230,20 @@ const applyFeedFilter = () => {
                                 <th class="py-2 pl-3 text-right font-semibold">Registered</th>
                             </tr>
                         </thead>
-                        <tbody class="divide-y divide-slate-100">
+                        <tbody class="divide-y divide-border">
                             <TableSkeleton v-if="feedLoading" :columns="4" />
                             <tr v-for="member in feedLoading ? [] : analytics.recentRegistrations" :key="member.id">
                                 <td class="py-2.5 pr-3">
-                                    <Link href="/members" class="font-medium text-slate-900 hover:text-brand-700 hover:underline">
+                                    <Link href="/members" class="font-medium text-text hover:text-link hover:underline">
                                         {{ member.name }}
                                     </Link>
-                                    <p class="font-mono text-xs text-brand-700">{{ member.proctad_id }}</p>
+                                    <p class="font-mono text-xs text-link">{{ member.proctad_id }}</p>
                                 </td>
-                                <td class="hidden py-2.5 pr-3 text-slate-500 sm:table-cell">{{ member.field_office }}</td>
+                                <td class="hidden py-2.5 pr-3 text-text-muted sm:table-cell">{{ member.field_office }}</td>
                                 <td class="py-2.5 pr-3">
                                     <BaseBadge :variant="member.status_variant">{{ member.status_label }}</BaseBadge>
                                 </td>
-                                <td class="py-2.5 pl-3 text-right text-xs text-slate-400">{{ member.registered_at }}</td>
+                                <td class="py-2.5 pl-3 text-right text-xs text-text-muted">{{ member.registered_at }}</td>
                             </tr>
                         </tbody>
                     </table>
@@ -252,11 +252,11 @@ const applyFeedFilter = () => {
         </template>
 
         <!-- Role-specific panel -->
-        <div class="mt-8 rounded-2xl border border-slate-200 bg-slate-50/60 p-6">
+        <div class="mt-8 rounded-2xl border border-border bg-surface-muted/60 p-6">
             <!-- Approvers: pending approvals queue -->
             <section v-if="isApprover" aria-labelledby="approvals-heading">
                 <div class="flex items-center justify-between gap-3">
-                    <h2 id="approvals-heading" class="text-lg font-semibold text-slate-900">
+                    <h2 id="approvals-heading" class="text-lg font-semibold text-text">
                         Pending Approvals
                     </h2>
                     <BaseBadge v-if="pendingApprovals?.total" variant="warning">{{ pendingApprovals.total }} waiting</BaseBadge>
@@ -269,20 +269,20 @@ const applyFeedFilter = () => {
                         :title="approvalCopy.title"
                         :description="approvalCopy.description"
                     />
-                    <ul v-else class="divide-y divide-slate-200 rounded-xl border border-slate-200 bg-white">
+                    <ul v-else class="divide-y divide-border rounded-xl border border-border bg-surface">
                         <li v-for="item in pendingApprovals.items" :key="item.id" class="flex items-center justify-between gap-4 px-4 py-3">
                             <div class="min-w-0">
-                                <p class="truncate text-sm font-medium text-slate-900">{{ item.member_name }}</p>
-                                <p class="text-xs text-slate-500">
+                                <p class="truncate text-sm font-medium text-text">{{ item.member_name }}</p>
+                                <p class="text-xs text-text-muted">
                                     {{ item.type_label }}
                                     <span v-if="item.field_office"> &middot; {{ item.field_office }}</span>
                                 </p>
                             </div>
-                            <p class="shrink-0 text-xs text-slate-400">{{ item.requested_at }}</p>
+                            <p class="shrink-0 text-xs text-text-muted">{{ item.requested_at }}</p>
                         </li>
                     </ul>
                     <div class="mt-3 text-right">
-                        <Link href="/approvals" class="text-sm font-medium text-brand-700 hover:underline">
+                        <Link href="/approvals" class="text-sm font-medium text-link hover:underline">
                             View all {{ pendingApprovals.total }} pending &rarr;
                         </Link>
                     </div>
@@ -291,7 +291,7 @@ const applyFeedFilter = () => {
 
             <!-- Admins: quick actions -->
             <section v-else-if="isAdmin" aria-labelledby="actions-heading">
-                <h2 id="actions-heading" class="text-lg font-semibold text-slate-900">
+                <h2 id="actions-heading" class="text-lg font-semibold text-text">
                     Quick Actions
                 </h2>
                 <div class="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
@@ -300,10 +300,10 @@ const applyFeedFilter = () => {
                         v-for="(action, i) in quickActions"
                         :key="action.label"
                         :href="action.href"
-                        class="group flex items-center gap-3 rounded-xl border bg-white p-4 transition-all duration-200"
+                        class="group flex items-center gap-3 rounded-xl border bg-surface p-4 transition-all duration-200"
                         :class="action.href
-                            ? 'border-slate-200 hover:-translate-y-0.5 hover:border-brand-300 hover:shadow-md'
-                            : 'cursor-not-allowed border-dashed border-slate-300 opacity-70'"
+                            ? 'border-border hover:-translate-y-0.5 hover:border-info-border hover:shadow-md'
+                            : 'cursor-not-allowed border-dashed border-border-strong opacity-70'"
                         :title="action.href ? action.label : `${action.label} — coming soon`"
                     >
                         <span
@@ -313,8 +313,8 @@ const applyFeedFilter = () => {
                             <AppIcon :name="action.icon" class="h-5 w-5" />
                         </span>
                         <div>
-                            <p class="text-sm font-semibold text-slate-700">{{ action.label }}</p>
-                            <p v-if="!action.href" class="text-xs text-slate-400">Coming soon</p>
+                            <p class="text-sm font-semibold text-text">{{ action.label }}</p>
+                            <p v-if="!action.href" class="text-xs text-text-muted">Coming soon</p>
                         </div>
                     </component>
                 </div>
@@ -322,7 +322,7 @@ const applyFeedFilter = () => {
 
             <!-- Members: personal PROCTAD summary -->
             <section v-else-if="isMember" aria-labelledby="member-heading">
-                <h2 id="member-heading" class="text-lg font-semibold text-slate-900">
+                <h2 id="member-heading" class="text-lg font-semibold text-text">
                     My PROCTAD
                 </h2>
                 <div class="mt-4">
@@ -334,25 +334,25 @@ const applyFeedFilter = () => {
                     />
                     <div v-else class="grid gap-4 lg:grid-cols-3">
                         <!-- Identity -->
-                        <Link href="/my/profile" class="flex items-center gap-4 rounded-xl border border-slate-200 bg-white p-5 transition-all duration-200 hover:-translate-y-0.5 hover:border-brand-300 hover:shadow-md">
-                            <span class="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-full bg-brand-600 text-white ring-4 ring-brand-50">
+                        <Link href="/my/profile" class="flex items-center gap-4 rounded-xl border border-border bg-surface p-5 transition-all duration-200 hover:-translate-y-0.5 hover:border-info-border hover:shadow-md">
+                            <span class="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-full bg-primary text-white ring-4 ring-info-bg">
                                 <UserAvatar :src="memberSummary.photo_url" :name="memberSummary.name">
                                     <AppIcon name="user-circle" class="h-8 w-8" />
                                 </UserAvatar>
                             </span>
                             <div class="min-w-0">
-                                <p class="truncate text-sm font-semibold text-slate-900">{{ memberSummary.name }}</p>
-                                <p class="font-mono text-xs text-slate-400">{{ memberSummary.proctad_id }}</p>
+                                <p class="truncate text-sm font-semibold text-text">{{ memberSummary.name }}</p>
+                                <p class="font-mono text-xs text-text-muted">{{ memberSummary.proctad_id }}</p>
                                 <BaseBadge class="mt-1.5" size="xs" :variant="memberSummary.status_variant">{{ memberSummary.status_label }}</BaseBadge>
                             </div>
                         </Link>
 
                         <!-- Eligibility progress -->
-                        <Link href="/my/profile" class="flex items-center gap-4 rounded-xl border border-slate-200 bg-white p-5 transition-all duration-200 hover:-translate-y-0.5 hover:border-brand-300 hover:shadow-md">
+                        <Link href="/my/profile" class="flex items-center gap-4 rounded-xl border border-border bg-surface p-5 transition-all duration-200 hover:-translate-y-0.5 hover:border-info-border hover:shadow-md">
                             <ProgressRing :percent="eligibilityPercent" />
                             <div class="min-w-0">
-                                <p class="text-xs font-medium uppercase tracking-wide text-slate-400">Eligibility Requirements</p>
-                                <p class="mt-1 text-sm font-semibold text-slate-900">
+                                <p class="text-xs font-medium uppercase tracking-wide text-text-muted">Eligibility Requirements</p>
+                                <p class="mt-1 text-sm font-semibold text-text">
                                     {{ memberSummary.requirements_complied }} / {{ memberSummary.requirements_total }} complied
                                 </p>
                             </div>
@@ -360,12 +360,12 @@ const applyFeedFilter = () => {
 
                         <!-- Latest activity -->
                         <BaseCard padding="none" class="p-5">
-                            <p class="text-xs font-medium uppercase tracking-wide text-slate-400">Latest Activity</p>
+                            <p class="text-xs font-medium uppercase tracking-wide text-text-muted">Latest Activity</p>
                             <template v-if="memberSummary.latest_certificate || memberSummary.latest_service">
                                 <Link
                                     v-if="memberSummary.latest_certificate"
                                     href="/my/certificates"
-                                    class="mt-1.5 flex items-center gap-2 text-sm text-slate-700 hover:text-brand-700 hover:underline"
+                                    class="mt-1.5 flex items-center gap-2 text-sm text-text hover:text-link hover:underline"
                                 >
                                     {{ memberSummary.latest_certificate.type_label }}
                                     <BaseBadge size="xs" :variant="memberSummary.latest_certificate.status_variant">
@@ -375,12 +375,12 @@ const applyFeedFilter = () => {
                                 <Link
                                     v-if="memberSummary.latest_service"
                                     href="/my/service-history"
-                                    class="mt-1.5 block text-xs text-slate-500 hover:text-brand-700 hover:underline"
+                                    class="mt-1.5 block text-xs text-text-muted hover:text-link hover:underline"
                                 >
                                     Served: {{ memberSummary.latest_service.title }} — {{ memberSummary.latest_service.date }}
                                 </Link>
                             </template>
-                            <p v-else class="mt-1.5 text-sm text-slate-400">No activity yet.</p>
+                            <p v-else class="mt-1.5 text-sm text-text-muted">No activity yet.</p>
                         </BaseCard>
                     </div>
                 </div>

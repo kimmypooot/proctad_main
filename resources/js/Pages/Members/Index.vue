@@ -257,30 +257,30 @@ const downloadSelectedIdCards = async () => {
                 type="button"
                 class="inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors"
                 :class="showUnregistered
-                    ? 'border-brand-300 bg-brand-100 text-brand-900'
-                    : 'border-brand-200 bg-brand-50 text-brand-800 hover:bg-brand-100'"
+                    ? 'border-info-border bg-info-bg text-link'
+                    : 'border-info-border bg-info-bg text-link hover:bg-info-bg'"
                 :aria-pressed="showUnregistered"
                 @click="toggleUnregistered"
             >
                 {{ unregistered.count }} cleared in IMIS, not registered yet
-                <span v-if="showUnregistered" class="text-brand-600">✕</span>
+                <span v-if="showUnregistered" class="text-link">✕</span>
             </button>
         </div>
 
         <BaseCard v-if="showUnregistered && unregistered.people.length" padding="sm" class="mt-3">
-            <p class="mb-3 max-w-3xl text-xs leading-relaxed text-slate-500">
+            <p class="mb-3 max-w-3xl text-xs leading-relaxed text-text-muted">
                 IMIS has given these employees the test administrator role, but they have no registry
                 record, so no PROCTAD ID and no assignments. Someone who has signed in can be registered
                 from here; the rest get an account the first time they open PROCTAD from IMIS.
             </p>
-            <ul class="divide-y divide-slate-100">
+            <ul class="divide-y divide-border">
                 <li v-for="person in unregistered.people" :key="person.key" class="flex items-center gap-3 py-2">
-                    <span class="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-brand-100 text-xs font-semibold text-brand-700">
+                    <span class="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-info-bg text-xs font-semibold text-link">
                         <UserAvatar :src="person.photo_url" :name="person.name" />
                     </span>
                     <div class="min-w-0 flex-1">
-                        <p class="truncate text-sm font-medium text-slate-900" :title="person.name">{{ person.name }}</p>
-                        <p class="truncate text-xs text-slate-500">
+                        <p class="truncate text-sm font-medium text-text" :title="person.name">{{ person.name }}</p>
+                        <p class="truncate text-xs text-text-muted">
                             {{ [person.position, person.office_label].filter(Boolean).join(' · ') || person.email }}
                         </p>
                     </div>
@@ -301,9 +301,9 @@ const downloadSelectedIdCards = async () => {
         <!-- Bulk actions -->
         <div
             v-if="selectedIds.length"
-            class="mt-4 flex items-center justify-between rounded-xl border border-brand-200 bg-brand-50 px-4 py-2.5"
+            class="mt-4 flex items-center justify-between rounded-xl border border-info-border bg-info-bg px-4 py-2.5"
         >
-            <p class="text-sm font-medium text-brand-800">{{ selectedIds.length }} member{{ selectedIds.length === 1 ? '' : 's' }} selected</p>
+            <p class="text-sm font-medium text-link">{{ selectedIds.length }} member{{ selectedIds.length === 1 ? '' : 's' }} selected</p>
             <div class="flex items-center gap-2">
                 <BaseButton variant="ghost" size="sm" @click="selectedIds = []">Clear</BaseButton>
                 <BaseButton
@@ -330,7 +330,7 @@ const downloadSelectedIdCards = async () => {
                         <th class="w-10 px-3 py-2">
                             <input
                                 type="checkbox"
-                                class="h-4 w-4 rounded border-slate-300 text-brand-600 accent-brand-600"
+                                class="h-4 w-4 rounded border-border-strong text-link accent-primary"
                                 :checked="allOnPageSelected"
                                 aria-label="Select all members on this page"
                                 @change="toggleSelectAll"
@@ -347,52 +347,52 @@ const downloadSelectedIdCards = async () => {
                     <tr
                         v-for="member in members.data"
                         :key="member.id"
-                        class="transition-colors hover:bg-brand-50/40"
-                        :class="selectedIds.includes(member.id) && 'bg-brand-50/60'"
+                        class="transition-colors hover:bg-info-bg/40"
+                        :class="selectedIds.includes(member.id) && 'bg-info-bg/60'"
                     >
                         <td class="px-3 py-2">
                             <input
                                 type="checkbox"
-                                class="h-4 w-4 rounded border-slate-300 text-brand-600 accent-brand-600"
+                                class="h-4 w-4 rounded border-border-strong text-link accent-primary"
                                 :checked="selectedIds.includes(member.id)"
                                 :aria-label="`Select ${member.name}`"
                                 @change="toggleSelected(member.id)"
                             >
                         </td>
-                        <td class="whitespace-nowrap px-3 py-2 font-mono text-xs font-semibold text-brand-700">
+                        <td class="whitespace-nowrap px-3 py-2 font-mono text-xs font-semibold text-link">
                             <button @click="viewMember(member.id)" class="hover:underline">
                                 {{ member.proctad_id }}
                             </button>
                         </td>
                         <td class="max-w-[16rem] px-3 py-2">
                             <div class="flex items-center gap-3">
-                                <span class="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-brand-100 text-xs font-semibold text-brand-700">
+                                <span class="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-info-bg text-xs font-semibold text-link">
                                     <UserAvatar :src="member.photo_url" :name="member.name" />
                                 </span>
                                 <div class="min-w-0">
-                                    <button class="block max-w-full truncate text-left font-medium text-slate-900 hover:underline" :title="member.name" @click="viewMember(member.id)">
+                                    <button class="block max-w-full truncate text-left font-medium text-text hover:underline" :title="member.name" @click="viewMember(member.id)">
                                         {{ member.name }}
                                     </button>
-                                    <p class="truncate text-xs font-normal text-slate-500" :title="member.email">{{ member.email }}</p>
-                                    <p class="truncate text-xs font-normal text-slate-400 sm:hidden">{{ placeLabel(member) }}</p>
+                                    <p class="truncate text-xs font-normal text-text-muted" :title="member.email">{{ member.email }}</p>
+                                    <p class="truncate text-xs font-normal text-text-muted sm:hidden">{{ placeLabel(member) }}</p>
                                 </div>
                             </div>
                         </td>
                         <td class="hidden max-w-[14rem] px-3 py-2 md:table-cell">
                             <BaseBadge :variant="member.is_csc ? 'brand' : 'neutral'">{{ member.is_csc ? 'CSC employee' : 'External' }}</BaseBadge>
-                            <p class="mt-1 truncate text-xs text-slate-500" :title="member.agency">{{ member.agency }}</p>
+                            <p class="mt-1 truncate text-xs text-text-muted" :title="member.agency">{{ member.agency }}</p>
                         </td>
-                        <td class="hidden max-w-[10rem] px-3 py-2 text-slate-600 sm:table-cell" :title="member.field_office?.name ?? ''">
+                        <td class="hidden max-w-[10rem] px-3 py-2 text-text-muted sm:table-cell" :title="member.field_office?.name ?? ''">
                             <p class="truncate">{{ placeLabel(member) }}</p>
-                            <p v-if="member.needs_testing_center" class="text-xs text-amber-600">Needs a testing center</p>
-                            <p v-else class="truncate text-xs text-slate-400">{{ member.field_office?.name ?? '—' }}</p>
+                            <p v-if="member.needs_testing_center" class="text-xs text-warning-fg">Needs a testing center</p>
+                            <p v-else class="truncate text-xs text-text-muted">{{ member.field_office?.name ?? '—' }}</p>
                         </td>
                         <td class="hidden px-3 py-2 xl:table-cell">
                             <template v-if="member.last_served">
-                                <p class="text-slate-700">{{ member.last_served.title }}</p>
-                                <p class="text-xs text-slate-400">{{ member.last_served.date }}</p>
+                                <p class="text-text">{{ member.last_served.title }}</p>
+                                <p class="text-xs text-text-muted">{{ member.last_served.date }}</p>
                             </template>
-                            <span v-else class="text-slate-400">—</span>
+                            <span v-else class="text-text-muted">—</span>
                         </td>
                         <td class="px-3 py-2">
                             <BaseBadge :variant="member.status_variant">{{ member.status_label }}</BaseBadge>

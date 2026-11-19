@@ -266,7 +266,7 @@ const statusOptions = [
             <button
                 type="button"
                 class="rounded px-1.5 py-0.5 font-medium transition-colors"
-                :class="level === 'offices' ? 'text-slate-900' : 'text-brand-600 hover:bg-brand-50'"
+                :class="level === 'offices' ? 'text-text' : 'text-link hover:bg-info-bg'"
                 :disabled="scope.field_office_scoped && level === 'centers'"
                 @click="goToOffices"
             >
@@ -274,11 +274,11 @@ const statusOptions = [
             </button>
 
             <template v-if="!scope.field_office_scoped && currentOffice">
-                <AppIcon name="chevron-right" class="h-3.5 w-3.5 text-slate-300" />
+                <AppIcon name="chevron-right" class="h-3.5 w-3.5 text-border-strong" />
                 <button
                     type="button"
                     class="rounded px-1.5 py-0.5 font-medium transition-colors"
-                    :class="level === 'centers' ? 'text-slate-900' : 'text-brand-600 hover:bg-brand-50'"
+                    :class="level === 'centers' ? 'text-text' : 'text-link hover:bg-info-bg'"
                     @click="goToCenters"
                 >
                     {{ currentOffice.name }}
@@ -286,8 +286,8 @@ const statusOptions = [
             </template>
 
             <template v-if="currentCenter">
-                <AppIcon name="chevron-right" class="h-3.5 w-3.5 text-slate-300" />
-                <span class="px-1.5 py-0.5 font-medium text-slate-900">{{ currentCenter.name }}</span>
+                <AppIcon name="chevron-right" class="h-3.5 w-3.5 text-border-strong" />
+                <span class="px-1.5 py-0.5 font-medium text-text">{{ currentCenter.name }}</span>
             </template>
         </nav>
 
@@ -301,7 +301,7 @@ const statusOptions = [
                         :key="opt.value"
                         type="button"
                         class="rounded-full px-3 py-1.5 text-xs font-semibold transition-colors"
-                        :class="statusFilter === opt.value ? 'bg-brand-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'"
+                        :class="statusFilter === opt.value ? 'bg-primary text-white' : 'bg-surface-muted text-text-muted hover:bg-border'"
                         @click="statusFilter = opt.value"
                     >
                         {{ opt.label }}
@@ -335,17 +335,17 @@ const statusOptions = [
                 v-for="office in visibleOffices"
                 :key="office.id"
                 type="button"
-                class="flex w-full items-center gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 text-left transition-colors hover:border-brand-300 hover:bg-brand-50/40"
+                class="flex w-full items-center gap-3 rounded-xl border border-border bg-surface px-4 py-3 text-left transition-colors hover:border-info-border hover:bg-info-bg/40"
                 @click="openOffice(office)"
             >
-                <AppIcon name="building-library" class="h-5 w-5 shrink-0 text-slate-400" />
+                <AppIcon name="building-library" class="h-5 w-5 shrink-0 text-text-muted" />
                 <div class="min-w-0 flex-1">
-                    <p class="flex items-center gap-2 font-medium text-slate-900">
+                    <p class="flex items-center gap-2 font-medium text-text">
                         {{ office.name }}
-                        <span class="font-mono text-xs font-semibold text-brand-700">{{ office.code }}</span>
+                        <span class="font-mono text-xs font-semibold text-link">{{ office.code }}</span>
                         <BaseBadge v-if="!office.is_active" variant="neutral">Hidden</BaseBadge>
                     </p>
-                    <p class="text-xs text-slate-500">
+                    <p class="text-xs text-text-muted">
                         {{ office.testing_centers_count }} testing center{{ office.testing_centers_count === 1 ? '' : 's' }}
                         · {{ office.members_count }} member{{ office.members_count === 1 ? '' : 's' }}
                         · {{ office.users_count }} staff
@@ -355,7 +355,7 @@ const statusOptions = [
                     <IconButton icon-only icon="pencil" label="Edit" @click.stop="openOfficeEdit(office)" />
                     <IconButton icon-only icon="trash" label="Remove" variant="danger" @click.stop="deleting = { type: 'office', item: office }" />
                 </template>
-                <AppIcon name="chevron-right" class="h-4 w-4 shrink-0 text-slate-300" />
+                <AppIcon name="chevron-right" class="h-4 w-4 shrink-0 text-border-strong" />
             </button>
             <EmptyState
                 v-if="!visibleOffices.length"
@@ -370,24 +370,24 @@ const statusOptions = [
                 v-for="center in visibleCenters"
                 :key="center.id"
                 type="button"
-                class="flex w-full items-center gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 text-left transition-colors hover:border-brand-300 hover:bg-brand-50/40"
+                class="flex w-full items-center gap-3 rounded-xl border border-border bg-surface px-4 py-3 text-left transition-colors hover:border-info-border hover:bg-info-bg/40"
                 @click="openCenter(center)"
             >
-                <AppIcon name="map-pin" class="h-5 w-5 shrink-0 text-slate-400" />
+                <AppIcon name="map-pin" class="h-5 w-5 shrink-0 text-text-muted" />
                 <div class="min-w-0 flex-1">
-                    <p class="flex items-center gap-2 font-medium text-slate-900">
+                    <p class="flex items-center gap-2 font-medium text-text">
                         {{ center.name }}
                         <BaseBadge v-if="center.field_office_ids.length > 1" variant="brand">Shared · {{ center.field_office_ids.length }} offices</BaseBadge>
                         <BaseBadge v-if="!center.is_active" variant="neutral">Inactive</BaseBadge>
                     </p>
-                    <p class="text-xs text-slate-500">
+                    <p class="text-xs text-text-muted">
                         {{ center.schools_count }} school{{ center.schools_count === 1 ? '' : 's' }}
                         · {{ center.users_count }} staff
                         <!-- Only ambiguous where a center is shared; showing it
                              there answers "who gets our new registrants?" -->
                         <template v-if="center.field_office_ids.length > 1">
                             · Administered by
-                            <span class="font-medium text-slate-700">{{ administeringOfficeName(center) ?? 'not set' }}</span>
+                            <span class="font-medium text-text">{{ administeringOfficeName(center) ?? 'not set' }}</span>
                         </template>
                     </p>
                 </div>
@@ -400,7 +400,7 @@ const statusOptions = [
                     <IconButton icon-only icon="pencil" label="Edit" @click.stop="openCenterEdit(center)" />
                     <IconButton icon-only icon="trash" label="Remove" variant="danger" @click.stop="deleting = { type: 'center', item: center }" />
                 </template>
-                <AppIcon name="chevron-right" class="h-4 w-4 shrink-0 text-slate-300" />
+                <AppIcon name="chevron-right" class="h-4 w-4 shrink-0 text-border-strong" />
             </button>
             <EmptyState
                 v-if="!visibleCenters.length"
@@ -414,15 +414,15 @@ const statusOptions = [
             <div
                 v-for="school in visibleSchools"
                 :key="school.id"
-                class="flex items-center gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3"
+                class="flex items-center gap-3 rounded-xl border border-border bg-surface px-4 py-3"
             >
-                <AppIcon name="building-office" class="h-5 w-5 shrink-0 text-slate-400" />
+                <AppIcon name="building-office" class="h-5 w-5 shrink-0 text-text-muted" />
                 <div class="min-w-0 flex-1">
-                    <p class="flex items-center gap-2 font-medium text-slate-900">
+                    <p class="flex items-center gap-2 font-medium text-text">
                         {{ school.name }}
                         <BaseBadge v-if="!school.is_active" variant="neutral">Inactive</BaseBadge>
                     </p>
-                    <p class="text-xs text-slate-500">
+                    <p class="text-xs text-text-muted">
                         {{ school.venues_count }} exam{{ school.venues_count === 1 ? '' : 's' }}
                         <template v-if="school.contact_person"> · {{ school.contact_person }}</template>
                     </p>
@@ -458,8 +458,8 @@ const statusOptions = [
         <!-- Testing Center modal -->
         <BaseModal :show="showCenterForm" :title="centerForm.id ? 'Edit Testing Center' : 'Add Testing Center'" @close="showCenterForm = false">
             <form id="center-form" class="space-y-4" novalidate @submit.prevent="submitCenter">
-                <p class="text-xs text-slate-500">
-                    Field Office: <span class="font-medium text-slate-700">{{ currentOffice?.name }}</span>
+                <p class="text-xs text-text-muted">
+                    Field Office: <span class="font-medium text-text">{{ currentOffice?.name }}</span>
                 </p>
 
                 <!-- Add mode: link an existing center or create a new one -->
@@ -469,7 +469,7 @@ const statusOptions = [
                         :key="opt.value"
                         type="button"
                         class="rounded-full px-3 py-1.5 text-xs font-semibold transition-colors"
-                        :class="centerMode === opt.value ? 'bg-brand-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'"
+                        :class="centerMode === opt.value ? 'bg-primary text-white' : 'bg-surface-muted text-text-muted hover:bg-border'"
                         @click="centerMode = opt.value"
                     >
                         {{ opt.label }}
@@ -484,7 +484,7 @@ const statusOptions = [
                         :options="linkableCenters.map((c) => ({ value: c.id, label: c.name }))"
                         :error="centerForm.errors.testing_center_id"
                     />
-                    <p class="-mt-2 text-xs text-slate-500">
+                    <p class="-mt-2 text-xs text-text-muted">
                         Links a testing center another office already created (e.g. sharing Tacloban City) to
                         <span class="font-medium">{{ currentOffice?.name }}</span>. Its schools are shared.
                     </p>
@@ -505,8 +505,8 @@ const statusOptions = [
         <!-- Administering office modal -->
         <BaseModal :show="showAdminOfficeForm" title="Change Administering Office" @close="showAdminOfficeForm = false">
             <form id="admin-office-form" class="space-y-4" novalidate @submit.prevent="submitAdminOffice">
-                <p class="text-xs text-slate-500">
-                    Testing Center: <span class="font-medium text-slate-700">{{ adminOfficeCenter?.name }}</span>
+                <p class="text-xs text-text-muted">
+                    Testing Center: <span class="font-medium text-text">{{ adminOfficeCenter?.name }}</span>
                 </p>
 
                 <SelectInput
@@ -517,7 +517,7 @@ const statusOptions = [
                     :error="adminOfficeForm.errors.field_office_id"
                 />
 
-                <div class="flex gap-2.5 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+                <div class="flex gap-2.5 rounded-lg border border-warning-border bg-warning-bg px-4 py-3 text-sm text-warning-fg">
                     <AppIcon name="information-circle" class="mt-0.5 h-4 w-4 shrink-0" />
                     <p>
                         Test administrators belong to a testing center, not a field office, so this decides whose
@@ -539,8 +539,8 @@ const statusOptions = [
         <!-- School modal -->
         <BaseModal :show="showSchoolForm" :title="schoolForm.id ? 'Edit School' : 'Add School'" @close="showSchoolForm = false">
             <form id="school-form" class="space-y-4" novalidate @submit.prevent="submitSchool">
-                <p class="text-xs text-slate-500">
-                    Testing Center: <span class="font-medium text-slate-700">{{ currentCenter?.name }}</span>
+                <p class="text-xs text-text-muted">
+                    Testing Center: <span class="font-medium text-text">{{ currentCenter?.name }}</span>
                 </p>
                 <TextInput v-model="schoolForm.name" label="School Name" required :error="schoolForm.errors.name" placeholder="e.g. Leyte National High School" />
                 <TextInput v-model="schoolForm.contact_person" label="Contact Person" optional :error="schoolForm.errors.contact_person" />
@@ -558,12 +558,12 @@ const statusOptions = [
 
         <!-- Delete confirm -->
         <BaseModal :show="!!deleting" :title="deleteTitle" @close="deleting = null">
-            <p class="text-sm leading-relaxed text-slate-600">
+            <p class="text-sm leading-relaxed text-text-muted">
                 Remove <strong>{{ deleting?.item.name }}</strong>?
             </p>
             <p
                 v-if="deleting?.type === 'office' && deleteBlocked"
-                class="mt-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-800"
+                class="mt-3 rounded-lg border border-warning-border bg-warning-bg px-3 py-2 text-sm text-warning-fg"
             >
                 This field office still anchors
                 <strong>{{ deleting.item.users_count }}</strong> user{{ deleting.item.users_count === 1 ? '' : 's' }} and
@@ -572,21 +572,21 @@ const statusOptions = [
             </p>
             <p
                 v-else-if="deleting?.type === 'center' && deleteBlocked"
-                class="mt-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-800"
+                class="mt-3 rounded-lg border border-warning-border bg-warning-bg px-3 py-2 text-sm text-warning-fg"
             >
                 This testing center still has <strong>{{ deleting.item.schools_count }}</strong> school{{ deleting.item.schools_count === 1 ? '' : 's' }}.
                 Reassign or remove those schools first.
             </p>
             <p
                 v-else-if="deleting?.type === 'center' && deleting?.item.field_office_ids.length > 1"
-                class="mt-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-800"
+                class="mt-3 rounded-lg border border-warning-border bg-warning-bg px-3 py-2 text-sm text-warning-fg"
             >
                 This testing center is shared by <strong>{{ deleting.item.field_office_ids.length }}</strong> field offices.
                 Deleting it removes it for all of them.
             </p>
             <p
                 v-else-if="deleting?.type === 'school' && deleting?.item.venues_count"
-                class="mt-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-800"
+                class="mt-3 rounded-lg border border-warning-border bg-warning-bg px-3 py-2 text-sm text-warning-fg"
             >
                 This school is used as a venue in <strong>{{ deleting.item.venues_count }}</strong> examination{{ deleting.item.venues_count === 1 ? '' : 's' }}.
                 Removing it also removes those venue links and any rooms configured under them.

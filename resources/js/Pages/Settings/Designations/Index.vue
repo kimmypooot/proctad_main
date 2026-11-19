@@ -160,13 +160,13 @@ const confirmDeleteCommittee = () => router.delete(`/designation-categories/${de
         </DashboardPageHeader>
 
         <BaseCard padding="sm" class="mt-6">
-            <p class="text-sm leading-relaxed text-slate-600">
+            <p class="text-sm leading-relaxed text-text-muted">
                 This is where a designation's honorarium is set, and the rate here is the one the
                 payroll reports use. Switching a designation off removes it from assignment lists
                 without touching a single existing assignment, and its rate is kept for when it
                 comes back.
             </p>
-            <p class="mt-2 text-sm leading-relaxed text-slate-600">
+            <p class="mt-2 text-sm leading-relaxed text-text-muted">
                 Built-in designations can be renamed, moved and switched off, but not deleted — the
                 payroll workbook and the evaluation form each name specific ones. Designations you
                 add yourself are fully removable while nothing uses them, and appear in the per-room
@@ -175,26 +175,26 @@ const confirmDeleteCommittee = () => router.delete(`/designation-categories/${de
         </BaseCard>
 
         <!-- Tabs -->
-        <div class="mt-6 flex gap-1 border-b border-slate-200">
+        <div class="mt-6 flex gap-1 border-b border-border">
             <button
                 v-for="tab in sections"
                 :key="tab.value"
                 type="button"
                 class="-mb-px border-b-2 px-4 py-2 text-sm font-medium transition-colors"
                 :class="tab.value === activeTab
-                    ? 'border-brand-600 text-brand-700'
-                    : 'border-transparent text-slate-500 hover:border-slate-300 hover:text-slate-700'"
+                    ? 'border-primary text-link'
+                    : 'border-transparent text-text-muted hover:border-border-strong hover:text-text'"
                 @click="activeTab = tab.value"
             >
                 {{ tab.name }}
             </button>
         </div>
 
-        <p class="mt-3 text-sm text-slate-500">{{ section?.description }}</p>
+        <p class="mt-3 text-sm text-text-muted">{{ section?.description }}</p>
 
         <div v-for="category in section?.categories ?? []" :key="category.id" class="mt-6">
             <div class="flex flex-wrap items-center gap-2">
-                <h3 class="text-xs font-semibold uppercase tracking-wide text-slate-500">{{ category.label }}</h3>
+                <h3 class="text-xs font-semibold uppercase tracking-wide text-text-muted">{{ category.label }}</h3>
                 <BaseBadge v-if="!category.is_builtin" variant="neutral">Custom</BaseBadge>
             </div>
 
@@ -220,12 +220,12 @@ const confirmDeleteCommittee = () => router.delete(`/designation-categories/${de
                 <tr
                     v-for="item in category.designations"
                     :key="item.id"
-                    class="transition-colors hover:bg-brand-50/40"
+                    class="transition-colors hover:bg-info-bg/40"
                     :class="{ 'opacity-60': !item.is_active }"
                 >
                     <td class="px-3 py-2">
                         <div class="flex flex-wrap items-center gap-2">
-                            <span class="font-medium text-slate-900">{{ item.label }}</span>
+                            <span class="font-medium text-text">{{ item.label }}</span>
                             <BaseBadge v-if="!item.is_builtin" variant="neutral">Custom</BaseBadge>
                             <BaseBadge v-if="item.rooms_per_slot === 1" variant="brand">
                                 Room grid · 1 per room
@@ -239,11 +239,11 @@ const confirmDeleteCommittee = () => router.delete(`/designation-categories/${de
                     </td>
                     <td
                         class="px-3 py-2 text-right tabular-nums"
-                        :class="item.rate_configured ? 'text-slate-800' : 'text-slate-400'"
+                        :class="item.rate_configured ? 'text-text' : 'text-text-muted'"
                     >
                         {{ item.rate_configured ? peso(item.amount) : 'Not set' }}
                     </td>
-                    <td class="hidden px-3 py-2 text-center text-slate-500 md:table-cell">{{ item.usage_count }}</td>
+                    <td class="hidden px-3 py-2 text-center text-text-muted md:table-cell">{{ item.usage_count }}</td>
                     <td class="px-3 py-2 text-center">
                         <BaseBadge :variant="item.is_active ? 'success' : 'neutral'">
                             {{ item.is_active ? 'In use' : 'Not in use' }}
@@ -270,12 +270,12 @@ const confirmDeleteCommittee = () => router.delete(`/designation-categories/${de
                 <TextInput v-model="addForm.label" label="Name" required :error="addForm.errors.label" />
 
                 <div>
-                    <label class="mb-1 block text-sm font-medium text-slate-700">
-                        Committee <span class="text-rose-600">*</span>
+                    <label class="mb-1 block text-sm font-medium text-text">
+                        Committee <span class="text-danger-fg">*</span>
                     </label>
                     <select
                         v-model="addForm.designation_category_id"
-                        class="w-full rounded-lg border-slate-300 text-sm shadow-sm focus:border-brand-500 focus:ring-brand-500"
+                        class="w-full rounded-lg border-border-strong text-sm shadow-sm focus:border-primary focus:ring-focus-ring"
                         required
                         @change="onCommitteePicked($event.target.value)"
                     >
@@ -286,10 +286,10 @@ const confirmDeleteCommittee = () => router.delete(`/designation-categories/${de
                             </option>
                         </optgroup>
                     </select>
-                    <p class="mt-1 text-xs text-slate-500">
+                    <p class="mt-1 text-xs text-text-muted">
                         The committee decides which list the designation joins.
                     </p>
-                    <p v-if="addForm.errors.designation_category_id" class="mt-1 text-xs text-rose-600">
+                    <p v-if="addForm.errors.designation_category_id" class="mt-1 text-xs text-danger-fg">
                         {{ addForm.errors.designation_category_id }}
                     </p>
                 </div>
@@ -315,7 +315,7 @@ const confirmDeleteCommittee = () => router.delete(`/designation-categories/${de
                     hint="Leave blank if this duty is not staffed per room. 1 means one per room; 5 means one per group of five, editable on the group's first room."
                 />
 
-                <p class="rounded-lg bg-slate-50 p-3 text-xs text-slate-500">
+                <p class="rounded-lg bg-surface-muted p-3 text-xs text-text-muted">
                     Give it a rooms-covered value and it is staffed in the per-room grid alongside
                     the built-in duties. Its honorarium appears on the payroll either way.
                 </p>
@@ -371,12 +371,12 @@ const confirmDeleteCommittee = () => router.delete(`/designation-categories/${de
 
                 <CheckboxInput v-model="editForm.is_active">
                     In use
-                    <span class="text-xs text-slate-400">— uncheck to stop it being offered for new assignments</span>
+                    <span class="text-xs text-text-muted">— uncheck to stop it being offered for new assignments</span>
                 </CheckboxInput>
 
                 <p
                     v-if="!editForm.is_active && editing?.usage_count"
-                    class="rounded-lg bg-amber-50 p-3 text-xs text-amber-800"
+                    class="rounded-lg bg-warning-bg p-3 text-xs text-warning-fg"
                 >
                     {{ editing.usage_count }}
                     {{ editing.usage_count === 1 ? 'record uses' : 'records use' }}
@@ -400,14 +400,14 @@ const confirmDeleteCommittee = () => router.delete(`/designation-categories/${de
 
         <!-- Delete -->
         <BaseModal :show="!!deleting" title="Delete designation" @close="deleting = null">
-            <div v-if="deleteBlocked" class="rounded-lg bg-rose-50 p-3 text-sm text-rose-800">
+            <div v-if="deleteBlocked" class="rounded-lg bg-danger-bg p-3 text-sm text-danger-fg">
                 <strong>{{ deleting?.label }}</strong> is used by {{ deleting?.usage_count }}
                 {{ deleting?.usage_count === 1 ? 'record' : 'records' }} and cannot be deleted.
                 Switch it off instead so those records keep their meaning.
             </div>
 
             <form v-else id="designation-delete" novalidate @submit.prevent="submitDelete">
-                <p class="text-sm leading-relaxed text-slate-600">
+                <p class="text-sm leading-relaxed text-text-muted">
                     This permanently removes <strong>{{ deleting?.label }}</strong> and its rate.
                     Nothing currently uses it. This cannot be undone.
                 </p>
@@ -440,20 +440,20 @@ const confirmDeleteCommittee = () => router.delete(`/designation-categories/${de
         <!-- Committees -->
         <BaseModal :show="showCommittees" title="Committees" @close="showCommittees = false">
             <div class="space-y-4">
-                <p class="text-sm text-slate-600">
+                <p class="text-sm text-text-muted">
                     Committees group the designations in <strong>{{ section?.name }}</strong>.
                     Built-in ones can be renamed but not removed.
                 </p>
 
-                <ul class="divide-y divide-slate-100 rounded-lg border border-slate-200">
+                <ul class="divide-y divide-border rounded-lg border border-border">
                     <li
                         v-for="category in section?.categories ?? []"
                         :key="category.id"
                         class="flex items-center justify-between gap-2 px-3 py-2"
                     >
                         <div class="min-w-0">
-                            <p class="truncate text-sm text-slate-800">{{ category.label }}</p>
-                            <p class="text-xs text-slate-400">
+                            <p class="truncate text-sm text-text">{{ category.label }}</p>
+                            <p class="text-xs text-text-muted">
                                 {{ category.designation_count }}
                                 {{ category.designation_count === 1 ? 'designation' : 'designations' }}
                             </p>
@@ -470,7 +470,7 @@ const confirmDeleteCommittee = () => router.delete(`/designation-categories/${de
                     </li>
                 </ul>
 
-                <form class="space-y-2 border-t border-slate-100 pt-4" novalidate @submit.prevent="submitCommittee">
+                <form class="space-y-2 border-t border-border pt-4" novalidate @submit.prevent="submitCommittee">
                     <TextInput
                         v-model="committeeForm.label"
                         :label="editingCommittee ? `Rename “${editingCommittee.label}”` : 'New committee'"
@@ -499,12 +499,12 @@ const confirmDeleteCommittee = () => router.delete(`/designation-categories/${de
         </BaseModal>
 
         <BaseModal :show="!!deletingCommittee" title="Delete committee" @close="deletingCommittee = null">
-            <p class="text-sm leading-relaxed text-slate-600">
+            <p class="text-sm leading-relaxed text-text-muted">
                 Delete <strong>{{ deletingCommittee?.label }}</strong>?
             </p>
             <p
                 v-if="deletingCommittee?.designation_count"
-                class="mt-3 rounded-lg bg-rose-50 p-3 text-xs text-rose-800"
+                class="mt-3 rounded-lg bg-danger-bg p-3 text-xs text-danger-fg"
             >
                 It still holds {{ deletingCommittee.designation_count }}
                 {{ deletingCommittee.designation_count === 1 ? 'designation' : 'designations' }}.

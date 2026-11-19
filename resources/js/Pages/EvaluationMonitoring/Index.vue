@@ -119,18 +119,18 @@ watch([examinationId, fieldOfficeId, role, status], applyFilters);
                 { label: 'Action' },
             ]"
         >
-                    <tr v-for="assignment in assignments.data" :key="assignment.id" class="transition-colors hover:bg-brand-50/40">
+                    <tr v-for="assignment in assignments.data" :key="assignment.id" class="transition-colors hover:bg-info-bg/40">
                         <td class="px-3 py-2">
-                            <p class="font-medium text-slate-900">{{ assignment.member.name }}</p>
-                            <p class="font-mono text-xs text-brand-700">{{ assignment.member.proctad_id }}</p>
+                            <p class="font-medium text-text">{{ assignment.member.name }}</p>
+                            <p class="font-mono text-xs text-link">{{ assignment.member.proctad_id }}</p>
                         </td>
-                        <td class="hidden px-3 py-2 text-slate-600 sm:table-cell">{{ assignment.field_office?.name ?? '—' }}</td>
-                        <td class="px-3 py-2 text-slate-600">{{ assignment.role_label }}</td>
-                        <td class="hidden px-3 py-2 text-slate-600 md:table-cell">
+                        <td class="hidden px-3 py-2 text-text-muted sm:table-cell">{{ assignment.field_office?.name ?? '—' }}</td>
+                        <td class="px-3 py-2 text-text-muted">{{ assignment.role_label }}</td>
+                        <td class="hidden px-3 py-2 text-text-muted md:table-cell">
                             <template v-if="assignment.venue">
                                 {{ assignment.venue }}<span v-if="assignment.room"> — {{ assignment.room }}</span>
                             </template>
-                            <span v-else class="text-slate-400">—</span>
+                            <span v-else class="text-text-muted">—</span>
                         </td>
                         <td class="px-3 py-2">
                             <BaseBadge :variant="assignment.has_submitted ? 'success' : 'warning'">
@@ -141,11 +141,11 @@ watch([examinationId, fieldOfficeId, role, status], applyFilters);
                             <Link
                                 v-if="assignment.has_submitted"
                                 :href="`/evaluation-monitoring/${assignment.evaluation_id}`"
-                                class="text-sm font-medium text-brand-700 hover:underline"
+                                class="text-sm font-medium text-link hover:underline"
                             >
                                 View
                             </Link>
-                            <span v-else class="text-slate-300">—</span>
+                            <span v-else class="text-border-strong">—</span>
                         </td>
                     </tr>
         </BaseTable>

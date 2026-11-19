@@ -36,11 +36,11 @@ const groups = computed(() => {
 
 /** Tone → icon chip. Written out rather than interpolated so Tailwind keeps the classes. */
 const toneClasses = {
-    brand: 'bg-brand-50 text-brand-600',
-    accent: 'bg-accent-50 text-accent-600',
-    amber: 'bg-amber-50 text-amber-600',
-    emerald: 'bg-emerald-50 text-emerald-600',
-    slate: 'bg-slate-100 text-slate-500',
+    brand: 'bg-info-bg text-link',
+    accent: 'bg-danger-bg text-danger-fg',
+    amber: 'bg-warning-bg text-warning-fg',
+    emerald: 'bg-success-bg text-success-fg',
+    slate: 'bg-surface-muted text-text-muted',
 };
 
 const setFilter = (value) => router.get('/notifications', value === 'all' ? {} : { filter: value }, {
@@ -104,7 +104,7 @@ const markAllRead = () => router.post('/notifications/read-all', {}, {
                 :key="option.value"
                 type="button"
                 class="rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors"
-                :class="filter === option.value ? 'bg-brand-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'"
+                :class="filter === option.value ? 'bg-primary text-white' : 'bg-surface-muted text-text-muted hover:bg-border'"
                 @click="setFilter(option.value)"
             >
                 {{ option.label }} ({{ option.count }})
@@ -113,10 +113,10 @@ const markAllRead = () => router.post('/notifications/read-all', {}, {
 
         <div v-if="notifications.data.length" class="mt-6 space-y-6">
             <section v-for="group in groups" :key="group.label">
-                <h2 class="px-1 text-xs font-semibold uppercase tracking-widest text-slate-400">{{ group.label }}</h2>
+                <h2 class="px-1 text-xs font-semibold uppercase tracking-widest text-text-muted">{{ group.label }}</h2>
 
-                <ul class="mt-2 overflow-hidden rounded-xl border border-slate-200 bg-white">
-                    <li v-for="notification in group.items" :key="notification.id" class="border-b border-slate-100 last:border-0">
+                <ul class="mt-2 overflow-hidden rounded-xl border border-border bg-surface">
+                    <li v-for="notification in group.items" :key="notification.id" class="border-b border-border last:border-0">
                         <!--
                             The whole row is the target: these are read-and-go
                             items, and a small "view" link would be a needlessly
@@ -124,8 +124,8 @@ const markAllRead = () => router.post('/notifications/read-all', {}, {
                         -->
                         <button
                             type="button"
-                            class="flex w-full items-start gap-3 px-4 py-3.5 text-left transition-colors hover:bg-brand-50/40 focus:bg-brand-50/40 focus:outline-none sm:gap-4 sm:px-5"
-                            :class="!notification.read_at && 'bg-brand-50/50'"
+                            class="flex w-full items-start gap-3 px-4 py-3.5 text-left transition-colors hover:bg-info-bg/40 focus:bg-info-bg/40 focus:outline-none sm:gap-4 sm:px-5"
+                            :class="!notification.read_at && 'bg-info-bg/50'"
                             @click="open(notification)"
                         >
                             <span
@@ -137,20 +137,20 @@ const markAllRead = () => router.post('/notifications/read-all', {}, {
 
                             <div class="min-w-0 flex-1">
                                 <div class="flex items-start justify-between gap-3">
-                                    <p class="text-sm text-slate-900" :class="notification.read_at ? 'font-medium' : 'font-semibold'">
+                                    <p class="text-sm text-text" :class="notification.read_at ? 'font-medium' : 'font-semibold'">
                                         {{ notification.title }}
                                     </p>
                                     <!-- Unread marker: a dot, so the row's own text stays the content. -->
                                     <span
                                         v-if="!notification.read_at"
-                                        class="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-brand-600"
+                                        class="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-primary"
                                         aria-hidden="true"
                                     />
                                 </div>
-                                <p class="mt-0.5 text-sm leading-relaxed text-slate-600">{{ notification.body }}</p>
-                                <p class="mt-1.5 flex flex-wrap items-center gap-x-2 text-xs text-slate-400">
+                                <p class="mt-0.5 text-sm leading-relaxed text-text-muted">{{ notification.body }}</p>
+                                <p class="mt-1.5 flex flex-wrap items-center gap-x-2 text-xs text-text-muted">
                                     <span :title="notification.created_at_full">{{ notification.created_at }}</span>
-                                    <span v-if="!notification.read_at" class="font-semibold text-brand-600">Unread</span>
+                                    <span v-if="!notification.read_at" class="font-semibold text-link">Unread</span>
                                     <span v-if="notification.url" class="inline-flex items-center gap-0.5">
                                         <AppIcon name="arrow-right" class="h-3 w-3" />Open
                                     </span>

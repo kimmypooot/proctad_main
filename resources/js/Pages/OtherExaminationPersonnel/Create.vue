@@ -46,7 +46,7 @@ const submit = () => form.post('/other-examination-personnel');
                 subtitle="A permanent OEP ID is generated automatically for coordinators, inspectors, PNP officers, and other support staff."
             />
 
-            <form class="mt-6 rounded-xl border border-slate-200 bg-white p-6" novalidate @submit.prevent="submit">
+            <form class="mt-6 rounded-xl border border-border bg-surface p-6" novalidate @submit.prevent="submit">
                 <FormErrorSummary :errors="form.errors" :labels="oepFieldLabels" class="mb-5" />
                 <OtherExaminationPersonnelForm
                     :form="form"

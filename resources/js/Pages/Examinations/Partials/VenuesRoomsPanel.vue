@@ -49,10 +49,10 @@ const progressVariant = (venue) => {
     return 'accent';
 };
 const progressBarClass = (venue) => ({
-    neutral: 'bg-slate-300',
-    success: 'bg-emerald-500',
-    warning: 'bg-amber-500',
-    accent: 'bg-accent-500',
+    neutral: 'bg-border-strong',
+    success: 'bg-success',
+    warning: 'bg-warning',
+    accent: 'bg-danger',
 }[progressVariant(venue)]);
 
 /* --- Remove venue --- */
@@ -108,8 +108,8 @@ const groupOepAssignments = (assignments) => {
         <BaseCard padding="none" class="p-5">
             <div class="flex flex-wrap items-start justify-between gap-3">
                 <div>
-                    <h2 class="text-base font-semibold text-slate-900">Step 1 · Schools & Rooms</h2>
-                    <p class="mt-1 text-sm text-slate-500">
+                    <h2 class="text-base font-semibold text-text">Step 1 · Schools & Rooms</h2>
+                    <p class="mt-1 text-sm text-text-muted">
                         Attach the schools serving as testing venues for this examination, then manage each
                         school's rooms and staffing from its own workspace.
                     </p>
@@ -133,13 +133,13 @@ const groupOepAssignments = (assignments) => {
             <BaseCard v-for="venue in venues" :key="venue.id" padding="none" class="flex flex-col p-5">
                 <div class="flex items-start justify-between gap-2">
                     <div class="min-w-0">
-                        <p class="truncate font-semibold text-slate-900">{{ venue.school_name }}</p>
-                        <p v-if="venue.municipality" class="text-xs text-slate-400">{{ venue.municipality }}</p>
+                        <p class="truncate font-semibold text-text">{{ venue.school_name }}</p>
+                        <p v-if="venue.municipality" class="text-xs text-text-muted">{{ venue.municipality }}</p>
                     </div>
                     <IconButton icon="trash" label="Remove School" variant="danger" class="shrink-0" @click="removingVenue = venue" />
                 </div>
 
-                <div class="mt-3 flex items-center gap-3 text-xs text-slate-500">
+                <div class="mt-3 flex items-center gap-3 text-xs text-text-muted">
                     <template v-if="venue.rooms_count">
                         <span>{{ venue.rooms_count }} room{{ venue.rooms_count === 1 ? '' : 's' }}</span>
                         <span>· {{ venue.total_capacity }} seats</span>
@@ -152,10 +152,10 @@ const groupOepAssignments = (assignments) => {
 
                 <div class="mt-3">
                     <div class="flex items-center justify-between text-xs">
-                        <span class="font-medium text-slate-500">Staffing</span>
-                        <span class="text-slate-400">{{ venue.staffing.assigned_total }} / {{ venue.staffing.required_total }}</span>
+                        <span class="font-medium text-text-muted">Staffing</span>
+                        <span class="text-text-muted">{{ venue.staffing.assigned_total }} / {{ venue.staffing.required_total }}</span>
                     </div>
-                    <div class="mt-1 h-1.5 overflow-hidden rounded-full bg-slate-100">
+                    <div class="mt-1 h-1.5 overflow-hidden rounded-full bg-surface-muted">
                         <div
                             class="h-full rounded-full transition-all"
                             :class="progressBarClass(venue)"
@@ -170,16 +170,16 @@ const groupOepAssignments = (assignments) => {
                     <BaseBadge :variant="progressVariant(venue)" size="xs">{{ venue.staffing.assigned.supervising_examiner }} Supervisor(s)</BaseBadge>
                 </div>
 
-                <div v-if="venue.oep_assignments.length" class="mt-4 border-t border-slate-100 pt-3">
-                    <p class="text-[0.7rem] font-medium uppercase tracking-wide text-slate-400">Other Examination Personnel</p>
+                <div v-if="venue.oep_assignments.length" class="mt-4 border-t border-border pt-3">
+                    <p class="text-[0.7rem] font-medium uppercase tracking-wide text-text-muted">Other Examination Personnel</p>
                     <div v-for="group in groupOepAssignments(venue.oep_assignments)" :key="group.label" class="mt-2">
-                        <p class="text-[0.65rem] font-semibold text-slate-500">{{ group.label }}</p>
+                        <p class="text-[0.65rem] font-semibold text-text-muted">{{ group.label }}</p>
                         <div class="mt-1 flex flex-wrap gap-1.5">
                             <span
                                 v-for="oepAssignment in group.items"
                                 :key="oepAssignment.id"
                                 class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium"
-                                :class="oepAssignment.present ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-700'"
+                                :class="oepAssignment.present ? 'bg-success-bg text-success-fg' : 'bg-surface-muted text-text'"
                             >
                                 <button type="button" class="inline-flex items-center gap-1" @click="toggleOepAttendance(oepAssignment)">
                                     <AppIcon v-if="oepAssignment.present" name="check-circle" class="h-3 w-3" />
@@ -187,7 +187,7 @@ const groupOepAssignments = (assignments) => {
                                 </button>
                                 <button
                                     type="button"
-                                    class="-mr-1 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-accent-600 transition-colors hover:bg-accent-50 hover:text-accent-700"
+                                    class="-mr-1 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-danger-fg transition-colors hover:bg-danger-bg hover:text-danger-fg"
                                     :aria-label="`Remove ${oepAssignment.name}`"
                                     @click="removingOep = oepAssignment"
                                 >
@@ -198,7 +198,7 @@ const groupOepAssignments = (assignments) => {
                     </div>
                 </div>
 
-                <div class="mt-4 flex flex-wrap gap-2 border-t border-slate-100 pt-4">
+                <div class="mt-4 flex flex-wrap gap-2 border-t border-border pt-4">
                     <BaseButton :href="`/venues/${venue.id}/rooms`" variant="outline" size="sm" icon="building-library">
                         Manage Rooms
                     </BaseButton>
@@ -212,8 +212,8 @@ const groupOepAssignments = (assignments) => {
             </BaseCard>
 
             <!-- Next-step nudge -->
-            <div class="flex items-center justify-between gap-3 rounded-lg border border-brand-200 bg-brand-50 px-4 py-3 md:col-span-2 xl:col-span-3">
-                <p class="text-sm text-brand-800">Schools are set up. Ready to assign PROCTAD members?</p>
+            <div class="flex items-center justify-between gap-3 rounded-lg border border-info-border bg-info-bg px-4 py-3 md:col-span-2 xl:col-span-3">
+                <p class="text-sm text-link">Schools are set up. Ready to assign PROCTAD members?</p>
                 <BaseButton variant="primary" size="sm" @click="emit('advance')">
                     Next: Assign Members
                     <AppIcon name="arrow-right" class="h-4 w-4" />
@@ -234,7 +234,7 @@ const groupOepAssignments = (assignments) => {
             </template>
         </EmptyState>
 
-        <p v-if="can.manageVenues && !availableSchools.length && !venues.length" class="text-xs text-amber-600">
+        <p v-if="can.manageVenues && !availableSchools.length && !venues.length" class="text-xs text-warning-fg">
             No active schools are available to attach. Register a school first under
             <a href="/locations" class="font-medium underline">Locations</a>.
         </p>
@@ -269,7 +269,7 @@ const groupOepAssignments = (assignments) => {
         <!-- Add OEP modal -->
         <BaseModal :show="!!oepFormFor" title="Add Other Examination Personnel" @close="oepFormFor = null">
             <form id="oep-form" class="space-y-4" novalidate @submit.prevent="addOep">
-                <p class="text-sm text-slate-600">School: <strong>{{ oepFormFor?.school_name }}</strong></p>
+                <p class="text-sm text-text-muted">School: <strong>{{ oepFormFor?.school_name }}</strong></p>
                 <SelectInput
                     v-model="oepForm.other_examination_personnel_id"
                     label="Person"
@@ -296,7 +296,7 @@ const groupOepAssignments = (assignments) => {
 
         <!-- Remove OEP confirm -->
         <BaseModal :show="!!removingOep" title="Remove personnel" @close="removingOep = null">
-            <p class="text-sm leading-relaxed text-slate-600">
+            <p class="text-sm leading-relaxed text-text-muted">
                 Remove <strong>{{ removingOep?.name }}</strong> from this school?
             </p>
             <template #footer>
@@ -309,7 +309,7 @@ const groupOepAssignments = (assignments) => {
 
         <!-- Remove venue confirm -->
         <BaseModal :show="!!removingVenue" title="Remove school" @close="removingVenue = null">
-            <p class="text-sm leading-relaxed text-slate-600">
+            <p class="text-sm leading-relaxed text-text-muted">
                 Remove <strong>{{ removingVenue?.school_name }}</strong> as a testing venue? This also removes all
                 its rooms and any staffing linked to those rooms.
             </p>

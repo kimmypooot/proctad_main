@@ -102,7 +102,7 @@ const closeViewer = () => (viewing.value = null);
                     :options="[{ value: '', label: 'All statuses' }, { value: 'completed', label: 'Completed' }, { value: 'scheduled', label: 'Scheduled' }]"
                 />
             </BaseCard>
-            <div v-if="hasActiveFilters" class="mt-2 flex items-center justify-between text-sm text-slate-500">
+            <div v-if="hasActiveFilters" class="mt-2 flex items-center justify-between text-sm text-text-muted">
                 <span>{{ filteredRecords.length }} of {{ records.length }} training(s)</span>
                 <BaseButton variant="link" size="sm" @click="resetFilters">Clear filters</BaseButton>
             </div>
@@ -119,18 +119,18 @@ const closeViewer = () => (viewing.value = null);
                     { label: 'Actions', class: 'w-10', align: 'center' },
                 ]"
             >
-                        <tr v-for="record in filteredRecords" :key="record.id" class="transition-colors hover:bg-brand-50/40">
-                            <td class="px-3 py-2 font-medium text-slate-900">
+                        <tr v-for="record in filteredRecords" :key="record.id" class="transition-colors hover:bg-info-bg/40">
+                            <td class="px-3 py-2 font-medium text-text">
                                 {{ record.title }}
-                                <p class="text-xs font-normal text-slate-400 sm:hidden">{{ record.type_label }}</p>
+                                <p class="text-xs font-normal text-text-muted sm:hidden">{{ record.type_label }}</p>
                             </td>
-                            <td class="hidden whitespace-nowrap px-3 py-2 text-slate-600 sm:table-cell">{{ record.type_label }}</td>
-                            <td class="whitespace-nowrap px-3 py-2 text-slate-600">{{ record.date }}</td>
+                            <td class="hidden whitespace-nowrap px-3 py-2 text-text-muted sm:table-cell">{{ record.type_label }}</td>
+                            <td class="whitespace-nowrap px-3 py-2 text-text-muted">{{ record.date }}</td>
                             <td class="hidden px-3 py-2 sm:table-cell">
-                                <span v-if="record.attended" class="inline-flex items-center gap-1 text-emerald-700">
+                                <span v-if="record.attended" class="inline-flex items-center gap-1 text-success-fg">
                                     <AppIcon name="check-circle" class="h-4 w-4" /> Confirmed
                                 </span>
-                                <span v-else class="text-slate-400">Not confirmed</span>
+                                <span v-else class="text-text-muted">Not confirmed</span>
                             </td>
                             <td class="px-3 py-2">
                                 <BaseBadge :variant="record.completed ? 'success' : 'warning'">
@@ -163,38 +163,38 @@ const closeViewer = () => (viewing.value = null);
         <BaseModal :show="!!viewing" title="Training Details" max-width="lg" @close="closeViewer">
             <div v-if="viewing" class="space-y-4">
                 <div>
-                    <p class="text-xs font-semibold uppercase tracking-wide text-brand-700">{{ viewing.type_label }}</p>
-                    <p class="mt-1 text-base font-semibold text-slate-900">{{ viewing.title }}</p>
+                    <p class="text-xs font-semibold uppercase tracking-wide text-link">{{ viewing.type_label }}</p>
+                    <p class="mt-1 text-base font-semibold text-text">{{ viewing.title }}</p>
                 </div>
 
                 <div class="grid gap-4 sm:grid-cols-2">
                     <div>
-                        <p class="text-xs font-medium uppercase tracking-wide text-slate-400">Date</p>
-                        <p class="mt-0.5 text-sm text-slate-800">
+                        <p class="text-xs font-medium uppercase tracking-wide text-text-muted">Date</p>
+                        <p class="mt-0.5 text-sm text-text">
                             {{ viewing.date }}
-                            <span v-if="viewing.session_label" class="text-slate-500">· {{ viewing.session_label }}</span>
+                            <span v-if="viewing.session_label" class="text-text-muted">· {{ viewing.session_label }}</span>
                         </p>
                     </div>
                     <div>
-                        <p class="text-xs font-medium uppercase tracking-wide text-slate-400">Venue</p>
-                        <p class="mt-0.5 text-sm text-slate-800">{{ viewing.venue ?? '—' }}</p>
+                        <p class="text-xs font-medium uppercase tracking-wide text-text-muted">Venue</p>
+                        <p class="mt-0.5 text-sm text-text">{{ viewing.venue ?? '—' }}</p>
                     </div>
                     <div>
-                        <p class="text-xs font-medium uppercase tracking-wide text-slate-400">Attendance</p>
-                        <p class="mt-0.5 text-sm text-slate-800">
-                            <span v-if="viewing.attended" class="inline-flex items-center gap-1 text-emerald-700">
+                        <p class="text-xs font-medium uppercase tracking-wide text-text-muted">Attendance</p>
+                        <p class="mt-0.5 text-sm text-text">
+                            <span v-if="viewing.attended" class="inline-flex items-center gap-1 text-success-fg">
                                 <AppIcon name="check-circle" class="h-4 w-4" /> Confirmed{{ viewing.attendance_confirmed_at ? ` — ${viewing.attendance_confirmed_at}` : '' }}
                             </span>
-                            <span v-else class="text-slate-400">Not confirmed</span>
+                            <span v-else class="text-text-muted">Not confirmed</span>
                         </p>
                     </div>
                     <div>
-                        <p class="text-xs font-medium uppercase tracking-wide text-slate-400">Status</p>
+                        <p class="text-xs font-medium uppercase tracking-wide text-text-muted">Status</p>
                         <p class="mt-0.5">
                             <BaseBadge :variant="viewing.completed ? 'success' : 'warning'">
                                 {{ viewing.completed ? 'Completed' : 'Scheduled' }}
                             </BaseBadge>
-                            <span v-if="viewing.completed_at" class="ml-2 text-xs text-slate-400">{{ viewing.completed_at }}</span>
+                            <span v-if="viewing.completed_at" class="ml-2 text-xs text-text-muted">{{ viewing.completed_at }}</span>
                         </p>
                     </div>
                 </div>

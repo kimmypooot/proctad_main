@@ -115,21 +115,21 @@ watch([personnelType, fieldOfficeId, testingCenterId], applyFilters);
                 { label: 'Status' },
             ]"
         >
-                    <tr v-for="oep in personnel.data" :key="oep.id" class="transition-colors hover:bg-brand-50/40">
-                        <td class="whitespace-nowrap px-3 py-2 font-mono text-xs font-semibold text-brand-700">
+                    <tr v-for="oep in personnel.data" :key="oep.id" class="transition-colors hover:bg-info-bg/40">
+                        <td class="whitespace-nowrap px-3 py-2 font-mono text-xs font-semibold text-link">
                             <button @click="viewOep(oep.id)" class="hover:underline">{{ oep.oep_id }}</button>
                         </td>
-                        <td class="px-3 py-2 font-medium text-slate-900">
+                        <td class="px-3 py-2 font-medium text-text">
                             <button @click="viewOep(oep.id)" class="text-left hover:underline">{{ oep.name }}</button>
-                            <p class="text-xs font-normal text-slate-400 sm:hidden">{{ oep.personnel_type_label }}</p>
+                            <p class="text-xs font-normal text-text-muted sm:hidden">{{ oep.personnel_type_label }}</p>
                         </td>
-                        <td class="hidden whitespace-nowrap px-3 py-2 text-slate-600 sm:table-cell">{{ oep.personnel_type_label }}</td>
-                        <td class="hidden whitespace-nowrap px-3 py-2 text-slate-600 md:table-cell">
+                        <td class="hidden whitespace-nowrap px-3 py-2 text-text-muted sm:table-cell">{{ oep.personnel_type_label }}</td>
+                        <td class="hidden whitespace-nowrap px-3 py-2 text-text-muted md:table-cell">
                             <span v-if="oep.testing_center">{{ oep.testing_center.name }}</span>
-                            <span v-else-if="oep.is_region_wide" class="text-slate-500">Region-wide</span>
-                            <span v-else class="text-accent-600">Not placed</span>
+                            <span v-else-if="oep.is_region_wide" class="text-text-muted">Region-wide</span>
+                            <span v-else class="text-danger-fg">Not placed</span>
                         </td>
-                        <td class="hidden whitespace-nowrap px-3 py-2 text-slate-600 lg:table-cell">{{ oep.field_office?.name ?? '—' }}</td>
+                        <td class="hidden whitespace-nowrap px-3 py-2 text-text-muted lg:table-cell">{{ oep.field_office?.name ?? '—' }}</td>
                         <td class="px-3 py-2">
                             <BaseBadge :variant="oep.is_active ? 'success' : 'neutral'">
                                 {{ oep.is_active ? 'Active' : 'Inactive' }}

@@ -63,23 +63,23 @@ const statusVariant = computed(() => ({
             <!-- Dark overlay so the white card reads cleanly against the photo -->
             <div class="absolute inset-0 -z-10 bg-gradient-to-b from-brand-900/80 via-brand-900/70 to-brand-900/85" aria-hidden="true" />
 
-            <div class="mx-auto w-full max-w-lg overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl">
+            <div class="mx-auto w-full max-w-lg overflow-hidden rounded-xl border border-border bg-surface shadow-xl">
                 <!-- Official masthead. This page is reached from an emailed link and asks for
                      an action, which is the exact shape of a phishing page — the CSC mark is
                      here so a cautious member can see it's genuinely from the Commission. -->
-                <header class="flex items-center gap-3 border-b border-slate-200 bg-slate-50 px-6 py-4 sm:px-8">
+                <header class="flex items-center gap-3 border-b border-border bg-surface-muted px-6 py-4 sm:px-8">
                     <img :src="'/images/csc-logo.png'" alt="Civil Service Commission" class="h-10 w-auto shrink-0" />
                     <div class="min-w-0">
-                        <p class="text-xs font-semibold uppercase tracking-wide text-brand-700">
+                        <p class="text-xs font-semibold uppercase tracking-wide text-link">
                             Civil Service Commission — Regional Office VIII
                         </p>
-                        <p class="mt-0.5 text-xs text-slate-500">PROCTAD Assignment Confirmation</p>
+                        <p class="mt-0.5 text-xs text-text-muted">PROCTAD Assignment Confirmation</p>
                     </div>
                 </header>
 
                 <div class="px-6 py-7 sm:px-8">
                     <div class="flex items-start justify-between gap-3">
-                        <h1 class="text-xl font-bold tracking-tight text-slate-900">
+                        <h1 class="text-xl font-bold tracking-tight text-text">
                             {{ alreadyResponded ? 'Your assignment' : 'Confirm your assignment' }}
                         </h1>
                         <BaseBadge :variant="statusVariant" class="mt-0.5 shrink-0">
@@ -87,41 +87,41 @@ const statusVariant = computed(() => ({
                         </BaseBadge>
                     </div>
 
-                    <p class="mt-2 text-sm leading-relaxed text-slate-600">
+                    <p class="mt-2 text-sm leading-relaxed text-text-muted">
                         You have been designated as
-                        <strong class="font-semibold text-slate-900">{{ assignment.role_label }}</strong>
+                        <strong class="font-semibold text-text">{{ assignment.role_label }}</strong>
                         for the examination below.
                     </p>
 
-                    <div class="mt-6 rounded-lg border border-slate-200 bg-slate-50/70 px-4 py-3">
-                        <p class="text-sm font-semibold text-slate-900">{{ assignment.member_name }}</p>
-                        <p class="mt-0.5 font-mono text-xs text-brand-700">{{ assignment.proctad_id }}</p>
+                    <div class="mt-6 rounded-lg border border-border bg-surface-muted/70 px-4 py-3">
+                        <p class="text-sm font-semibold text-text">{{ assignment.member_name }}</p>
+                        <p class="mt-0.5 font-mono text-xs text-link">{{ assignment.proctad_id }}</p>
                     </div>
 
                     <dl class="mt-5 grid grid-cols-1 gap-x-6 gap-y-4 text-sm sm:grid-cols-2">
                         <div class="sm:col-span-2">
-                            <dt class="text-xs font-medium uppercase tracking-wide text-slate-400">Examination</dt>
-                            <dd class="mt-0.5 font-medium text-slate-900">{{ assignment.exam_name }}</dd>
+                            <dt class="text-xs font-medium uppercase tracking-wide text-text-muted">Examination</dt>
+                            <dd class="mt-0.5 font-medium text-text">{{ assignment.exam_name }}</dd>
                         </div>
                         <div>
-                            <dt class="text-xs font-medium uppercase tracking-wide text-slate-400">Examination Date</dt>
-                            <dd class="mt-0.5 text-slate-700">{{ assignment.exam_date }}</dd>
+                            <dt class="text-xs font-medium uppercase tracking-wide text-text-muted">Examination Date</dt>
+                            <dd class="mt-0.5 text-text">{{ assignment.exam_date }}</dd>
                         </div>
                         <div>
-                            <dt class="text-xs font-medium uppercase tracking-wide text-slate-400">Role</dt>
-                            <dd class="mt-0.5 text-slate-700">{{ assignment.role_label }}</dd>
+                            <dt class="text-xs font-medium uppercase tracking-wide text-text-muted">Role</dt>
+                            <dd class="mt-0.5 text-text">{{ assignment.role_label }}</dd>
                         </div>
                         <div v-if="assignment.venue" class="sm:col-span-2">
-                            <dt class="text-xs font-medium uppercase tracking-wide text-slate-400">Venue</dt>
+                            <dt class="text-xs font-medium uppercase tracking-wide text-text-muted">Venue</dt>
                             <!-- Venue only: test administrators are told their room in person by the
                                  secretariat on exam day, so it's deliberately withheld here. -->
-                            <dd class="mt-0.5 text-slate-700">{{ assignment.venue }}</dd>
+                            <dd class="mt-0.5 text-text">{{ assignment.venue }}</dd>
                         </div>
                     </dl>
 
                     <!-- Confirmed members are told their room in person on exam day, so
                          close that loop here rather than leaving them wondering. -->
-                    <div v-if="isConfirmed" class="mt-6 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm leading-relaxed text-emerald-900">
+                    <div v-if="isConfirmed" class="mt-6 rounded-lg border border-success-border bg-success-bg px-4 py-3 text-sm leading-relaxed text-success-fg">
                         <p class="font-semibold">You're confirmed for this examination.</p>
                         <p class="mt-1">
                             Your room assignment will be given to you by the secretariat when you report to the venue on
@@ -129,16 +129,16 @@ const statusVariant = computed(() => ({
                         </p>
                     </div>
 
-                    <p v-else-if="alreadyResponded" class="mt-6 rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 text-sm leading-relaxed text-slate-600">
+                    <p v-else-if="alreadyResponded" class="mt-6 rounded-lg border border-border bg-surface-muted px-4 py-3 text-sm leading-relaxed text-text-muted">
                         Your response has been recorded. To change it, please contact your Field Office.
                     </p>
 
                     <div v-if="!alreadyResponded" class="mt-6">
                         <!-- Deadline is information, not a warning — a quiet line, so it doesn't
                              compete with the buttons for attention. -->
-                        <p v-if="responseDueBy" class="border-t border-slate-100 pt-4 text-xs leading-relaxed text-slate-500">
+                        <p v-if="responseDueBy" class="border-t border-border pt-4 text-xs leading-relaxed text-text-muted">
                             Please respond on or before
-                            <strong class="font-semibold text-slate-700">{{ responseDueBy }}</strong> — this link
+                            <strong class="font-semibold text-text">{{ responseDueBy }}</strong> — this link
                             expires on that date.
                         </p>
 
@@ -193,7 +193,7 @@ const statusVariant = computed(() => ({
                         </template>
                     </div>
 
-                    <p class="mt-8 border-t border-slate-100 pt-4 text-xs leading-relaxed text-slate-400">
+                    <p class="mt-8 border-t border-border pt-4 text-xs leading-relaxed text-text-muted">
                         If you did not expect this assignment, please contact your Field Office.
                     </p>
                 </div>

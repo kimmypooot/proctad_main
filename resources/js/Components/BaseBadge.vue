@@ -26,11 +26,11 @@ defineProps({
 const tone = { brand: 'info', accent: 'danger', success: 'success', warning: 'warning', neutral: 'neutral' };
 
 const solid = {
-    brand: 'bg-brand-100 text-brand-700',
-    accent: 'bg-accent-100 text-accent-700',
-    success: 'bg-emerald-100 text-emerald-700',
-    warning: 'bg-amber-100 text-amber-700',
-    neutral: 'bg-slate-200 text-slate-700',
+    brand: 'bg-info-bg text-link',
+    accent: 'bg-danger-bg text-danger-fg',
+    success: 'bg-success-bg text-success-fg',
+    warning: 'bg-warning-bg text-warning-fg',
+    neutral: 'bg-border text-text',
 };
 </script>
 

@@ -97,8 +97,8 @@ const copy = async (url) => {
     <BaseCard padding="none" class="p-6">
         <div class="flex flex-wrap items-start justify-between gap-3">
             <div>
-                <h2 class="text-base font-semibold text-slate-900">Scanner Links</h2>
-                <p class="mt-1 text-sm text-slate-500">
+                <h2 class="text-base font-semibold text-text">Scanner Links</h2>
+                <p class="mt-1 text-sm text-text-muted">
                     Temporary links that open the QR scanner on any phone without signing in. Anyone with the link can
                     confirm attendance for this event, so keep it inside the venue and revoke it when the day
                     ends.
@@ -121,26 +121,26 @@ const copy = async (url) => {
             <div
                 v-for="session in sessions"
                 :key="session.id"
-                class="flex gap-4 rounded-lg border border-slate-200 p-4"
+                class="flex gap-4 rounded-lg border border-border p-4"
             >
                 <img :src="session.qr" alt="" class="h-24 w-24 shrink-0 rounded" />
                 <div class="min-w-0 flex-1">
-                    <p class="truncate text-sm font-semibold text-slate-900">
+                    <p class="truncate text-sm font-semibold text-text">
                         {{ session.label || 'Scanner link' }}
                     </p>
-                    <p v-if="session.venue" class="truncate text-xs text-slate-500">{{ session.venue }}</p>
-                    <p class="mt-2 break-all font-mono text-[0.7rem] text-slate-500">{{ session.url }}</p>
-                    <p class="mt-2 text-xs text-slate-400">
+                    <p v-if="session.venue" class="truncate text-xs text-text-muted">{{ session.venue }}</p>
+                    <p class="mt-2 break-all font-mono text-[0.7rem] text-text-muted">{{ session.url }}</p>
+                    <p class="mt-2 text-xs text-text-muted">
                         Expires {{ session.expires_at }} · {{ session.scan_count }} scan{{ session.scan_count === 1 ? '' : 's' }}
                         <template v-if="session.last_used_at"> · last used {{ session.last_used_at }}</template>
                     </p>
                     <div class="mt-3 flex gap-3">
-                        <button class="text-xs font-semibold text-brand-700 hover:underline" @click="copy(session.url)">
+                        <button class="text-xs font-semibold text-link hover:underline" @click="copy(session.url)">
                             Copy link
                         </button>
                         <button
                             v-if="can"
-                            class="text-xs font-semibold text-accent-600 hover:underline"
+                            class="text-xs font-semibold text-danger-fg hover:underline"
                             @click="revoking = session"
                         >
                             Revoke
@@ -172,12 +172,12 @@ const copy = async (url) => {
                     label="Expires"
                     :error="form.errors.expires_at"
                 />
-                <p v-if="trainingId" class="text-xs text-slate-400">
+                <p v-if="trainingId" class="text-xs text-text-muted">
                     A training link cannot outlive its session — attendance is recorded on arrival, so a link still
                     open afterwards would write the next batch into this roster. Run an AM and a PM batch as separate
                     trainings, each with its own link.
                 </p>
-                <p v-else class="text-xs text-slate-400">
+                <p v-else class="text-xs text-text-muted">
                     Links last a maximum of one week. A link scans everyone at its venue — assigned members, other
                     examination personnel, and members covering that school for monitoring.
                 </p>
@@ -190,7 +190,7 @@ const copy = async (url) => {
         </BaseModal>
 
         <BaseModal :show="revoking !== null" title="Revoke this scanner link?" @close="revoking = null">
-            <p class="text-sm text-slate-600">
+            <p class="text-sm text-text-muted">
                 Anyone still holding the link will be locked out immediately. Attendance already recorded through it is
                 not affected.
             </p>

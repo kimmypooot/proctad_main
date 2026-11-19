@@ -366,9 +366,9 @@ const errorCount = computed(() => Object.keys(form.errors).length);
             />
 
             <template v-else>
-                <p class="text-xs font-semibold uppercase tracking-wide text-brand-700">PROCTAD Post-Examination Evaluation</p>
-                <h1 class="mt-1 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">Test Administrator Performance Evaluation</h1>
-                <p class="mt-3 text-sm leading-relaxed text-slate-600">
+                <p class="text-xs font-semibold uppercase tracking-wide text-link">PROCTAD Post-Examination Evaluation</p>
+                <h1 class="mt-1 text-2xl font-bold tracking-tight text-text sm:text-3xl">Test Administrator Performance Evaluation</h1>
+                <p class="mt-3 text-sm leading-relaxed text-text-muted">
                     Please give your sincerest and honest observation. Your response shall serve as management information for
                     future examination administration. All responses are confidential.
                 </p>
@@ -380,7 +380,7 @@ const errorCount = computed(() => Object.keys(form.errors).length);
                 <!-- Step 1: Examination. Hidden for members — their assignments
                      already name the examination, so choosing one first is a step
                      that only exists to narrow an anonymous search. -->
-                <div v-if="!selfService" class="space-y-4 rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+                <div v-if="!selfService" class="space-y-4 rounded-xl border border-border bg-surface p-6 shadow-sm">
                     <SectionTitle icon="calendar" label="Select the Examination" />
                     <SelectInput
                         v-model="examinationId"
@@ -397,15 +397,15 @@ const errorCount = computed(() => Object.keys(form.errors).length);
                      between evaluating that afternoon and not at all. -->
                 <div
                     v-if="selfService && !resolved && !myAssignments.length && awaitingAttendance.length"
-                    class="rounded-xl border border-amber-200 bg-amber-50 p-6"
+                    class="rounded-xl border border-warning-border bg-warning-bg p-6"
                 >
                     <SectionTitle icon="clock" label="Waiting on attendance confirmation" />
-                    <p class="mt-3 text-sm leading-relaxed text-amber-900">
+                    <p class="mt-3 text-sm leading-relaxed text-warning-fg">
                         Your attendance hasn't been recorded yet, so the evaluation isn't open to you.
                         Your Field Office needs to confirm it first — this usually happens shortly
                         after the examination.
                     </p>
-                    <ul class="mt-3 space-y-1 text-sm text-amber-900">
+                    <ul class="mt-3 space-y-1 text-sm text-warning-fg">
                         <li v-for="item in awaitingAttendance" :key="`${item.exam_title}-${item.exam_date}`">
                             <span class="font-semibold">{{ item.exam_title }}</span>
                             — {{ item.exam_date }} ({{ item.designation_label }})
@@ -417,10 +417,10 @@ const errorCount = computed(() => Object.keys(form.errors).length);
                      looking at a form with no way to begin. -->
                 <div
                     v-else-if="selfService && !resolved && !myAssignments.length"
-                    class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm"
+                    class="rounded-xl border border-border bg-surface p-6 shadow-sm"
                 >
                     <SectionTitle icon="check-badge" label="Nothing to evaluate" />
-                    <p class="mt-3 text-sm leading-relaxed text-slate-600">
+                    <p class="mt-3 text-sm leading-relaxed text-text-muted">
                         You have no examinations awaiting your evaluation. This appears after you
                         serve an examination and your attendance is confirmed, and each assignment
                         is evaluated once.
@@ -430,25 +430,25 @@ const errorCount = computed(() => Object.keys(form.errors).length);
                 <!-- Signed in: pick from your own assignments instead of searching. -->
                 <div
                     v-if="!resolved && myAssignments.length"
-                    class="space-y-4 rounded-xl border border-brand-200 bg-brand-50/40 p-6 shadow-sm"
+                    class="space-y-4 rounded-xl border border-info-border bg-info-bg/40 p-6 shadow-sm"
                 >
                     <SectionTitle icon="user-circle" label="Your Assignments" />
-                    <p class="text-sm text-slate-600">
+                    <p class="text-sm text-text-muted">
                         Choose the examination you're evaluating.
                     </p>
 
-                    <ul class="divide-y divide-brand-100 rounded-lg border border-brand-100 bg-white">
+                    <ul class="divide-y divide-info-border rounded-lg border border-info-border bg-surface">
                         <li v-for="mine in myAssignments" :key="mine.id">
                             <button
                                 type="button"
-                                class="flex w-full items-center justify-between gap-3 px-4 py-3 text-left transition-colors hover:bg-brand-50"
+                                class="flex w-full items-center justify-between gap-3 px-4 py-3 text-left transition-colors hover:bg-info-bg"
                                 @click="selectOwnAssignment(mine)"
                             >
                                 <span class="min-w-0">
-                                    <span class="block break-words text-sm font-medium text-slate-800">{{ mine.exam_title }}</span>
-                                    <span class="block text-xs text-slate-500">{{ mine.exam_date }} · {{ mine.designation_label }}</span>
+                                    <span class="block break-words text-sm font-medium text-text">{{ mine.exam_title }}</span>
+                                    <span class="block text-xs text-text-muted">{{ mine.exam_date }} · {{ mine.designation_label }}</span>
                                 </span>
-                                <AppIcon name="chevron-right" class="h-4 w-4 shrink-0 text-slate-400" />
+                                <AppIcon name="chevron-right" class="h-4 w-4 shrink-0 text-text-muted" />
                             </button>
                         </li>
                     </ul>
@@ -456,26 +456,26 @@ const errorCount = computed(() => Object.keys(form.errors).length);
 
                 <!-- Step 2: Find yourself. Anonymous respondents only — a member
                      never searches for their own name. -->
-                <div v-if="!selfService && examinationId && !resolved" class="space-y-4 rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+                <div v-if="!selfService && examinationId && !resolved" class="space-y-4 rounded-xl border border-border bg-surface p-6 shadow-sm">
                     <SectionTitle icon="identification" label="Find Your Assignment" />
-                    <p class="text-sm text-slate-600">
+                    <p class="text-sm text-text-muted">
                         Search your name or PROCTAD ID to load your designation and testing assignment automatically.
                     </p>
 
                     <TextInput v-model="searchQuery" label="Your name or PROCTAD ID" maxlength="100" placeholder="e.g. Juan Dela Cruz" />
 
-                    <p v-if="searching" class="text-sm text-slate-400">Searching…</p>
+                    <p v-if="searching" class="text-sm text-text-muted">Searching…</p>
                     <BaseAlert v-if="searchError" variant="error">{{ searchError }}</BaseAlert>
 
-                    <ul v-if="searchResults.length" class="divide-y divide-slate-100 rounded-lg border border-slate-200">
+                    <ul v-if="searchResults.length" class="divide-y divide-border rounded-lg border border-border">
                         <li v-for="result in searchResults" :key="result.id">
                             <button
                                 type="button"
-                                class="flex w-full flex-col gap-0.5 px-4 py-3 text-left transition-colors hover:bg-brand-50"
+                                class="flex w-full flex-col gap-0.5 px-4 py-3 text-left transition-colors hover:bg-info-bg"
                                 @click="selectResult(result)"
                             >
-                                <span class="text-sm font-semibold text-slate-900">{{ result.name }}</span>
-                                <span class="text-xs text-slate-500">
+                                <span class="text-sm font-semibold text-text">{{ result.name }}</span>
+                                <span class="text-xs text-text-muted">
                                     {{ result.role_label }}
                                     <span v-if="result.room_no"> — {{ result.room_no }}</span>
                                     <span v-if="result.school_name"> — {{ result.school_name }}</span>
@@ -485,22 +485,22 @@ const errorCount = computed(() => Object.keys(form.errors).length);
                     </ul>
                     <p
                         v-else-if="searchQuery.trim().length >= 2 && !searching"
-                        class="text-sm text-slate-500"
+                        class="text-sm text-text-muted"
                     >
                         No confirmed assignment matched that search for this examination.
                     </p>
                 </div>
 
                 <!-- Confirmation card once resolved -->
-                <div v-if="resolved" class="space-y-3 rounded-xl border border-brand-200 bg-brand-50 p-6">
+                <div v-if="resolved" class="space-y-3 rounded-xl border border-info-border bg-info-bg p-6">
                     <div class="flex items-start justify-between gap-4">
                         <div>
-                            <p class="text-sm font-semibold text-slate-900">{{ resolved.respondent_name }}</p>
-                            <p class="mt-0.5 text-xs text-slate-600">
+                            <p class="text-sm font-semibold text-text">{{ resolved.respondent_name }}</p>
+                            <p class="mt-0.5 text-xs text-text-muted">
                                 {{ resolved.designation.label }}
                                 <span v-if="resolved.room_no"> — {{ resolved.room_no }}</span>
                             </p>
-                            <p class="text-xs text-slate-600">
+                            <p class="text-xs text-text-muted">
                                 <span v-if="resolved.field_office">{{ resolved.field_office.name }}</span>
                                 <span v-if="resolved.school"> — {{ resolved.school.name }}</span>
                             </p>
@@ -512,14 +512,14 @@ const errorCount = computed(() => Object.keys(form.errors).length);
                          empty, so this is a normal state rather than a failure. -->
                     <p
                         v-if="isSupervisingExaminer && form.room_ratings.every((r) => !r.exam_assignment_id)"
-                        class="text-xs text-amber-700"
+                        class="text-xs text-warning-fg"
                     >
                         We couldn't work out your room group automatically — please select the Room
                         Examiners/Proctors you supervised from the list below.
                     </p>
                 </div>
 
-                <p v-if="resolving" class="text-sm text-slate-500">Loading your assignment…</p>
+                <p v-if="resolving" class="text-sm text-text-muted">Loading your assignment…</p>
 
                 <template v-if="resolved">
                     <!-- Anchored so a failed submit can scroll here: on a page
@@ -539,17 +539,17 @@ const errorCount = computed(() => Object.keys(form.errors).length);
                     <!-- Supervising Examiner: rate each Room Examiner / Proctor -->
                     <div v-if="isSupervisingExaminer" class="space-y-6">
                         <SectionTitle icon="users" label="Evaluation of Room Examiners/Proctors" />
-                        <p class="text-sm text-slate-600">
+                        <p class="text-sm text-text-muted">
                             Using the rating scale from 1 (Poor) to 5 (Excellent), rate every Room Examiner/Proctor under your supervision.
                         </p>
 
                         <div
                             v-for="(rating, index) in form.room_ratings"
                             :key="index"
-                            class="space-y-5 rounded-xl border border-slate-200 bg-white p-6 shadow-sm"
+                            class="space-y-5 rounded-xl border border-border bg-surface p-6 shadow-sm"
                         >
                             <div class="flex items-center justify-between">
-                                <h3 class="text-sm font-semibold text-slate-900">Room Examiner/Proctor #{{ index + 1 }}</h3>
+                                <h3 class="text-sm font-semibold text-text">Room Examiner/Proctor #{{ index + 1 }}</h3>
                                 <BaseButton
                                     v-if="form.room_ratings.length > 1"
                                     variant="link-accent"
@@ -611,9 +611,9 @@ const errorCount = computed(() => Object.keys(form.errors).length);
                     </div>
 
                     <!-- Room Readiness checklist: Supervising Examiner + Room Examiner/Proctor -->
-                    <div v-if="isSupervisingExaminer || isRoomRole" class="space-y-4 rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+                    <div v-if="isSupervisingExaminer || isRoomRole" class="space-y-4 rounded-xl border border-border bg-surface p-6 shadow-sm">
                         <SectionTitle icon="building-library" label="Room Readiness" />
-                        <p class="text-sm text-slate-600">Check every standard that was met for the examination room.</p>
+                        <p class="text-sm text-text-muted">Check every standard that was met for the examination room.</p>
 
                         <div class="space-y-3">
                             <CheckboxInput
@@ -625,11 +625,11 @@ const errorCount = computed(() => Object.keys(form.errors).length);
                                 {{ statement }}
                             </CheckboxInput>
                         </div>
-                        <p v-if="form.errors.room_readiness" class="text-sm text-accent-600" role="alert">{{ form.errors.room_readiness }}</p>
+                        <p v-if="form.errors.room_readiness" class="text-sm text-danger-fg" role="alert">{{ form.errors.room_readiness }}</p>
                     </div>
 
                     <!-- Exam Preparation: Room Examiner/Proctor only -->
-                    <div v-if="isRoomRole" class="space-y-4 rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+                    <div v-if="isRoomRole" class="space-y-4 rounded-xl border border-border bg-surface p-6 shadow-sm">
                         <SectionTitle icon="clipboard-check" label="Exam Preparation" />
                         <RatingGrid
                                 :scale-labels="criteria.rating_scale"
@@ -641,9 +641,9 @@ const errorCount = computed(() => Object.keys(form.errors).length);
 
                     <!-- Examination Administration: Chief Examiner + Supervising Examiner -->
                     <template v-if="showAdministrationSection">
-                        <div class="space-y-4 rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+                        <div class="space-y-4 rounded-xl border border-border bg-surface p-6 shadow-sm">
                             <SectionTitle icon="star" label="Examination Administration" />
-                            <p class="text-sm text-slate-600">
+                            <p class="text-sm text-text-muted">
                                 Please share your insights on the overall examination administration, including venue readiness,
                                 staff performance, and examinee experience.
                             </p>
@@ -700,7 +700,7 @@ const errorCount = computed(() => Object.keys(form.errors).length);
                             />
                         </div>
 
-                        <div class="space-y-4 rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+                        <div class="space-y-4 rounded-xl border border-border bg-surface p-6 shadow-sm">
                             <SectionTitle icon="document-check" label="Overall Assessment and Recommendations" />
 
                             <SelectInput
@@ -732,16 +732,16 @@ const errorCount = computed(() => Object.keys(form.errors).length);
                         </div>
                     </template>
 
-                    <div class="sticky bottom-0 -mx-1 rounded-t-xl border-t border-slate-200 bg-white/95 px-1 py-4 backdrop-blur">
+                    <div class="sticky bottom-0 -mx-1 rounded-t-xl border-t border-border bg-surface/95 px-1 py-4 backdrop-blur">
                         <div v-if="progress.total" class="mb-3">
-                            <div class="flex items-center justify-between text-xs text-slate-500">
+                            <div class="flex items-center justify-between text-xs text-text-muted">
                                 <span>{{ progress.done }} of {{ progress.total }} answered</span>
-                                <span v-if="progress.complete" class="font-semibold text-emerald-700">Ready to submit</span>
+                                <span v-if="progress.complete" class="font-semibold text-success-fg">Ready to submit</span>
                             </div>
-                            <div class="mt-1.5 h-1.5 overflow-hidden rounded-full bg-slate-100">
+                            <div class="mt-1.5 h-1.5 overflow-hidden rounded-full bg-surface-muted">
                                 <div
                                     class="h-full rounded-full transition-all"
-                                    :class="progress.complete ? 'bg-emerald-500' : 'bg-brand-500'"
+                                    :class="progress.complete ? 'bg-success' : 'bg-primary'"
                                     :style="{ width: `${Math.round((progress.done / progress.total) * 100)}%` }"
                                 />
                             </div>

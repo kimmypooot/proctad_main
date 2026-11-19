@@ -93,21 +93,21 @@ const submit = () => {
             >
                 <div class="flex items-start justify-between gap-2">
                     <div class="min-w-0">
-                        <p class="font-medium text-slate-900">{{ training.title }}</p>
-                        <p class="text-xs text-slate-500">{{ training.type_label }}</p>
+                        <p class="font-medium text-text">{{ training.title }}</p>
+                        <p class="text-xs text-text-muted">{{ training.type_label }}</p>
                     </div>
                     <BaseBadge :variant="training.completed ? 'success' : 'warning'" class="shrink-0">
                         {{ training.completed ? 'Completed' : 'Scheduled' }}
                     </BaseBadge>
                 </div>
-                <dl class="mt-2 grid grid-cols-2 gap-x-3 gap-y-1 text-xs text-slate-500">
-                    <div><dt class="font-medium text-slate-400">Date</dt><dd class="text-slate-600">{{ training.training_date }} · {{ training.session_label }}</dd></div>
-                    <div><dt class="font-medium text-slate-400">Participants</dt><dd class="text-slate-600">{{ training.assignments_count }}</dd></div>
-                    <div class="col-span-2"><dt class="font-medium text-slate-400">Field Office</dt><dd class="text-slate-600">{{ training.field_office?.name ?? 'Regional' }}</dd></div>
-                    <div v-if="training.exam?.title" class="col-span-2"><dt class="font-medium text-slate-400">Connected Exam</dt><dd class="text-slate-600">{{ training.exam.title }}</dd></div>
-                    <div v-if="training.venue" class="col-span-2"><dt class="font-medium text-slate-400">Venue</dt><dd class="text-slate-600">{{ training.venue }}</dd></div>
+                <dl class="mt-2 grid grid-cols-2 gap-x-3 gap-y-1 text-xs text-text-muted">
+                    <div><dt class="font-medium text-text-muted">Date</dt><dd class="text-text-muted">{{ training.training_date }} · {{ training.session_label }}</dd></div>
+                    <div><dt class="font-medium text-text-muted">Participants</dt><dd class="text-text-muted">{{ training.assignments_count }}</dd></div>
+                    <div class="col-span-2"><dt class="font-medium text-text-muted">Field Office</dt><dd class="text-text-muted">{{ training.field_office?.name ?? 'Regional' }}</dd></div>
+                    <div v-if="training.exam?.title" class="col-span-2"><dt class="font-medium text-text-muted">Connected Exam</dt><dd class="text-text-muted">{{ training.exam.title }}</dd></div>
+                    <div v-if="training.venue" class="col-span-2"><dt class="font-medium text-text-muted">Venue</dt><dd class="text-text-muted">{{ training.venue }}</dd></div>
                 </dl>
-                <div v-if="can.manage && !training.completed" class="mt-3 flex flex-wrap gap-1 border-t border-slate-100 pt-3">
+                <div v-if="can.manage && !training.completed" class="mt-3 flex flex-wrap gap-1 border-t border-border pt-3">
                     <IconButton icon="pencil" label="Edit" @click.stop="openEdit(training)" />
                 </div>
             </BaseCard>
@@ -128,25 +128,25 @@ const submit = () => {
                 { label: 'Actions', class: 'w-10', align: 'center' },
             ]"
         >
-                    <tr v-for="training in trainings" :key="training.id" class="cursor-pointer transition-colors hover:bg-brand-50/40" @click="viewing = training">
+                    <tr v-for="training in trainings" :key="training.id" class="cursor-pointer transition-colors hover:bg-info-bg/40" @click="viewing = training">
                         <td class="px-3 py-2">
-                            <span class="font-medium text-slate-900 hover:underline">{{ training.title }}</span>
-                            <p class="text-xs text-slate-400 sm:hidden">{{ training.type_label }}</p>
+                            <span class="font-medium text-text hover:underline">{{ training.title }}</span>
+                            <p class="text-xs text-text-muted sm:hidden">{{ training.type_label }}</p>
                         </td>
-                        <td class="hidden whitespace-nowrap px-3 py-2 text-slate-600 sm:table-cell">{{ training.type_label }}</td>
+                        <td class="hidden whitespace-nowrap px-3 py-2 text-text-muted sm:table-cell">{{ training.type_label }}</td>
                         <!-- No field office means regional: organised by the
                              region, visible to every office. -->
-                        <td class="hidden whitespace-nowrap px-3 py-2 text-slate-600 lg:table-cell">{{ training.field_office?.name ?? 'Regional' }}</td>
-                        <td class="hidden whitespace-nowrap px-3 py-2 text-slate-600 xl:table-cell">{{ training.exam?.title ?? '—' }}</td>
+                        <td class="hidden whitespace-nowrap px-3 py-2 text-text-muted lg:table-cell">{{ training.field_office?.name ?? 'Regional' }}</td>
+                        <td class="hidden whitespace-nowrap px-3 py-2 text-text-muted xl:table-cell">{{ training.exam?.title ?? '—' }}</td>
                         <!-- An AM and a PM batch of the same course share a
                              title and a date — the session is what tells the
                              two rows apart. -->
-                        <td class="whitespace-nowrap px-3 py-2 text-slate-600">
+                        <td class="whitespace-nowrap px-3 py-2 text-text-muted">
                             {{ training.training_date }}
-                            <span class="text-xs text-slate-400">· {{ training.session_label }}</span>
+                            <span class="text-xs text-text-muted">· {{ training.session_label }}</span>
                         </td>
-                        <td class="hidden px-3 py-2 text-slate-600 xl:table-cell">{{ training.venue ?? '—' }}</td>
-                        <td class="hidden px-3 py-2 text-slate-600 md:table-cell">{{ training.assignments_count }}</td>
+                        <td class="hidden px-3 py-2 text-text-muted xl:table-cell">{{ training.venue ?? '—' }}</td>
+                        <td class="hidden px-3 py-2 text-text-muted md:table-cell">{{ training.assignments_count }}</td>
                         <td class="px-3 py-2">
                             <BaseBadge :variant="training.completed ? 'success' : 'warning'">
                                 {{ training.completed ? 'Completed' : 'Scheduled' }}

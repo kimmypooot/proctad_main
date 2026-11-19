@@ -169,15 +169,15 @@ const resetLogFilters = () => {
             >
                 <div class="flex items-start justify-between gap-2">
                     <div class="min-w-0">
-                        <p class="font-medium text-slate-900">{{ template.name }}</p>
-                        <p class="font-mono text-xs text-slate-500">{{ template.code }}</p>
+                        <p class="font-medium text-text">{{ template.name }}</p>
+                        <p class="font-mono text-xs text-text-muted">{{ template.code }}</p>
                     </div>
                     <BaseBadge :variant="template.is_active ? 'success' : 'neutral'" class="shrink-0">
                         {{ template.is_active ? 'Active' : 'Inactive' }}
                     </BaseBadge>
                 </div>
-                <p class="mt-2 text-xs text-slate-600" :title="template.subject">{{ template.subject }}</p>
-                <div class="mt-3 flex flex-wrap gap-1 border-t border-slate-100 pt-3">
+                <p class="mt-2 text-xs text-text-muted" :title="template.subject">{{ template.subject }}</p>
+                <div class="mt-3 flex flex-wrap gap-1 border-t border-border pt-3">
                     <IconButton icon="eye" label="Preview" @click="openPreview(template)" />
                     <IconButton v-if="can.manage" icon="pencil" label="Edit" @click="openEdit(template)" />
                 </div>
@@ -195,10 +195,10 @@ const resetLogFilters = () => {
                 { label: 'Actions', class: 'w-10', align: 'center' },
             ]"
         >
-                    <tr v-for="template in templates" :key="template.id" class="transition-colors hover:bg-brand-50/40">
-                        <td class="px-3 py-2 font-medium text-slate-900">{{ template.name }}</td>
-                        <td class="hidden whitespace-nowrap px-3 py-2 font-mono text-xs text-slate-500 sm:table-cell">{{ template.code }}</td>
-                        <td class="hidden max-w-xs truncate px-3 py-2 text-slate-600 md:table-cell" :title="template.subject">{{ template.subject }}</td>
+                    <tr v-for="template in templates" :key="template.id" class="transition-colors hover:bg-info-bg/40">
+                        <td class="px-3 py-2 font-medium text-text">{{ template.name }}</td>
+                        <td class="hidden whitespace-nowrap px-3 py-2 font-mono text-xs text-text-muted sm:table-cell">{{ template.code }}</td>
+                        <td class="hidden max-w-xs truncate px-3 py-2 text-text-muted md:table-cell" :title="template.subject">{{ template.subject }}</td>
                         <td class="px-3 py-2">
                             <BaseBadge :variant="template.is_active ? 'success' : 'neutral'">
                                 {{ template.is_active ? 'Active' : 'Inactive' }}
@@ -227,8 +227,8 @@ const resetLogFilters = () => {
             moment a template is edited.
         -->
         <section class="mt-10">
-            <h2 class="text-base font-semibold text-slate-900">Sent Emails</h2>
-            <p class="mt-1 text-sm text-slate-500">
+            <h2 class="text-base font-semibold text-text">Sent Emails</h2>
+            <p class="mt-1 text-sm text-text-muted">
                 Every delivery attempt, with the exact content the recipient was sent.
             </p>
 
@@ -266,18 +266,18 @@ const resetLogFilters = () => {
                 >
                     <div class="flex items-start justify-between gap-2">
                         <div class="min-w-0">
-                            <p class="font-medium text-slate-900">{{ log.recipient_name || '—' }}</p>
-                            <p class="truncate text-xs text-slate-500">{{ log.recipient_email }}</p>
+                            <p class="font-medium text-text">{{ log.recipient_name || '—' }}</p>
+                            <p class="truncate text-xs text-text-muted">{{ log.recipient_email }}</p>
                         </div>
                         <BaseBadge :variant="logStatusVariant(log.status)" class="shrink-0">{{ log.status }}</BaseBadge>
                     </div>
-                    <p class="mt-2 text-xs text-slate-600" :title="log.subject">{{ log.subject }}</p>
-                    <p v-if="log.error_message" class="mt-0.5 text-xs text-accent-600">{{ log.error_message }}</p>
-                    <dl class="mt-2 space-y-1 text-xs text-slate-500">
-                        <div v-if="log.template_name" class="flex gap-1"><dt class="font-medium text-slate-400">Template:</dt><dd class="text-slate-600">{{ log.template_name }}</dd></div>
-                        <div class="flex gap-1"><dt class="font-medium text-slate-400">When:</dt><dd class="text-slate-600">{{ log.at }}</dd></div>
+                    <p class="mt-2 text-xs text-text-muted" :title="log.subject">{{ log.subject }}</p>
+                    <p v-if="log.error_message" class="mt-0.5 text-xs text-danger-fg">{{ log.error_message }}</p>
+                    <dl class="mt-2 space-y-1 text-xs text-text-muted">
+                        <div v-if="log.template_name" class="flex gap-1"><dt class="font-medium text-text-muted">Template:</dt><dd class="text-text-muted">{{ log.template_name }}</dd></div>
+                        <div class="flex gap-1"><dt class="font-medium text-text-muted">When:</dt><dd class="text-text-muted">{{ log.at }}</dd></div>
                     </dl>
-                    <div v-if="log.has_body" class="mt-3 flex flex-wrap gap-1 border-t border-slate-100 pt-3">
+                    <div v-if="log.has_body" class="mt-3 flex flex-wrap gap-1 border-t border-border pt-3">
                         <IconButton icon="eye" label="View sent content" @click="openLog(log)" />
                     </div>
                 </BaseCard>
@@ -295,22 +295,22 @@ const resetLogFilters = () => {
                     { label: 'Actions', class: 'w-10', align: 'center' },
                 ]"
             >
-                        <tr v-for="log in logs.data" :key="log.id" class="transition-colors hover:bg-brand-50/40">
+                        <tr v-for="log in logs.data" :key="log.id" class="transition-colors hover:bg-info-bg/40">
                             <td class="px-3 py-2">
-                                <p class="font-medium text-slate-900">{{ log.recipient_name || '—' }}</p>
-                                <p class="text-xs text-slate-500">{{ log.recipient_email }}</p>
+                                <p class="font-medium text-text">{{ log.recipient_name || '—' }}</p>
+                                <p class="text-xs text-text-muted">{{ log.recipient_email }}</p>
                             </td>
-                            <td class="hidden max-w-xs truncate px-3 py-2 text-slate-600 md:table-cell" :title="log.subject">
+                            <td class="hidden max-w-xs truncate px-3 py-2 text-text-muted md:table-cell" :title="log.subject">
                                 {{ log.subject }}
                             </td>
-                            <td class="hidden px-3 py-2 text-slate-600 lg:table-cell">{{ log.template_name || '—' }}</td>
+                            <td class="hidden px-3 py-2 text-text-muted lg:table-cell">{{ log.template_name || '—' }}</td>
                             <td class="px-3 py-2">
                                 <BaseBadge :variant="logStatusVariant(log.status)">{{ log.status }}</BaseBadge>
-                                <p v-if="log.error_message" class="mt-0.5 max-w-[14rem] truncate text-xs text-accent-600" :title="log.error_message">
+                                <p v-if="log.error_message" class="mt-0.5 max-w-[14rem] truncate text-xs text-danger-fg" :title="log.error_message">
                                     {{ log.error_message }}
                                 </p>
                             </td>
-                            <td class="hidden whitespace-nowrap px-3 py-2 text-xs text-slate-500 sm:table-cell">{{ log.at }}</td>
+                            <td class="hidden whitespace-nowrap px-3 py-2 text-xs text-text-muted sm:table-cell">{{ log.at }}</td>
                             <td class="px-3 py-2 text-center">
                                 <IconButton
                                     v-if="log.has_body"
@@ -319,7 +319,7 @@ const resetLogFilters = () => {
                                     @click="openLog(log)"
                                 />
                                 <!-- Rows predating the body columns have nothing to open. -->
-                                <span v-else class="text-xs text-slate-300" title="Content was not recorded for this email">—</span>
+                                <span v-else class="text-xs text-border-strong" title="Content was not recorded for this email">—</span>
                             </td>
                         </tr>
             </BaseTable>
@@ -339,39 +339,39 @@ const resetLogFilters = () => {
 
         <!-- Sent email viewer -->
         <BaseModal :show="logLoading || !!viewingLog" title="Sent Email" max-width="xl" @close="viewingLog = null; logError = null">
-            <p v-if="logLoading" class="py-8 text-center text-sm text-slate-400">Loading…</p>
+            <p v-if="logLoading" class="py-8 text-center text-sm text-text-muted">Loading…</p>
 
             <div v-else-if="viewingLog">
-                <p v-if="logError" class="mb-3 rounded-lg border border-accent-200 bg-accent-50 p-3 text-sm text-accent-700">
+                <p v-if="logError" class="mb-3 rounded-lg border border-danger-border bg-danger-bg p-3 text-sm text-danger-fg">
                     Could not load the sent content: {{ logError }}
                 </p>
 
                 <div class="grid gap-3 sm:grid-cols-2">
                     <div>
-                        <p class="text-xs font-medium uppercase tracking-wide text-slate-400">To</p>
-                        <p class="mt-0.5 text-sm text-slate-800">{{ viewingLog.recipient_name || '—' }}</p>
-                        <p class="text-xs text-slate-500">{{ viewingLog.recipient_email }}</p>
+                        <p class="text-xs font-medium uppercase tracking-wide text-text-muted">To</p>
+                        <p class="mt-0.5 text-sm text-text">{{ viewingLog.recipient_name || '—' }}</p>
+                        <p class="text-xs text-text-muted">{{ viewingLog.recipient_email }}</p>
                     </div>
                     <div>
-                        <p class="text-xs font-medium uppercase tracking-wide text-slate-400">Sent</p>
-                        <p class="mt-0.5 text-sm text-slate-800">{{ viewingLog.sent_at || viewingLog.created_at || '—' }}</p>
+                        <p class="text-xs font-medium uppercase tracking-wide text-text-muted">Sent</p>
+                        <p class="mt-0.5 text-sm text-text">{{ viewingLog.sent_at || viewingLog.created_at || '—' }}</p>
                         <BaseBadge v-if="viewingLog.status" class="mt-1" :variant="logStatusVariant(viewingLog.status)">
                             {{ viewingLog.status }}
                         </BaseBadge>
                     </div>
                 </div>
 
-                <p class="mt-4 text-xs font-medium uppercase tracking-wide text-slate-400">Subject</p>
-                <p class="mt-0.5 font-semibold text-slate-900">{{ viewingLog.subject }}</p>
+                <p class="mt-4 text-xs font-medium uppercase tracking-wide text-text-muted">Subject</p>
+                <p class="mt-0.5 font-semibold text-text">{{ viewingLog.subject }}</p>
 
-                <p class="mt-4 text-xs font-medium uppercase tracking-wide text-slate-400">Body as sent</p>
-                <div class="mt-2 overflow-hidden rounded-lg border border-slate-200">
+                <p class="mt-4 text-xs font-medium uppercase tracking-wide text-text-muted">Body as sent</p>
+                <div class="mt-2 overflow-hidden rounded-lg border border-border">
                     <!-- Sandboxed: the body is stored HTML and must never run
                          script in the admin's own page. -->
-                    <iframe :srcdoc="sentBodyDoc" sandbox="" class="h-96 w-full bg-white" title="Sent email body" />
+                    <iframe :srcdoc="sentBodyDoc" sandbox="" class="h-96 w-full bg-surface" title="Sent email body" />
                 </div>
 
-                <p v-if="viewingLog.status === 'skipped'" class="mt-3 rounded-lg bg-amber-50 p-2.5 text-xs text-amber-800">
+                <p v-if="viewingLog.status === 'skipped'" class="mt-3 rounded-lg bg-warning-bg p-2.5 text-xs text-warning-fg">
                     This email was never delivered — sending was switched off in Settings at the time.
                     The content above is what would have been sent.
                 </p>
@@ -385,12 +385,12 @@ const resetLogFilters = () => {
         <!-- Edit modal -->
         <BaseModal :show="!!editing" title="Edit Email Template" max-width="xl" @close="editing = null">
             <form id="template-form" class="space-y-4" novalidate @submit.prevent="submit">
-                <p v-if="editing?.variables?.length || (editing && Object.keys(editing.variables || {}).length)" class="rounded-lg bg-slate-50 p-3 text-xs text-slate-600">
+                <p v-if="editing?.variables?.length || (editing && Object.keys(editing.variables || {}).length)" class="rounded-lg bg-surface-muted p-3 text-xs text-text-muted">
                     Available variables:
                     <code
                         v-for="(desc, key) in editing?.variables"
                         :key="key"
-                        class="ml-1 rounded bg-white px-1.5 py-0.5 font-mono text-brand-700"
+                        class="ml-1 rounded bg-surface px-1.5 py-0.5 font-mono text-link"
                         :title="desc"
                     >{{ '{' + key + '}' }}</code>
                 </p>
@@ -419,15 +419,15 @@ const resetLogFilters = () => {
         <!-- Preview modal -->
         <BaseModal :show="!!previewing" title="Email Preview" max-width="xl" @close="previewing = null">
             <div v-if="previewing">
-                <p class="text-xs font-medium uppercase tracking-wide text-slate-400">Subject</p>
-                <p class="mt-0.5 font-semibold text-slate-900">{{ previewSubject }}</p>
+                <p class="text-xs font-medium uppercase tracking-wide text-text-muted">Subject</p>
+                <p class="mt-0.5 font-semibold text-text">{{ previewSubject }}</p>
 
-                <p class="mt-4 text-xs font-medium uppercase tracking-wide text-slate-400">Body</p>
-                <div class="mt-2 overflow-hidden rounded-lg border border-slate-200">
-                    <iframe :srcdoc="previewHtmlDoc" sandbox="" class="h-96 w-full bg-white" title="Email body preview" />
+                <p class="mt-4 text-xs font-medium uppercase tracking-wide text-text-muted">Body</p>
+                <div class="mt-2 overflow-hidden rounded-lg border border-border">
+                    <iframe :srcdoc="previewHtmlDoc" sandbox="" class="h-96 w-full bg-surface" title="Email body preview" />
                 </div>
 
-                <p class="mt-3 rounded-lg bg-slate-50 p-2.5 text-xs text-slate-500">
+                <p class="mt-3 rounded-lg bg-surface-muted p-2.5 text-xs text-text-muted">
                     Placeholder variables are filled with sample values for this preview — actual emails substitute
                     the real member/exam data.
                 </p>

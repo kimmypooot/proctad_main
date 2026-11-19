@@ -134,14 +134,14 @@ const submit = () => {
              otherwise is what made a watcher that never fired look like a dead
              endpoint. -->
         <div v-if="loading || (!loaded && !loadError)" class="flex items-center justify-center py-16">
-            <p class="text-sm text-slate-500">Loading...</p>
+            <p class="text-sm text-text-muted">Loading...</p>
         </div>
 
         <template v-else-if="loaded">
             <form novalidate @submit.prevent="submit">
                 <p
                     v-if="account"
-                    class="mb-5 rounded-lg bg-brand-50 p-3 text-xs leading-relaxed text-brand-800"
+                    class="mb-5 rounded-lg bg-info-bg p-3 text-xs leading-relaxed text-link"
                 >
                     This registers <strong>{{ account.email }}</strong> — an existing
                     <strong>{{ account.role_label }}</strong> account — as a test administrator.
@@ -182,7 +182,7 @@ const submit = () => {
             </form>
         </template>
 
-        <div v-else class="py-16 text-center text-sm text-slate-400">
+        <div v-else class="py-16 text-center text-sm text-text-muted">
             {{ loadError }}
         </div>
     </BaseModal>

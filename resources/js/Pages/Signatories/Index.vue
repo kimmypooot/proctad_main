@@ -143,8 +143,8 @@ const confirmDelete = () => {
             >
                 <div class="flex items-start justify-between gap-2">
                     <div class="min-w-0">
-                        <p class="font-medium text-slate-900">{{ signatory.name }}</p>
-                        <p class="text-xs text-slate-500">{{ signatory.position }}</p>
+                        <p class="font-medium text-text">{{ signatory.name }}</p>
+                        <p class="text-xs text-text-muted">{{ signatory.position }}</p>
                     </div>
                     <BaseBadge :variant="signatory.active ? 'success' : 'neutral'" class="shrink-0">
                         {{ signatory.active ? 'Active' : 'Inactive' }}
@@ -167,9 +167,9 @@ const confirmDelete = () => {
                     >
                         No e-signature
                     </BaseBadge>
-                    <span v-else class="text-xs text-slate-400">Signed by hand</span>
+                    <span v-else class="text-xs text-text-muted">Signed by hand</span>
                 </div>
-                <div v-if="signatory.can_manage" class="mt-3 flex flex-wrap gap-1 border-t border-slate-100 pt-3">
+                <div v-if="signatory.can_manage" class="mt-3 flex flex-wrap gap-1 border-t border-border pt-3">
                     <IconButton icon="pencil" label="Edit" @click="openEdit(signatory)" />
                     <IconButton icon="trash" label="Remove" variant="danger" @click="deleting = signatory" />
                 </div>
@@ -188,12 +188,12 @@ const confirmDelete = () => {
                 { label: 'Actions', align: 'center' },
             ]"
         >
-                    <tr v-for="signatory in signatories" :key="signatory.id" class="transition-colors hover:bg-brand-50/40">
-                        <td class="px-3 py-2 font-medium text-slate-900">
+                    <tr v-for="signatory in signatories" :key="signatory.id" class="transition-colors hover:bg-info-bg/40">
+                        <td class="px-3 py-2 font-medium text-text">
                             {{ signatory.name }}
-                            <p class="text-xs font-normal text-slate-400 sm:hidden">{{ signatory.position }}</p>
+                            <p class="text-xs font-normal text-text-muted sm:hidden">{{ signatory.position }}</p>
                         </td>
-                        <td class="hidden px-3 py-2 text-slate-600 sm:table-cell">{{ signatory.position }}</td>
+                        <td class="hidden px-3 py-2 text-text-muted sm:table-cell">{{ signatory.position }}</td>
                         <td class="hidden px-3 py-2 lg:table-cell">
                             <img
                                 v-if="signatory.signature_url"
@@ -208,7 +208,7 @@ const confirmDelete = () => {
                     >
                         No e-signature
                     </BaseBadge>
-                    <span v-else class="text-xs text-slate-400">Signed by hand</span>
+                    <span v-else class="text-xs text-text-muted">Signed by hand</span>
                         </td>
                         <td class="hidden px-3 py-2 md:table-cell">
                             <BaseBadge :variant="signatory.field_office ? 'neutral' : 'brand'">
@@ -254,13 +254,13 @@ const confirmDelete = () => {
                     :error="form.errors.field_office_id"
                 />
                 <div>
-                    <p class="mb-1.5 block text-sm font-medium text-slate-700">
-                        E-Signature <span class="font-normal text-slate-400">(optional)</span>
+                    <p class="mb-1.5 block text-sm font-medium text-text">
+                        E-Signature <span class="font-normal text-text-muted">(optional)</span>
                     </p>
 
-                    <div v-if="currentSignatureUrl" class="mb-2 flex items-center gap-3 rounded-lg border border-slate-200 bg-slate-50 p-3">
+                    <div v-if="currentSignatureUrl" class="mb-2 flex items-center gap-3 rounded-lg border border-border bg-surface-muted p-3">
                         <img :src="currentSignatureUrl" alt="Signature preview" class="h-12 w-auto max-w-[60%] object-contain" />
-                        <button type="button" class="ml-auto text-xs font-semibold text-accent-600 hover:text-accent-700" @click="clearSignature">
+                        <button type="button" class="ml-auto text-xs font-semibold text-danger-fg hover:text-danger-fg" @click="clearSignature">
                             Remove
                         </button>
                     </div>
@@ -268,14 +268,14 @@ const confirmDelete = () => {
                     <input
                         type="file"
                         accept="image/png"
-                        class="block w-full text-sm text-slate-600 file:mr-3 file:rounded-lg file:border-0 file:bg-brand-50 file:px-3 file:py-2 file:text-sm file:font-medium file:text-brand-700 hover:file:bg-brand-100"
+                        class="block w-full text-sm text-text-muted file:mr-3 file:rounded-lg file:border-0 file:bg-info-bg file:px-3 file:py-2 file:text-sm file:font-medium file:text-link hover:file:bg-info-bg"
                         @change="onSignaturePicked"
                     />
 
-                    <p v-if="form.errors.signature" class="mt-1.5 text-sm text-accent-600" role="alert">
+                    <p v-if="form.errors.signature" class="mt-1.5 text-sm text-danger-fg" role="alert">
                         {{ form.errors.signature }}
                     </p>
-                    <p v-else class="mt-1.5 text-xs leading-relaxed text-slate-500">
+                    <p v-else class="mt-1.5 text-xs leading-relaxed text-text-muted">
                         Transparent PNG, max 2&nbsp;MB. Printed above the name on certificates. Leave empty to keep
                         signing by hand. Certificates already issued keep the signature they were released with.
                     </p>
@@ -300,7 +300,7 @@ const confirmDelete = () => {
 
         <!-- Delete confirm -->
         <BaseModal :show="!!deleting" title="Remove signatory" @close="deleting = null">
-            <p class="text-sm leading-relaxed text-slate-600">
+            <p class="text-sm leading-relaxed text-text-muted">
                 Remove <strong>{{ deleting?.name }}</strong> from the signatory list?
                 Previously issued IDs and certificates are not affected.
             </p>

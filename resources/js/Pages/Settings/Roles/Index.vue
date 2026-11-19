@@ -40,13 +40,13 @@ const submitEdit = () => editForm.put('/roles', {
         />
 
         <BaseCard padding="sm" class="mt-6">
-            <p class="text-sm leading-relaxed text-slate-600">
+            <p class="text-sm leading-relaxed text-text-muted">
                 Renaming changes what a role is <strong>called</strong>, never what it can
                 <strong>do</strong>. The underlying role each account holds stays the same, so no
                 permission, jurisdiction or approval rule is affected. To change what a role is
                 allowed to do, use <strong>Role Permissions</strong>.
             </p>
-            <p class="mt-2 text-sm leading-relaxed text-slate-600">
+            <p class="mt-2 text-sm leading-relaxed text-text-muted">
                 Roles cannot be added or deleted here. Several are named directly by the rules that
                 route certificate approvals and compose the Regional Examination Committee, and each
                 has its own navigation — so adding or removing one is a change to the system itself.
@@ -62,15 +62,15 @@ const submitEdit = () => editForm.put('/roles', {
                 { label: 'Actions', align: 'center' },
             ]"
         >
-            <tr v-for="role in roles" :key="role.value" class="transition-colors hover:bg-brand-50/40">
+            <tr v-for="role in roles" :key="role.value" class="transition-colors hover:bg-info-bg/40">
                 <td class="px-3 py-2">
                     <!-- The current name is the only name shown. Renaming is the single
                          way to change it, so nothing here refers back to a built-in
                          original. -->
-                    <p class="font-medium text-slate-900">{{ role.label }}</p>
+                    <p class="font-medium text-text">{{ role.label }}</p>
                 </td>
-                <td class="hidden px-3 py-2 text-slate-600 md:table-cell">{{ role.reach }}</td>
-                <td class="px-3 py-2 text-center text-slate-600">{{ role.user_count }}</td>
+                <td class="hidden px-3 py-2 text-text-muted md:table-cell">{{ role.reach }}</td>
+                <td class="px-3 py-2 text-center text-text-muted">{{ role.user_count }}</td>
                 <td class="px-3 py-2 text-center">
                     <IconButton icon="pencil" label="Rename" @click="openEdit(role)" />
                 </td>
@@ -85,7 +85,7 @@ const submitEdit = () => editForm.put('/roles', {
                     required
                     :error="editForm.errors.label"
                 />
-                <p class="rounded-lg bg-slate-50 p-3 text-xs text-slate-500">
+                <p class="rounded-lg bg-surface-muted p-3 text-xs text-text-muted">
                     This affects the name shown throughout the system for
                     {{ editing?.user_count }}
                     {{ editing?.user_count === 1 ? 'account' : 'accounts' }}.

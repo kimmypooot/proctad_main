@@ -48,10 +48,10 @@ const progressVariant = computed(() => {
     return 'accent';
 });
 const progressBarClass = computed(() => ({
-    neutral: 'bg-slate-300',
-    success: 'bg-emerald-500',
-    warning: 'bg-amber-500',
-    accent: 'bg-accent-500',
+    neutral: 'bg-border-strong',
+    success: 'bg-success',
+    warning: 'bg-warning',
+    accent: 'bg-danger',
 }[progressVariant.value]));
 
 /* ---------------------------------------------------------------------- */
@@ -341,21 +341,21 @@ const exportSupervisingExaminers = () => exportCsv(
     <Head :title="`Exam Rooms · ${venue.school_name}`" />
 
     <DashboardLayout>
-        <nav class="mb-2 flex items-center gap-1.5 text-xs text-slate-400">
-            <Link href="/examinations" class="hover:text-brand-700 hover:underline">Examinations</Link>
+        <nav class="mb-2 flex items-center gap-1.5 text-xs text-text-muted">
+            <Link href="/examinations" class="hover:text-link hover:underline">Examinations</Link>
             <AppIcon name="chevron-right" class="h-3 w-3" />
-            <Link :href="`/examinations/${examination.id}?step=rooms`" class="hover:text-brand-700 hover:underline">{{ examination.title }}</Link>
+            <Link :href="`/examinations/${examination.id}?step=rooms`" class="hover:text-link hover:underline">{{ examination.title }}</Link>
             <AppIcon name="chevron-right" class="h-3 w-3" />
-            <span class="text-slate-600">Exam Rooms</span>
+            <span class="text-text-muted">Exam Rooms</span>
         </nav>
 
         <BaseCard padding="none" class="p-5">
-            <p class="font-semibold text-slate-900">{{ venue.school_name }}</p>
-            <p class="mt-0.5 text-sm text-slate-500">
+            <p class="font-semibold text-text">{{ venue.school_name }}</p>
+            <p class="mt-0.5 text-sm text-text-muted">
                 {{ examination.title }} · {{ examination.exam_date }}
                 <template v-if="venue.municipality"> · {{ venue.municipality }}</template>
             </p>
-            <p v-if="venue.contact_person" class="mt-0.5 text-xs text-slate-400">
+            <p v-if="venue.contact_person" class="mt-0.5 text-xs text-text-muted">
                 {{ venue.contact_person }}<template v-if="venue.contact_number"> · {{ venue.contact_number }}</template>
             </p>
         </BaseCard>
@@ -381,12 +381,12 @@ const exportSupervisingExaminers = () => exportCsv(
             <StatCard label="Staff Assigned" :value="`${stats.assigned_total} / ${stats.required_total}`" icon="check-circle" />
         </div>
 
-        <div v-if="rooms.length" class="mt-6 rounded-xl border border-slate-200 bg-white p-5">
+        <div v-if="rooms.length" class="mt-6 rounded-xl border border-border bg-surface p-5">
             <div class="flex flex-wrap items-center justify-between gap-2">
-                <p class="text-sm font-semibold text-slate-900">Staffing</p>
+                <p class="text-sm font-semibold text-text">Staffing</p>
                 <BaseBadge :variant="progressVariant">{{ stats.assigned_total }} / {{ stats.required_total }} assigned</BaseBadge>
             </div>
-            <div class="mt-2 h-1.5 overflow-hidden rounded-full bg-slate-100">
+            <div class="mt-2 h-1.5 overflow-hidden rounded-full bg-surface-muted">
                 <div class="h-full rounded-full transition-all" :class="progressBarClass" :style="{ width: `${stats.ratio ?? 0}%` }" />
             </div>
             <div class="mt-2 flex flex-wrap gap-1.5">
@@ -397,24 +397,24 @@ const exportSupervisingExaminers = () => exportCsv(
 
             <!-- Action strips -->
             <div class="mt-4 grid gap-3 lg:grid-cols-3">
-                <div class="rounded-lg border border-slate-200 bg-slate-50/60 p-3">
-                    <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Auto-Assign Staff</p>
+                <div class="rounded-lg border border-border bg-surface-muted/60 p-3">
+                    <p class="text-xs font-semibold uppercase tracking-wide text-text-muted">Auto-Assign Staff</p>
                     <div class="mt-2 flex flex-wrap gap-2">
                         <BaseButton variant="secondary" size="sm" @click="confirmingRandomize = 'all'">Randomize All</BaseButton>
                         <BaseButton variant="outline" size="sm" @click="confirmingRandomize = 'unfilled'">Fill Unfilled</BaseButton>
                         <BaseButton variant="ghost" size="sm" @click="confirmingClearStaffing = true">Clear Staffing</BaseButton>
                     </div>
                 </div>
-                <div class="rounded-lg border border-slate-200 bg-slate-50/60 p-3">
-                    <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Override Room Designations</p>
+                <div class="rounded-lg border border-border bg-surface-muted/60 p-3">
+                    <p class="text-xs font-semibold uppercase tracking-wide text-text-muted">Override Room Designations</p>
                     <div class="mt-2 flex flex-wrap gap-2">
                         <BaseButton variant="outline" size="sm" @click="openDesignationOverride(); initPerRoomDesignations()">
                             Override Designations
                         </BaseButton>
                     </div>
                 </div>
-                <div class="rounded-lg border border-slate-200 bg-slate-50/60 p-3">
-                    <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Manual Room Assignment</p>
+                <div class="rounded-lg border border-border bg-surface-muted/60 p-3">
+                    <p class="text-xs font-semibold uppercase tracking-wide text-text-muted">Manual Room Assignment</p>
                     <div class="mt-2 flex flex-wrap gap-2">
                         <BaseButton variant="outline" size="sm" @click="showManualAssign = true">
                             Assign Manually
@@ -424,9 +424,9 @@ const exportSupervisingExaminers = () => exportCsv(
             </div>
 
             <!-- Room Staffing Map -->
-            <div class="mt-4 border-t border-slate-100 pt-3">
+            <div class="mt-4 border-t border-border pt-3">
                 <div class="flex items-center gap-1.5">
-                    <button type="button" class="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-slate-500" @click="showStaffingMap = !showStaffingMap">
+                    <button type="button" class="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-text-muted" @click="showStaffingMap = !showStaffingMap">
                         <AppIcon :name="showStaffingMap ? 'chevron-down' : 'chevron-right'" class="h-3.5 w-3.5" />
                         Room Staffing Map
                     </button>
@@ -434,33 +434,33 @@ const exportSupervisingExaminers = () => exportCsv(
                         wrap
                         text="Supervising Examiners oversee a group of up to 5 rooms, not one room each. Only the group's first ('anchor') room is editable for that role — every other room in the group just displays the same name, read-only."
                     >
-                        <AppIcon name="information-circle" class="h-3.5 w-3.5 cursor-help text-slate-400 hover:text-slate-600" />
+                        <AppIcon name="information-circle" class="h-3.5 w-3.5 cursor-help text-text-muted hover:text-text-muted" />
                     </Tooltip>
                 </div>
                 <div v-if="showStaffingMap" class="mt-2 overflow-x-auto">
-                    <table class="w-full table-fixed divide-y divide-slate-200 text-sm">
+                    <table class="w-full table-fixed divide-y divide-border text-sm">
                         <colgroup>
                             <col class="w-1/4">
                             <col v-for="role in ROOM_ROLES" :key="role" class="w-1/4">
                         </colgroup>
-                        <thead class="text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+                        <thead class="text-left text-xs font-semibold uppercase tracking-wide text-text-muted">
                             <tr>
                                 <th class="py-2 pr-3">Room</th>
                                 <th v-for="role in ROOM_ROLES" :key="role" class="py-2 pr-3">{{ roleLabel(role) }}</th>
                             </tr>
                         </thead>
-                        <tbody class="divide-y divide-slate-100">
+                        <tbody class="divide-y divide-border">
                             <tr v-for="room in rooms" :key="room.id">
-                                <td class="truncate py-2 pr-3 font-medium text-slate-700">
-                                    {{ room.room_number }} <span class="text-xs text-slate-400">(cap. {{ room.capacity }})</span>
+                                <td class="truncate py-2 pr-3 font-medium text-text">
+                                    {{ room.room_number }} <span class="text-xs text-text-muted">(cap. {{ room.capacity }})</span>
                                 </td>
                                 <td v-for="role in ROOM_ROLES" :key="role" class="py-2 pr-3">
                                     <!-- Supervising Examiner only links to its group's anchor room — non-anchor rows show the propagated value read-only (see RoomStaffingCalculator::breakdown()). -->
                                     <template v-if="slotFor(room, role) && !slotFor(room, role).editable">
-                                        <span v-if="slotFor(room, role).member_name" class="min-w-0 max-w-full truncate text-xs text-slate-500" :title="`${slotFor(room, role).member_name} (via anchor room)`">
+                                        <span v-if="slotFor(room, role).member_name" class="min-w-0 max-w-full truncate text-xs text-text-muted" :title="`${slotFor(room, role).member_name} (via anchor room)`">
                                             {{ slotFor(room, role).member_name }}
                                         </span>
-                                        <span v-else class="text-xs text-slate-300">No eligible staff</span>
+                                        <span v-else class="text-xs text-border-strong">No eligible staff</span>
                                     </template>
                                     <template v-else>
                                         <div v-if="occupant(room, role)" class="flex items-center gap-1.5" :class="{ 'opacity-60': pendingCells[`${room.id}:${role}`] }">
@@ -469,7 +469,7 @@ const exportSupervisingExaminers = () => exportCsv(
                                             </BaseBadge>
                                             <button
                                                 type="button"
-                                                class="-my-1 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-slate-400 transition-colors hover:bg-accent-50 hover:text-accent-600"
+                                                class="-my-1 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-text-muted transition-colors hover:bg-danger-bg hover:text-danger-fg"
                                                 :aria-label="`Unassign ${occupant(room, role).member.name}`"
                                                 @click="clearCell(occupant(room, role))"
                                             >
@@ -478,15 +478,15 @@ const exportSupervisingExaminers = () => exportCsv(
                                         </div>
                                         <select
                                             v-else-if="poolFor(room, role).length"
-                                            class="w-full max-w-full rounded-lg border bg-white px-2 py-1 text-xs text-slate-600"
-                                            :class="cellErrors[`${room.id}:${role}`] ? 'border-accent-400' : 'border-slate-300'"
+                                            class="w-full max-w-full rounded-lg border bg-surface px-2 py-1 text-xs text-text-muted"
+                                            :class="cellErrors[`${room.id}:${role}`] ? 'border-danger' : 'border-border-strong'"
                                             @change="onCellChange(room, role, $event)"
                                         >
                                             <option value="">— Unassigned —</option>
                                             <option v-for="option in poolFor(room, role)" :key="option.value" :value="option.value">{{ option.label }}</option>
                                         </select>
-                                        <span v-else class="text-xs text-slate-300">No eligible staff</span>
-                                        <p v-if="cellErrors[`${room.id}:${role}`]" class="mt-1 text-xs leading-snug text-accent-600">
+                                        <span v-else class="text-xs text-border-strong">No eligible staff</span>
+                                        <p v-if="cellErrors[`${room.id}:${role}`]" class="mt-1 text-xs leading-snug text-danger-fg">
                                             {{ cellErrors[`${room.id}:${role}`] }}
                                         </p>
                                     </template>
@@ -509,7 +509,7 @@ const exportSupervisingExaminers = () => exportCsv(
                             <span class="inline-flex items-center gap-1">
                                 Designation
                                 <Tooltip wrap text="Which exam category this room is used for (e.g. Professional, Sub-Professional). Purely descriptive — printed on room assignment reports, doesn't affect staffing or eligibility.">
-                                    <AppIcon name="information-circle" class="h-3.5 w-3.5 cursor-help text-slate-400 hover:text-slate-600" />
+                                    <AppIcon name="information-circle" class="h-3.5 w-3.5 cursor-help text-text-muted hover:text-text-muted" />
                                 </Tooltip>
                             </span>
                         </th>
@@ -518,24 +518,24 @@ const exportSupervisingExaminers = () => exportCsv(
                     </tr>
             </template>
 
-                    <tr v-for="(room, index) in rooms" :key="room.id" class="transition-colors hover:bg-brand-50/40">
-                        <td class="px-3 py-2 text-slate-400">{{ index + 1 }}</td>
-                        <td class="px-3 py-2 font-medium text-slate-900">
+                    <tr v-for="(room, index) in rooms" :key="room.id" class="transition-colors hover:bg-info-bg/40">
+                        <td class="px-3 py-2 text-text-muted">{{ index + 1 }}</td>
+                        <td class="px-3 py-2 font-medium text-text">
                             {{ room.room_number }}
                             <p v-if="room.designation" class="sm:hidden">
                                 <BaseBadge variant="brand" size="xs">{{ room.designation }}</BaseBadge>
                             </p>
                         </td>
                         <td class="whitespace-nowrap px-3 py-2">
-                            <span class="inline-flex items-center rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-600">
+                            <span class="inline-flex items-center rounded-full bg-surface-muted px-2.5 py-0.5 text-xs font-medium text-text-muted">
                                 {{ room.capacity }} seats
                             </span>
                         </td>
                         <td class="hidden px-3 py-2 md:table-cell">
                             <BaseBadge v-if="room.designation" variant="brand" size="xs">{{ room.designation }}</BaseBadge>
-                            <span v-else class="text-xs text-slate-300">—</span>
+                            <span v-else class="text-xs text-border-strong">—</span>
                         </td>
-                        <td class="hidden whitespace-nowrap px-3 py-2 text-slate-500 md:table-cell">{{ room.created_at }}</td>
+                        <td class="hidden whitespace-nowrap px-3 py-2 text-text-muted md:table-cell">{{ room.created_at }}</td>
                         <td class="px-3 py-2 text-center">
                             <div class="inline-flex gap-1">
                                 <IconButton icon="pencil" label="Edit Room" @click="openEdit(room)" />
@@ -570,12 +570,12 @@ const exportSupervisingExaminers = () => exportCsv(
             <div v-if="!confirmingGenerate" class="space-y-4">
                 <TextInput v-model="generateForm.count" label="Number of Rooms" type="number" required :error="generateForm.errors.count" />
                 <TextInput v-model="generateForm.capacity" label="Capacity per Room" type="number" required :error="generateForm.errors.capacity" />
-                <div class="rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-500">
+                <div class="rounded-lg bg-surface-muted px-3 py-2 text-xs text-text-muted">
                     {{ generatePreview.rooms }} room(s) · {{ generatePreview.seats }} total seats · ~{{ generatePreview.staffNeeded }} staff needed
                 </div>
             </div>
-            <div v-else class="space-y-3 text-sm leading-relaxed text-slate-600">
-                <p class="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-amber-800">
+            <div v-else class="space-y-3 text-sm leading-relaxed text-text-muted">
+                <p class="rounded-lg border border-warning-border bg-warning-bg px-3 py-2 text-warning-fg">
                     This replaces all existing rooms for this venue. ⚠ The existing {{ rooms.length }} room(s) will be deleted, along
                     with any staffing already linked to them.
                 </p>
@@ -603,7 +603,7 @@ const exportSupervisingExaminers = () => exportCsv(
                     :error="addMoreForm.errors.designation"
                     :hint="DESIGNATION_HINT"
                 />
-                <div class="rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-500">
+                <div class="rounded-lg bg-surface-muted px-3 py-2 text-xs text-text-muted">
                     {{ addMorePreview.rooms }} room(s) · {{ addMorePreview.seats }} additional seats
                     <template v-if="addMorePreview.rangeLabel"> · numbered {{ addMorePreview.rangeLabel }}</template>
                 </div>
@@ -637,7 +637,7 @@ const exportSupervisingExaminers = () => exportCsv(
 
         <!-- Remove room confirm -->
         <BaseModal :show="!!removingRoom" title="Remove room" @close="removingRoom = null">
-            <p class="text-sm leading-relaxed text-slate-600">Remove room <strong>{{ removingRoom?.room_number }}</strong>?</p>
+            <p class="text-sm leading-relaxed text-text-muted">Remove room <strong>{{ removingRoom?.room_number }}</strong>?</p>
             <template #footer>
                 <BaseButton variant="outline" size="sm" @click="removingRoom = null">Cancel</BaseButton>
                 <BaseButton variant="accent" size="sm" :loading="removeRoomForm.processing" @click="confirmRemoveRoom">Remove</BaseButton>
@@ -646,7 +646,7 @@ const exportSupervisingExaminers = () => exportCsv(
 
         <!-- Clear all rooms confirm -->
         <BaseModal :show="confirmingClearAll" title="Clear All Rooms?" @close="confirmingClearAll = false">
-            <p class="text-sm leading-relaxed text-slate-600">
+            <p class="text-sm leading-relaxed text-text-muted">
                 This will remove all {{ rooms.length }} room(s) from this venue, along with any staffing linked to them.
             </p>
             <template #footer>
@@ -657,17 +657,17 @@ const exportSupervisingExaminers = () => exportCsv(
 
         <!-- Randomize confirm -->
         <BaseModal :show="!!confirmingRandomize" title="Randomize room staffing" @close="confirmingRandomize = null">
-            <div class="space-y-3 text-sm leading-relaxed text-slate-600">
-                <p v-if="confirmingRandomize === 'all'" class="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-amber-800">
+            <div class="space-y-3 text-sm leading-relaxed text-text-muted">
+                <p v-if="confirmingRandomize === 'all'" class="rounded-lg border border-warning-border bg-warning-bg px-3 py-2 text-warning-fg">
                     This overwrites every current room assignment for Proctor, Room Examiner, and Supervising Examiner roles at
                     <strong>{{ venue.school_name }}</strong>, then re-shuffles and reassigns them from scratch.
                 </p>
-                <p v-else class="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-slate-600">
+                <p v-else class="rounded-lg border border-border bg-surface-muted px-3 py-2 text-text-muted">
                     This only fills rooms that don't have a Proctor, Room Examiner, or Supervising Examiner yet. Rooms already
                     staffed are left untouched.
                 </p>
-                <div class="rounded-lg border border-slate-200 p-3">
-                    <label class="block text-xs font-medium text-slate-700" for="rooms-per-supervisor">
+                <div class="rounded-lg border border-border p-3">
+                    <label class="block text-xs font-medium text-text" for="rooms-per-supervisor">
                         Rooms per Supervising Examiner
                     </label>
                     <input
@@ -676,13 +676,13 @@ const exportSupervisingExaminers = () => exportCsv(
                         type="number"
                         :min="venue.min_rooms_per_supervisor"
                         :max="venue.max_rooms_per_supervisor"
-                        class="mt-1 w-24 rounded-md border-slate-300 text-sm focus:border-brand-500 focus:ring-brand-500"
+                        class="mt-1 w-24 rounded-md border-border-strong text-sm focus:border-primary focus:ring-focus-ring"
                     >
-                    <p class="mt-1 text-xs text-slate-500">
+                    <p class="mt-1 text-xs text-text-muted">
                         Between {{ venue.min_rooms_per_supervisor }} and {{ venue.max_rooms_per_supervisor }}.
                         Saved against this venue, so the staffing map groups rooms the same way.
                     </p>
-                    <p v-if="randomizeForm.errors.rooms_per_supervisor" class="mt-1 text-xs text-rose-600">
+                    <p v-if="randomizeForm.errors.rooms_per_supervisor" class="mt-1 text-xs text-danger-fg">
                         {{ randomizeForm.errors.rooms_per_supervisor }}
                     </p>
                 </div>
@@ -696,7 +696,7 @@ const exportSupervisingExaminers = () => exportCsv(
 
         <!-- Clear staffing confirm -->
         <BaseModal :show="confirmingClearStaffing" title="Clear room staffing" @close="confirmingClearStaffing = false">
-            <p class="text-sm leading-relaxed text-slate-600">
+            <p class="text-sm leading-relaxed text-text-muted">
                 Unlink all Proctor, Room Examiner, and Supervising Examiner assignments from their rooms at
                 <strong>{{ venue.school_name }}</strong>? The assignments themselves are kept — only the room links are removed.
             </p>
@@ -709,8 +709,8 @@ const exportSupervisingExaminers = () => exportCsv(
         <!-- Designation Override -->
         <BaseModal :show="showDesignationOverride" title="Override Room Designations" max-width="lg" @close="showDesignationOverride = false; confirmingBulkDesignation = false; confirmingSaveAll = false">
             <div class="space-y-5">
-                <div class="rounded-lg border border-slate-200 p-4">
-                    <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Bulk Apply</p>
+                <div class="rounded-lg border border-border p-4">
+                    <p class="text-xs font-semibold uppercase tracking-wide text-text-muted">Bulk Apply</p>
                     <div v-if="!confirmingBulkDesignation" class="mt-3 flex flex-wrap items-end gap-3">
                         <SelectInput
                             v-model="bulkDesignationForm.designation"
@@ -729,8 +729,8 @@ const exportSupervisingExaminers = () => exportCsv(
                             Apply
                         </BaseButton>
                     </div>
-                    <div v-else class="mt-3 space-y-3 text-sm text-slate-600">
-                        <p class="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-amber-800">
+                    <div v-else class="mt-3 space-y-3 text-sm text-text-muted">
+                        <p class="rounded-lg border border-warning-border bg-warning-bg px-3 py-2 text-warning-fg">
                             Apply "{{ bulkDesignationForm.designation }}" to
                             {{ bulkDesignationForm.scope === 'all' ? 'all rooms' : 'undesignated rooms only' }}?
                         </p>
@@ -741,18 +741,18 @@ const exportSupervisingExaminers = () => exportCsv(
                     </div>
                 </div>
 
-                <div class="rounded-lg border border-slate-200 p-4">
-                    <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Per-Room Override</p>
+                <div class="rounded-lg border border-border p-4">
+                    <p class="text-xs font-semibold uppercase tracking-wide text-text-muted">Per-Room Override</p>
                     <div class="mt-3 max-h-64 overflow-y-auto">
-                        <table class="min-w-full divide-y divide-slate-200 text-sm">
-                            <thead class="text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+                        <table class="min-w-full divide-y divide-border text-sm">
+                            <thead class="text-left text-xs font-semibold uppercase tracking-wide text-text-muted">
                                 <tr><th class="py-1.5 pr-4">Room</th><th class="py-1.5">Designation</th></tr>
                             </thead>
-                            <tbody class="divide-y divide-slate-100">
+                            <tbody class="divide-y divide-border">
                                 <tr v-for="room in rooms" :key="room.id">
-                                    <td class="py-1.5 pr-4 font-medium text-slate-700">{{ room.room_number }}</td>
+                                    <td class="py-1.5 pr-4 font-medium text-text">{{ room.room_number }}</td>
                                     <td class="py-1.5">
-                                        <select v-model="perRoomDesignations[room.id]" class="rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs text-slate-600">
+                                        <select v-model="perRoomDesignations[room.id]" class="rounded-lg border border-border-strong bg-surface px-2 py-1 text-xs text-text-muted">
                                             <option value="">— None —</option>
                                             <option v-for="d in designationOptions" :key="d" :value="d">{{ d }}</option>
                                         </select>
@@ -761,7 +761,7 @@ const exportSupervisingExaminers = () => exportCsv(
                             </tbody>
                         </table>
                     </div>
-                    <p v-if="confirmingSaveAll" class="mt-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-800">
+                    <p v-if="confirmingSaveAll" class="mt-3 rounded-lg border border-warning-border bg-warning-bg px-3 py-2 text-sm text-warning-fg">
                         Update the designation for {{ changedPerRoomDesignations.length }} room(s)?
                         <button type="button" class="ml-1 font-semibold underline" @click="confirmingSaveAll = false">Cancel</button>
                     </p>
@@ -784,11 +784,11 @@ const exportSupervisingExaminers = () => exportCsv(
         <!-- Manual Room Assignment -->
         <BaseModal :show="showManualAssign" title="Manual Room Assignment" max-width="5xl" @close="showManualAssign = false">
             <div class="space-y-4">
-                <div class="flex gap-2 border-b border-slate-200">
+                <div class="flex gap-2 border-b border-border">
                     <button
                         type="button"
                         class="border-b-2 px-3 py-2 text-sm font-medium"
-                        :class="manualTab === 'rooms' ? 'border-brand-600 text-brand-700' : 'border-transparent text-slate-500'"
+                        :class="manualTab === 'rooms' ? 'border-primary text-link' : 'border-transparent text-text-muted'"
                         @click="manualTab = 'rooms'"
                     >
                         Room Assignments
@@ -796,7 +796,7 @@ const exportSupervisingExaminers = () => exportCsv(
                     <button
                         type="button"
                         class="border-b-2 px-3 py-2 text-sm font-medium"
-                        :class="manualTab === 'supervisors' ? 'border-brand-600 text-brand-700' : 'border-transparent text-slate-500'"
+                        :class="manualTab === 'supervisors' ? 'border-primary text-link' : 'border-transparent text-text-muted'"
                         @click="manualTab = 'supervisors'"
                     >
                         Supervising Examiners
@@ -810,18 +810,18 @@ const exportSupervisingExaminers = () => exportCsv(
                         </BaseButton>
                     </div>
                     <div class="mt-2 max-h-80 overflow-y-auto">
-                        <table class="w-full table-fixed divide-y divide-slate-200 text-sm">
+                        <table class="w-full table-fixed divide-y divide-border text-sm">
                             <colgroup>
                                 <col class="w-1/5">
                                 <col class="w-2/5">
                                 <col class="w-2/5">
                             </colgroup>
-                            <thead class="text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+                            <thead class="text-left text-xs font-semibold uppercase tracking-wide text-text-muted">
                                 <tr><th class="py-1.5 pr-3">Room</th><th class="py-1.5 pr-3">Proctor</th><th class="py-1.5 pr-3">Room Examiner</th></tr>
                             </thead>
-                            <tbody class="divide-y divide-slate-100">
+                            <tbody class="divide-y divide-border">
                                 <tr v-for="room in rooms" :key="room.id">
-                                    <td class="truncate py-1.5 pr-3 font-medium text-slate-700">{{ room.room_number }}</td>
+                                    <td class="truncate py-1.5 pr-3 font-medium text-text">{{ room.room_number }}</td>
                                     <td v-for="role in ['proctor', 'room_examiner']" :key="role" class="py-1.5 pr-3">
                                         <div v-if="occupant(room, role)" class="flex items-center gap-1.5" :class="{ 'opacity-60': pendingCells[`${room.id}:${role}`] }">
                                             <BaseBadge variant="success" size="xs" class="min-w-0 max-w-full truncate" :title="occupant(room, role).member.name">
@@ -829,7 +829,7 @@ const exportSupervisingExaminers = () => exportCsv(
                                             </BaseBadge>
                                             <button
                                                 type="button"
-                                                class="-my-1 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-slate-400 transition-colors hover:bg-accent-50 hover:text-accent-600"
+                                                class="-my-1 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-text-muted transition-colors hover:bg-danger-bg hover:text-danger-fg"
                                                 :aria-label="`Unassign ${occupant(room, role).member.name}`"
                                                 @click="clearCell(occupant(room, role))"
                                             >
@@ -838,15 +838,15 @@ const exportSupervisingExaminers = () => exportCsv(
                                         </div>
                                         <select
                                             v-else-if="poolFor(room, role).length"
-                                            class="w-full max-w-full rounded-lg border bg-white px-2 py-1 text-xs text-slate-600"
-                                            :class="cellErrors[`${room.id}:${role}`] ? 'border-accent-400' : 'border-slate-300'"
+                                            class="w-full max-w-full rounded-lg border bg-surface px-2 py-1 text-xs text-text-muted"
+                                            :class="cellErrors[`${room.id}:${role}`] ? 'border-danger' : 'border-border-strong'"
                                             @change="onCellChange(room, role, $event)"
                                         >
                                             <option value="">— Unassigned —</option>
                                             <option v-for="option in poolFor(room, role)" :key="option.value" :value="option.value">{{ option.label }}</option>
                                         </select>
-                                        <span v-else class="text-xs text-slate-300">No eligible staff</span>
-                                        <p v-if="cellErrors[`${room.id}:${role}`]" class="mt-1 text-xs leading-snug text-accent-600">
+                                        <span v-else class="text-xs text-border-strong">No eligible staff</span>
+                                        <p v-if="cellErrors[`${room.id}:${role}`]" class="mt-1 text-xs leading-snug text-danger-fg">
                                             {{ cellErrors[`${room.id}:${role}`] }}
                                         </p>
                                     </td>
@@ -857,7 +857,7 @@ const exportSupervisingExaminers = () => exportCsv(
                 </div>
 
                 <div v-else>
-                    <p class="text-xs text-slate-400">
+                    <p class="text-xs text-text-muted">
                         Each Supervising Examiner oversees a group of up to {{ roomsPerSupervisor }} rooms, anchored at the group's
                         first room.
                     </p>
@@ -867,17 +867,17 @@ const exportSupervisingExaminers = () => exportCsv(
                         </BaseButton>
                     </div>
                     <div class="mt-2 max-h-80 overflow-y-auto">
-                        <table class="w-full table-fixed divide-y divide-slate-200 text-sm">
+                        <table class="w-full table-fixed divide-y divide-border text-sm">
                             <colgroup>
                                 <col class="w-1/5">
                                 <col class="w-4/5">
                             </colgroup>
-                            <thead class="text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+                            <thead class="text-left text-xs font-semibold uppercase tracking-wide text-text-muted">
                                 <tr><th class="py-1.5 pr-3">Room Group (anchor room)</th><th class="py-1.5 pr-3">Supervising Examiner</th></tr>
                             </thead>
-                            <tbody class="divide-y divide-slate-100">
+                            <tbody class="divide-y divide-border">
                                 <tr v-for="room in anchorRooms" :key="room.id">
-                                    <td class="truncate py-1.5 pr-3 font-medium text-slate-700">{{ room.room_number }}</td>
+                                    <td class="truncate py-1.5 pr-3 font-medium text-text">{{ room.room_number }}</td>
                                     <td class="py-1.5 pr-3">
                                         <div v-if="occupant(room, 'supervising_examiner')" class="flex items-center gap-1.5" :class="{ 'opacity-60': pendingCells[`${room.id}:supervising_examiner`] }">
                                             <BaseBadge variant="success" size="xs" class="min-w-0 max-w-full truncate" :title="occupant(room, 'supervising_examiner').member.name">
@@ -885,7 +885,7 @@ const exportSupervisingExaminers = () => exportCsv(
                                             </BaseBadge>
                                             <button
                                                 type="button"
-                                                class="-my-1 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-slate-400 transition-colors hover:bg-accent-50 hover:text-accent-600"
+                                                class="-my-1 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-text-muted transition-colors hover:bg-danger-bg hover:text-danger-fg"
                                                 :aria-label="`Unassign ${occupant(room, 'supervising_examiner').member.name}`"
                                                 @click="clearCell(occupant(room, 'supervising_examiner'))"
                                             >
@@ -894,15 +894,15 @@ const exportSupervisingExaminers = () => exportCsv(
                                         </div>
                                         <select
                                             v-else-if="poolFor(room, 'supervising_examiner').length"
-                                            class="w-full max-w-full rounded-lg border bg-white px-2 py-1 text-xs text-slate-600"
-                                            :class="cellErrors[`${room.id}:supervising_examiner`] ? 'border-accent-400' : 'border-slate-300'"
+                                            class="w-full max-w-full rounded-lg border bg-surface px-2 py-1 text-xs text-text-muted"
+                                            :class="cellErrors[`${room.id}:supervising_examiner`] ? 'border-danger' : 'border-border-strong'"
                                             @change="onCellChange(room, 'supervising_examiner', $event)"
                                         >
                                             <option value="">— Unassigned —</option>
                                             <option v-for="option in poolFor(room, 'supervising_examiner')" :key="option.value" :value="option.value">{{ option.label }}</option>
                                         </select>
-                                        <span v-else class="text-xs text-slate-300">No eligible staff</span>
-                                        <p v-if="cellErrors[`${room.id}:supervising_examiner`]" class="mt-1 text-xs leading-snug text-accent-600">
+                                        <span v-else class="text-xs text-border-strong">No eligible staff</span>
+                                        <p v-if="cellErrors[`${room.id}:supervising_examiner`]" class="mt-1 text-xs leading-snug text-danger-fg">
                                             {{ cellErrors[`${room.id}:supervising_examiner`] }}
                                         </p>
                                     </td>

@@ -171,43 +171,43 @@ const detailItems = (m) => [
             <!-- Header skeleton -->
             <div class="flex items-start justify-between gap-4">
                 <div class="flex items-start gap-4">
-                    <div class="h-12 w-12 shrink-0 rounded-full bg-slate-200" />
+                    <div class="h-12 w-12 shrink-0 rounded-full bg-border" />
                     <div class="space-y-2">
-                        <div class="h-3 w-32 rounded bg-slate-200" />
-                        <div class="h-5 w-56 rounded bg-slate-200" />
+                        <div class="h-3 w-32 rounded bg-border" />
+                        <div class="h-5 w-56 rounded bg-border" />
                         <div class="flex gap-2">
-                            <div class="h-5 w-16 rounded-full bg-slate-200" />
-                            <div class="h-5 w-28 rounded-full bg-slate-200" />
+                            <div class="h-5 w-16 rounded-full bg-border" />
+                            <div class="h-5 w-28 rounded-full bg-border" />
                         </div>
                     </div>
                 </div>
                 <div class="flex gap-2">
-                    <div class="h-8 w-16 rounded-lg bg-slate-200" />
-                    <div class="h-8 w-20 rounded-lg bg-slate-200" />
+                    <div class="h-8 w-16 rounded-lg bg-border" />
+                    <div class="h-8 w-20 rounded-lg bg-border" />
                 </div>
             </div>
 
             <!-- Tab bar skeleton -->
-            <div class="flex gap-4 border-b border-slate-200 pb-2">
-                <div v-for="i in 4" :key="i" class="h-4 w-24 rounded bg-slate-200" />
+            <div class="flex gap-4 border-b border-border pb-2">
+                <div v-for="i in 4" :key="i" class="h-4 w-24 rounded bg-border" />
             </div>
 
             <!-- Details tab skeleton -->
             <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 <div v-for="i in 8" :key="i" class="space-y-1.5">
-                    <div class="h-3 w-16 rounded bg-slate-200" />
-                    <div class="h-4 w-28 rounded bg-slate-200" />
+                    <div class="h-3 w-16 rounded bg-border" />
+                    <div class="h-4 w-28 rounded bg-border" />
                 </div>
             </div>
         </div>
 
         <template v-else-if="raw">
-            <div class="-mx-6 -mt-5 space-y-4 border-b border-slate-200 px-6 pt-5">
+            <div class="-mx-6 -mt-5 space-y-4 border-b border-border px-6 pt-5">
                 <!-- Header with photo -->
                 <div class="flex items-start justify-between gap-4">
                     <div class="flex min-w-0 items-start gap-4">
                         <div class="shrink-0">
-                            <div class="flex h-12 w-12 items-center justify-center overflow-hidden rounded-full bg-brand-100 text-sm font-semibold text-brand-700 ring-2 ring-slate-100">
+                            <div class="flex h-12 w-12 items-center justify-center overflow-hidden rounded-full bg-info-bg text-sm font-semibold text-link ring-2 ring-border">
                                 <UserAvatar
                                     :src="member().photo_url"
                                     :name="member().name"
@@ -216,8 +216,8 @@ const detailItems = (m) => [
                             </div>
                         </div>
                         <div class="min-w-0">
-                            <p class="break-words text-xs font-medium uppercase tracking-wide text-brand-700">{{ member().proctad_id }}</p>
-                            <h3 class="break-words text-xl font-semibold text-slate-900">{{ member().name }}</h3>
+                            <p class="break-words text-xs font-medium uppercase tracking-wide text-link">{{ member().proctad_id }}</p>
+                            <h3 class="break-words text-xl font-semibold text-text">{{ member().name }}</h3>
                             <div class="mt-1 flex flex-wrap items-center gap-2">
                                 <BaseBadge :variant="member().status_variant">{{ member().status_label }}</BaseBadge>
                                 <BaseBadge v-if="member().testing_center" variant="neutral">
@@ -240,7 +240,7 @@ const detailItems = (m) => [
                     <div v-if="can().update" class="flex shrink-0 gap-2">
                         <BaseButton variant="outline" size="sm" @click="openEditModal">Edit</BaseButton>
                         <BaseButton variant="ghost" size="sm" @click="showDeleteModal = true">
-                            <span class="text-accent-600">Remove</span>
+                            <span class="text-danger-fg">Remove</span>
                         </BaseButton>
                     </div>
                 </div>
@@ -248,7 +248,7 @@ const detailItems = (m) => [
                 <!-- Disqualification banner -->
                 <div
                     v-if="member().status === 'disqualified' && member().disqualification_remarks"
-                    class="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800"
+                    class="rounded-lg border border-warning-border bg-warning-bg px-4 py-3 text-sm text-warning-fg"
                 >
                     <strong>Disqualification remarks:</strong> {{ member().disqualification_remarks }}
                 </div>
@@ -261,8 +261,8 @@ const detailItems = (m) => [
                 <div v-if="activeTab === 'details'">
                     <dl class="grid gap-4 text-sm sm:grid-cols-2 lg:grid-cols-3">
                         <div v-for="[label, value] in detailItems(member())" :key="label" class="min-w-0">
-                            <dt class="text-xs font-medium uppercase tracking-wide text-slate-400">{{ label }}</dt>
-                            <dd class="mt-0.5 break-words text-slate-700">{{ value }}</dd>
+                            <dt class="text-xs font-medium uppercase tracking-wide text-text-muted">{{ label }}</dt>
+                            <dd class="mt-0.5 break-words text-text">{{ value }}</dd>
                         </div>
                     </dl>
                 </div>
@@ -270,25 +270,25 @@ const detailItems = (m) => [
                 <!-- Eligibility Requirements -->
                 <div v-else-if="activeTab === 'requirements'" class="min-w-0">
                     <div class="flex items-center justify-between">
-                        <h4 class="text-base font-semibold text-slate-900">Eligibility Requirements</h4>
+                        <h4 class="text-base font-semibold text-text">Eligibility Requirements</h4>
                         <BaseBadge :variant="compliedCount() === requirements().length ? 'success' : 'warning'">
                             {{ compliedCount() }} / {{ requirements().length }} complied
                         </BaseBadge>
                     </div>
 
-                    <ul class="mt-4 divide-y divide-slate-100">
+                    <ul class="mt-4 divide-y divide-border">
                         <li v-for="req in requirements()" :key="req.key" class="py-4">
                             <div class="flex flex-wrap items-start justify-between gap-3">
                                 <div class="flex items-start gap-3">
                                     <span
                                         class="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full"
-                                        :class="req.complied ? 'bg-emerald-100 text-emerald-600' : 'bg-slate-100 text-slate-400'"
+                                        :class="req.complied ? 'bg-success-bg text-success-fg' : 'bg-surface-muted text-text-muted'"
                                     >
                                         <AppIcon :name="req.complied ? 'check' : 'x-mark'" class="h-3.5 w-3.5" />
                                     </span>
                                     <div class="min-w-0">
-                                        <p class="break-words text-sm font-medium text-slate-800">{{ req.label }}</p>
-                                        <p v-if="!can().update && req.remarks" class="mt-0.5 break-words text-xs text-slate-500">
+                                        <p class="break-words text-sm font-medium text-text">{{ req.label }}</p>
+                                        <p v-if="!can().update && req.remarks" class="mt-0.5 break-words text-xs text-text-muted">
                                             {{ req.remarks }}
                                         </p>
                                     </div>
@@ -296,7 +296,7 @@ const detailItems = (m) => [
                                 <a
                                     v-if="req.has_file"
                                     :href="`/members/${member().id}/requirements/${req.key}/download`"
-                                    class="inline-flex items-center gap-1 text-xs font-medium text-brand-700 hover:underline"
+                                    class="inline-flex items-center gap-1 text-xs font-medium text-link hover:underline"
                                 >
                                     <AppIcon name="document-text" class="h-4 w-4" />
                                     Download file
@@ -309,9 +309,9 @@ const detailItems = (m) => [
                                     v-model="rows[req.key].remarks"
                                     type="text"
                                     placeholder="Remarks (optional)"
-                                    class="rounded-lg border border-slate-300 px-3 py-1.5 text-sm text-slate-700 placeholder:text-slate-400 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-100"
+                                    class="rounded-lg border border-border-strong px-3 py-1.5 text-sm text-text placeholder:text-text-muted focus:border-primary focus:outline-none focus:ring-2 focus:ring-info-border"
                                 >
-                                <label class="min-w-0 cursor-pointer text-xs font-medium text-slate-500 hover:text-brand-700">
+                                <label class="min-w-0 cursor-pointer text-xs font-medium text-text-muted hover:text-link">
                                     <input type="file" class="sr-only" accept=".pdf,.jpg,.jpeg,.png" @change="onFileChange(req, $event)">
                                     <span class="flex items-center gap-1">
                                         <AppIcon name="cloud-arrow-up" class="h-4 w-4 shrink-0" />
@@ -338,7 +338,7 @@ const detailItems = (m) => [
                 <div v-else-if="activeTab === 'id'" class="grid gap-6 md:grid-cols-2">
                     <BaseCard padding="none" class="flex min-w-0 flex-col p-6">
                         <div class="flex items-center justify-between gap-2 print:hidden">
-                            <h4 class="text-base font-semibold text-slate-900">ID Card</h4>
+                            <h4 class="text-base font-semibold text-text">ID Card</h4>
                             <BaseButton variant="outline" size="sm" @click="printCard">Print ID Card</BaseButton>
                         </div>
                         <div id="print-id-card" class="mt-4 flex flex-1 items-center justify-center">
@@ -348,7 +348,7 @@ const detailItems = (m) => [
 
                     <BaseCard padding="none" class="flex min-w-0 flex-col p-6 print:hidden">
                         <div class="flex items-center justify-between gap-2">
-                            <h4 class="text-base font-semibold text-slate-900">QR Code</h4>
+                            <h4 class="text-base font-semibold text-text">QR Code</h4>
                             <div class="flex gap-2">
                                 <BaseButton variant="outline" size="sm" @click="showQrModal = true">View</BaseButton>
                                 <BaseButton variant="outline" size="sm" @click="downloadQr">Download</BaseButton>
@@ -356,7 +356,7 @@ const detailItems = (m) => [
                         </div>
                         <div class="mt-4 flex flex-1 flex-col items-center justify-center gap-3">
                             <QrCode ref="qrRef" :value="idCard().qr_value" :size="200" />
-                            <p class="break-all text-center text-xs text-slate-500">{{ idCard().qr_value }}</p>
+                            <p class="break-all text-center text-xs text-text-muted">{{ idCard().qr_value }}</p>
                         </div>
                     </BaseCard>
                 </div>
@@ -364,7 +364,7 @@ const detailItems = (m) => [
                 <!-- Service History -->
                 <div v-else-if="activeTab === 'history'">
                     <div class="flex items-center justify-between">
-                        <h4 class="text-lg font-semibold text-slate-900">Service History</h4>
+                        <h4 class="text-lg font-semibold text-text">Service History</h4>
                         <div class="flex gap-2">
                             <BaseButton :href="`/members/${member().id}/service-history/print`" external target="_blank" variant="outline" size="sm">
                                 Print
@@ -385,25 +385,25 @@ const detailItems = (m) => [
                             { label: 'Rating' },
                         ]"
                     >
-                                <tr v-for="record in serviceHistory()" :key="record.id" class="transition-colors hover:bg-brand-50/40">
+                                <tr v-for="record in serviceHistory()" :key="record.id" class="transition-colors hover:bg-info-bg/40">
                                     <td class="px-3 py-2">
-                                        <p class="font-medium text-slate-900">{{ record.exam_title }}</p>
-                                        <p class="text-xs text-slate-500">{{ record.exam_type }}</p>
-                                        <p class="text-xs text-slate-400 sm:hidden">{{ record.role_label }}</p>
+                                        <p class="font-medium text-text">{{ record.exam_title }}</p>
+                                        <p class="text-xs text-text-muted">{{ record.exam_type }}</p>
+                                        <p class="text-xs text-text-muted sm:hidden">{{ record.role_label }}</p>
                                     </td>
-                                    <td class="whitespace-nowrap px-3 py-2 text-slate-600">{{ record.exam_date }}</td>
-                                    <td class="hidden whitespace-nowrap px-3 py-2 text-slate-600 sm:table-cell">{{ record.role_label }}</td>
+                                    <td class="whitespace-nowrap px-3 py-2 text-text-muted">{{ record.exam_date }}</td>
+                                    <td class="hidden whitespace-nowrap px-3 py-2 text-text-muted sm:table-cell">{{ record.role_label }}</td>
                                     <td class="hidden px-3 py-2 md:table-cell">
-                                        <span v-if="record.attended" class="inline-flex items-center gap-1 text-emerald-700">
+                                        <span v-if="record.attended" class="inline-flex items-center gap-1 text-success-fg">
                                             <AppIcon name="check-circle" class="h-4 w-4" /> Confirmed
                                         </span>
-                                        <span v-else class="text-slate-400">Not confirmed</span>
+                                        <span v-else class="text-text-muted">Not confirmed</span>
                                     </td>
                                     <td class="px-3 py-2">
                                         <BaseBadge v-if="record.rating_label" :variant="record.rating_variant">
                                             {{ record.rating_label }}
                                         </BaseBadge>
-                                        <span v-else class="text-slate-400">—</span>
+                                        <span v-else class="text-text-muted">—</span>
                                     </td>
                                 </tr>
                     </BaseTable>
@@ -418,7 +418,7 @@ const detailItems = (m) => [
             </div>
         </template>
 
-        <div v-else class="py-16 text-center text-sm text-slate-400">
+        <div v-else class="py-16 text-center text-sm text-text-muted">
             {{ error ?? 'Could not load member details.' }}
         </div>
     </BaseModal>
@@ -434,7 +434,7 @@ const detailItems = (m) => [
     <BaseModal :show="showQrModal" title="QR Code" @close="showQrModal = false">
         <div class="flex flex-col items-center gap-4">
             <QrCode v-if="raw" :value="idCard().qr_value" :size="320" />
-            <p class="break-all text-center text-xs text-slate-500">{{ raw ? idCard().qr_value : '' }}</p>
+            <p class="break-all text-center text-xs text-text-muted">{{ raw ? idCard().qr_value : '' }}</p>
         </div>
         <template #footer>
             <BaseButton variant="outline" size="sm" @click="showQrModal = false">Close</BaseButton>
@@ -444,7 +444,7 @@ const detailItems = (m) => [
 
     <!-- Delete confirmation -->
     <BaseModal :show="showDeleteModal" title="Remove member" @close="showDeleteModal = false">
-        <p class="text-sm leading-relaxed text-slate-600">
+        <p class="text-sm leading-relaxed text-text-muted">
             Remove <strong>{{ member()?.name }}</strong> ({{ member()?.proctad_id }}) from the registry?
             The record is archived and the PROCTAD ID stays permanently reserved — it will never be reissued.
         </p>

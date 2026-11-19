@@ -4,7 +4,8 @@ import { computed, ref } from 'vue';
 const props = defineProps({
     title: { type: String, required: true },
     items: { type: Array, required: true }, // [{ label, value }]
-    color: { type: String, default: '#2A338F' },
+    // A CSS colour; the default follows the theme (lighter in dark mode).
+    color: { type: String, default: 'var(--color-chart-1)' },
     // Heading for the label column in the "View as table" fallback.
     categoryLabel: { type: String, default: 'Category' },
     valueLabel: { type: String, default: 'Count' },
@@ -74,25 +75,25 @@ const bars = computed(() => props.items.map((item, i) => {
 </script>
 
 <template>
-    <div class="rounded-xl border border-slate-200 bg-white p-5">
+    <div class="rounded-xl border border-border bg-surface p-5">
         <div class="flex items-center justify-between">
-            <h3 class="text-sm font-semibold text-slate-900">{{ title }}</h3>
-            <button type="button" class="text-xs font-medium text-brand-700 hover:underline" @click="showTable = !showTable">
+            <h3 class="text-sm font-semibold text-text">{{ title }}</h3>
+            <button type="button" class="text-xs font-medium text-link hover:underline" @click="showTable = !showTable">
                 {{ showTable ? 'View chart' : 'View as table' }}
             </button>
         </div>
 
         <table v-if="showTable" class="mt-4 w-full text-sm">
             <thead>
-                <tr class="border-b border-slate-200 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+                <tr class="border-b border-border text-left text-xs font-semibold uppercase tracking-wide text-text-muted">
                     <th class="py-1.5">{{ categoryLabel }}</th>
                     <th class="py-1.5 text-right">{{ valueLabel }}</th>
                 </tr>
             </thead>
-            <tbody class="divide-y divide-slate-100">
+            <tbody class="divide-y divide-border">
                 <tr v-for="item in items" :key="item.label">
-                    <td class="py-1.5 text-slate-700">{{ item.label }}</td>
-                    <td class="py-1.5 text-right font-medium text-slate-900">{{ item.value.toLocaleString() }}</td>
+                    <td class="py-1.5 text-text">{{ item.label }}</td>
+                    <td class="py-1.5 text-right font-medium text-text">{{ item.value.toLocaleString() }}</td>
                 </tr>
             </tbody>
         </table>
@@ -117,7 +118,7 @@ const bars = computed(() => props.items.map((item, i) => {
                 :y="bar.y"
                 :width="barWidth"
                 :height="Math.max(bar.barHeight, 1)"
-                :fill="color"
+                :style="{ fill: color }"
                 :fill-opacity="hoverIndex === null || bars.indexOf(bar) === hoverIndex ? 1 : 0.55"
                 rx="4"
             />
@@ -130,7 +131,7 @@ const bars = computed(() => props.items.map((item, i) => {
                 text-anchor="middle"
                 font-size="11"
                 font-weight="600"
-                fill="#0b0b0b"
+                style="fill: var(--color-text)"
             >
                 {{ bar.value.toLocaleString() }}
             </text>
@@ -142,7 +143,7 @@ const bars = computed(() => props.items.map((item, i) => {
                 :y="height - 8 - (bar.lines.length - 1) * 12"
                 text-anchor="middle"
                 :font-size="labelFontSize"
-                fill="#898781"
+                style="fill: var(--color-text-muted)"
             >
                 <title>{{ bar.label }}</title>
                 <tspan v-for="(line, i) in bar.lines" :key="line + i" :x="bar.cx" :dy="i === 0 ? 0 : 12">{{ line }}</tspan>

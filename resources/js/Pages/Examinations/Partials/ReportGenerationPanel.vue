@@ -108,8 +108,8 @@ const generate = () => {
 <template>
     <div>
         <BaseCard padding="none" class="p-5">
-            <h2 class="text-base font-semibold text-slate-900">Step 5 · Generate Reports</h2>
-            <p class="mt-1 text-sm text-slate-500">
+            <h2 class="text-base font-semibold text-text">Step 5 · Generate Reports</h2>
+            <p class="mt-1 text-sm text-text-muted">
                 Generate the final printable and payroll documents for this examination. Each report has its own
                 filters and downloads directly as an Excel file.
             </p>
@@ -118,11 +118,11 @@ const generate = () => {
                 <div
                     v-for="report in reports"
                     :key="report.key"
-                    class="flex flex-col rounded-xl border border-slate-200 p-4"
+                    class="flex flex-col rounded-xl border border-border p-4"
                 >
-                    <AppIcon :name="report.icon" class="h-6 w-6 text-brand-600" />
-                    <h3 class="mt-2 text-sm font-semibold text-slate-900">{{ report.title }}</h3>
-                    <p class="mt-1 flex-1 text-xs text-slate-500">{{ report.description }}</p>
+                    <AppIcon :name="report.icon" class="h-6 w-6 text-link" />
+                    <h3 class="mt-2 text-sm font-semibold text-text">{{ report.title }}</h3>
+                    <p class="mt-1 flex-1 text-xs text-text-muted">{{ report.description }}</p>
                     <BaseButton class="mt-3" variant="primary" size="sm" @click="open(report)">
                         Generate
                     </BaseButton>
@@ -142,7 +142,7 @@ const generate = () => {
                     @update:model-value="onVenueChange"
                 />
 
-                <p v-if="checking" class="text-sm text-slate-500">Checking report readiness…</p>
+                <p v-if="checking" class="text-sm text-text-muted">Checking report readiness…</p>
 
                 <BaseAlert v-if="!checking && blocking.length" variant="error" title="Cannot generate yet">
                     <ul class="list-disc space-y-1 pl-4">

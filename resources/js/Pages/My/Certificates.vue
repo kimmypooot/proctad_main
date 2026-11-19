@@ -114,7 +114,7 @@ const closeViewer = () => (viewing.value = null);
                     :options="[{ value: '', label: 'All types' }, ...typeOptions]"
                 />
             </BaseCard>
-            <div v-if="hasActiveFilters" class="mt-2 flex items-center justify-between text-sm text-slate-500">
+            <div v-if="hasActiveFilters" class="mt-2 flex items-center justify-between text-sm text-text-muted">
                 <span>{{ filteredCertificates.length }} of {{ certificates.length }} certificate(s)</span>
                 <BaseButton variant="link" size="sm" @click="resetFilters">Clear filters</BaseButton>
             </div>
@@ -127,16 +127,16 @@ const closeViewer = () => (viewing.value = null);
                     class="flex flex-wrap items-center justify-between gap-4 p-5 transition-shadow duration-200 hover:shadow-md"
                 >
                     <div class="flex items-start gap-4">
-                        <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-600">
+                        <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-info-bg text-link">
                             <AppIcon :name="iconFor(certificate)" class="h-5 w-5" />
                         </span>
                         <div>
-                            <p class="text-xs font-semibold uppercase tracking-wide text-brand-700">{{ certificate.type_label }}</p>
-                            <p class="mt-1 font-mono text-sm font-semibold text-slate-900">{{ certificate.certificate_no ?? '— pending —' }}</p>
-                            <p class="mt-0.5 text-sm text-slate-600">{{ certificate.source }}</p>
-                            <p v-if="certificate.source_date" class="text-xs text-slate-400">{{ certificate.source_date }}</p>
-                            <p v-if="certificate.released_at" class="text-xs text-slate-400">Released {{ certificate.released_at }}</p>
-                            <p v-if="certificate.disapproval_remarks" class="mt-1 max-w-md text-xs text-accent-600">
+                            <p class="text-xs font-semibold uppercase tracking-wide text-link">{{ certificate.type_label }}</p>
+                            <p class="mt-1 font-mono text-sm font-semibold text-text">{{ certificate.certificate_no ?? '— pending —' }}</p>
+                            <p class="mt-0.5 text-sm text-text-muted">{{ certificate.source }}</p>
+                            <p v-if="certificate.source_date" class="text-xs text-text-muted">{{ certificate.source_date }}</p>
+                            <p v-if="certificate.released_at" class="text-xs text-text-muted">Released {{ certificate.released_at }}</p>
+                            <p v-if="certificate.disapproval_remarks" class="mt-1 max-w-md text-xs text-danger-fg">
                                 {{ certificate.disapproval_remarks }}
                             </p>
                         </div>
@@ -177,7 +177,7 @@ const closeViewer = () => (viewing.value = null);
 
         <!-- View certificate modal -->
         <BaseModal :show="!!viewing" :title="viewing?.certificate_no ?? 'Certificate'" max-width="3xl" @close="closeViewer">
-            <div v-if="viewing" class="-mx-6 -my-5 overflow-hidden rounded-b-xl bg-slate-100">
+            <div v-if="viewing" class="-mx-6 -my-5 overflow-hidden rounded-b-xl bg-surface-muted">
                 <iframe
                     :key="viewing.id"
                     :src="`/certificates/${viewing.id}/view`"

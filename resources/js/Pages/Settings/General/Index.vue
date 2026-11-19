@@ -112,13 +112,13 @@ const confirmDelete = () => destroyForm.delete(`/settings/${deleting.value.id}`,
             <section
                 v-for="group in populatedGroups"
                 :key="group.name"
-                class="overflow-hidden rounded-xl border border-slate-200 bg-white"
+                class="overflow-hidden rounded-xl border border-border bg-surface"
             >
-                <header class="border-b border-slate-200 bg-slate-50 px-5 py-3">
-                    <h2 class="text-sm font-semibold text-slate-900">{{ group.name }}</h2>
+                <header class="border-b border-border bg-surface-muted px-5 py-3">
+                    <h2 class="text-sm font-semibold text-text">{{ group.name }}</h2>
                 </header>
 
-                <div class="divide-y divide-slate-100">
+                <div class="divide-y divide-border">
                     <div
                         v-for="setting in group.settings"
                         :key="setting.id"
@@ -126,7 +126,7 @@ const confirmDelete = () => destroyForm.delete(`/settings/${deleting.value.id}`,
                     >
                         <div class="min-w-0 sm:max-w-xl">
                             <div class="flex flex-wrap items-center gap-2">
-                                <p class="text-sm font-medium text-slate-900">{{ setting.label }}</p>
+                                <p class="text-sm font-medium text-text">{{ setting.label }}</p>
                                 <BaseBadge
                                     v-if="setting.control === 'toggle'"
                                     :variant="isOn(setting) ? 'success' : 'accent'"
@@ -135,7 +135,7 @@ const confirmDelete = () => destroyForm.delete(`/settings/${deleting.value.id}`,
                                     {{ isOn(setting) ? setting.on_label : setting.off_label }}
                                 </BaseBadge>
                             </div>
-                            <p v-if="setting.help" class="mt-1 text-sm leading-relaxed text-slate-500">
+                            <p v-if="setting.help" class="mt-1 text-sm leading-relaxed text-text-muted">
                                 {{ setting.help }}
                             </p>
                         </div>
@@ -155,7 +155,7 @@ const confirmDelete = () => destroyForm.delete(`/settings/${deleting.value.id}`,
 
                             <div v-else-if="setting.control === 'select'" class="w-full sm:w-72">
                                 <select
-                                    class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-700"
+                                    class="w-full rounded-lg border border-border-strong bg-surface px-3 py-2 text-sm text-text"
                                     :value="setting.value"
                                     :disabled="!can.manage || savingId === setting.id"
                                     @change="saveValue(setting, $event.target.value)"
@@ -170,12 +170,12 @@ const confirmDelete = () => destroyForm.delete(`/settings/${deleting.value.id}`,
                                 <input
                                     :type="setting.control === 'number' ? 'number' : 'text'"
                                     min="0"
-                                    class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-700 sm:w-48"
+                                    class="w-full rounded-lg border border-border-strong bg-surface px-3 py-2 text-sm text-text sm:w-48"
                                     :value="drafts[setting.id] ?? setting.value"
                                     :disabled="!can.manage"
                                     @input="drafts[setting.id] = $event.target.value"
                                 />
-                                <span v-if="setting.suffix" class="text-sm text-slate-500">{{ setting.suffix }}</span>
+                                <span v-if="setting.suffix" class="text-sm text-text-muted">{{ setting.suffix }}</span>
                                 <BaseButton
                                     v-if="can.manage && isDirty(setting)"
                                     variant="primary"
@@ -197,13 +197,13 @@ const confirmDelete = () => destroyForm.delete(`/settings/${deleting.value.id}`,
         <div v-if="can.manage" class="mt-6">
             <button
                 type="button"
-                class="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-slate-500 hover:text-slate-700"
+                class="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-text-muted hover:text-text"
                 @click="showAdvanced = !showAdvanced"
             >
                 <AppIcon :name="showAdvanced ? 'chevron-down' : 'chevron-right'" class="h-3.5 w-3.5" />
                 Advanced — raw configuration values
             </button>
-            <p v-if="showAdvanced" class="mt-2 text-xs leading-relaxed text-slate-500">
+            <p v-if="showAdvanced" class="mt-2 text-xs leading-relaxed text-text-muted">
                 These are the stored keys and values behind the options above. Only change them if you know what a
                 key does. SMTP credentials are not here — they live in the server's
                 <code class="text-xs">.env</code> file.
@@ -229,11 +229,11 @@ const confirmDelete = () => destroyForm.delete(`/settings/${deleting.value.id}`,
                 { label: 'Actions', align: 'center' },
             ]"
         >
-                    <tr v-for="setting in settings" :key="setting.id" class="transition-colors hover:bg-brand-50/40">
-                        <td class="px-3 py-2 font-mono text-xs font-medium text-slate-900">{{ setting.key }}</td>
-                        <td class="max-w-[10rem] truncate px-3 py-2 text-slate-600" :title="setting.value || ''">{{ setting.value || '—' }}</td>
+                    <tr v-for="setting in settings" :key="setting.id" class="transition-colors hover:bg-info-bg/40">
+                        <td class="px-3 py-2 font-mono text-xs font-medium text-text">{{ setting.key }}</td>
+                        <td class="max-w-[10rem] truncate px-3 py-2 text-text-muted" :title="setting.value || ''">{{ setting.value || '—' }}</td>
                         <td class="hidden px-3 py-2 sm:table-cell"><BaseBadge variant="neutral">{{ setting.type }}</BaseBadge></td>
-                        <td class="hidden max-w-xs truncate px-3 py-2 text-slate-500 xl:table-cell" :title="setting.description || ''">{{ setting.description || '—' }}</td>
+                        <td class="hidden max-w-xs truncate px-3 py-2 text-text-muted xl:table-cell" :title="setting.description || ''">{{ setting.description || '—' }}</td>
                         <td class="hidden px-3 py-2 md:table-cell">
                             <BaseBadge :variant="setting.is_public ? 'success' : 'neutral'">
                                 {{ setting.is_public ? 'Public' : 'Internal' }}
@@ -311,7 +311,7 @@ const confirmDelete = () => destroyForm.delete(`/settings/${deleting.value.id}`,
 
         <!-- Delete confirm -->
         <BaseModal :show="!!deleting" title="Remove setting" @close="deleting = null">
-            <p class="text-sm leading-relaxed text-slate-600">
+            <p class="text-sm leading-relaxed text-text-muted">
                 Remove <strong class="font-mono">{{ deleting?.key }}</strong>? Any code reading this key will fall back to its default.
             </p>
             <template #footer>

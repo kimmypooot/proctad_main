@@ -57,21 +57,21 @@ const content = computed(() => ({
             </div>
             <div class="absolute inset-0 -z-10 bg-gradient-to-b from-brand-900/80 via-brand-900/70 to-brand-900/85" aria-hidden="true" />
 
-            <div class="mx-auto w-full max-w-lg rounded-xl border border-slate-200 bg-white p-8 text-center shadow-xl">
-                <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-amber-100">
-                    <AppIcon :name="content.icon" class="h-6 w-6 text-amber-600" />
+            <div class="mx-auto w-full max-w-lg rounded-xl border border-border bg-surface p-8 text-center shadow-xl">
+                <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-warning-bg">
+                    <AppIcon :name="content.icon" class="h-6 w-6 text-warning-fg" />
                 </div>
 
-                <h1 class="mt-4 text-xl font-bold tracking-tight text-slate-900">{{ content.title }}</h1>
+                <h1 class="mt-4 text-xl font-bold tracking-tight text-text">{{ content.title }}</h1>
 
-                <p class="mt-3 text-sm leading-relaxed text-slate-600">{{ content.body }}</p>
-                <p v-if="content.hint" class="mt-3 text-sm leading-relaxed text-slate-600">{{ content.hint }}</p>
+                <p class="mt-3 text-sm leading-relaxed text-text-muted">{{ content.body }}</p>
+                <p v-if="content.hint" class="mt-3 text-sm leading-relaxed text-text-muted">{{ content.hint }}</p>
 
                 <div class="mt-6 flex flex-wrap justify-center gap-3">
                     <BaseButton href="/" variant="primary" size="sm">Back to home</BaseButton>
                     <Link
                         href="/dashboard"
-                        class="inline-flex items-center text-sm font-semibold text-brand-700 hover:underline"
+                        class="inline-flex items-center text-sm font-semibold text-link hover:underline"
                     >
                         Go to my dashboard
                     </Link>
@@ -79,7 +79,7 @@ const content = computed(() => ({
 
                 <!-- Small and last: useful when someone reports the problem, but
                      not the first thing a worried member reads. -->
-                <p class="mt-6 text-xs text-slate-400">Error {{ status }}</p>
+                <p class="mt-6 text-xs text-text-muted">Error {{ status }}</p>
             </div>
         </section>
     </PublicLayout>

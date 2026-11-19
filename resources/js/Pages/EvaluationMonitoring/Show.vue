@@ -34,7 +34,7 @@ const overallRatingLabel = computed(() => props.criteria.overall_rating_options[
     <DashboardLayout>
         <DashboardPageHeader :title="evaluation.respondent_name" :subtitle="designationLabel">
             <template #back>
-                <Link href="/evaluation-monitoring" class="inline-flex items-center gap-1 text-sm text-slate-500 hover:text-brand-700">
+                <Link href="/evaluation-monitoring" class="inline-flex items-center gap-1 text-sm text-text-muted hover:text-link">
                     <AppIcon name="chevron-left" class="h-4 w-4" /> Back to Evaluation Monitoring
                 </Link>
             </template>
@@ -43,67 +43,67 @@ const overallRatingLabel = computed(() => props.criteria.overall_rating_options[
         <!-- Header card -->
         <BaseCard padding="none" class="mt-6 grid gap-4 p-6 sm:grid-cols-2 lg:grid-cols-4">
             <div>
-                <p class="text-xs font-medium uppercase tracking-wide text-slate-400">Examination</p>
-                <p class="mt-0.5 text-sm text-slate-900">{{ evaluation.examination?.title }}</p>
+                <p class="text-xs font-medium uppercase tracking-wide text-text-muted">Examination</p>
+                <p class="mt-0.5 text-sm text-text">{{ evaluation.examination?.title }}</p>
             </div>
             <div>
-                <p class="text-xs font-medium uppercase tracking-wide text-slate-400">Field Office</p>
-                <p class="mt-0.5 text-sm text-slate-900">{{ evaluation.field_office?.name ?? '—' }}</p>
+                <p class="text-xs font-medium uppercase tracking-wide text-text-muted">Field Office</p>
+                <p class="mt-0.5 text-sm text-text">{{ evaluation.field_office?.name ?? '—' }}</p>
             </div>
             <div>
-                <p class="text-xs font-medium uppercase tracking-wide text-slate-400">School</p>
-                <p class="mt-0.5 text-sm text-slate-900">{{ evaluation.school?.name ?? '—' }}</p>
+                <p class="text-xs font-medium uppercase tracking-wide text-text-muted">School</p>
+                <p class="mt-0.5 text-sm text-text">{{ evaluation.school?.name ?? '—' }}</p>
             </div>
             <div>
-                <p class="text-xs font-medium uppercase tracking-wide text-slate-400">Submitted</p>
-                <p class="mt-0.5 text-sm text-slate-900">{{ evaluation.submitted_at }}</p>
+                <p class="text-xs font-medium uppercase tracking-wide text-text-muted">Submitted</p>
+                <p class="mt-0.5 text-sm text-text">{{ evaluation.submitted_at }}</p>
             </div>
         </BaseCard>
 
         <!-- Room ratings (Supervising Examiner) -->
         <div v-if="isSupervisingExaminer && evaluation.room_ratings?.length" class="mt-6 space-y-4">
-            <h2 class="text-base font-semibold text-slate-900">Room Examiner / Proctor Ratings</h2>
+            <h2 class="text-base font-semibold text-text">Room Examiner / Proctor Ratings</h2>
             <BaseCard v-for="(rating, index) in evaluation.room_ratings" :key="index" padding="none" class="p-6">
                 <div class="flex items-center justify-between">
-                    <p class="font-medium text-slate-900">{{ rating.ratee_name }}</p>
+                    <p class="font-medium text-text">{{ rating.ratee_name }}</p>
                     <!-- Not prefixed: room_number already reads "Room-001". -->
                     <BaseBadge variant="neutral">{{ rating.room_no }}</BaseBadge>
                 </div>
                 <div class="mt-4 grid gap-4 sm:grid-cols-3">
                     <div v-for="(group, label) in { Punctuality: rating.punctuality, Decorum: rating.decorum, Procedures: rating.procedures }" :key="label">
-                        <p class="text-xs font-medium uppercase tracking-wide text-slate-400">{{ label }}</p>
-                        <p class="mt-0.5 text-sm text-slate-700">
+                        <p class="text-xs font-medium uppercase tracking-wide text-text-muted">{{ label }}</p>
+                        <p class="mt-0.5 text-sm text-text">
                             {{ (group.reduce((a, b) => a + b, 0) / group.length).toFixed(1) }}/5 average
                         </p>
                     </div>
                 </div>
-                <p v-if="rating.comment" class="mt-3 text-sm text-slate-600">{{ rating.comment }}</p>
+                <p v-if="rating.comment" class="mt-3 text-sm text-text-muted">{{ rating.comment }}</p>
             </BaseCard>
         </div>
 
         <!-- Room Readiness -->
         <BaseCard v-if="evaluation.room_readiness" padding="none" class="mt-6 p-6">
-            <h2 class="text-base font-semibold text-slate-900">Room Readiness</h2>
+            <h2 class="text-base font-semibold text-text">Room Readiness</h2>
             <ul class="mt-4 space-y-2">
                 <li v-for="(statement, index) in criteria.room_readiness" :key="index" class="flex items-start gap-2 text-sm">
                     <AppIcon
                         :name="evaluation.room_readiness[index] ? 'check-circle' : 'x-circle'"
                         class="mt-0.5 h-4 w-4 shrink-0"
-                        :class="evaluation.room_readiness[index] ? 'text-emerald-600' : 'text-slate-300'"
+                        :class="evaluation.room_readiness[index] ? 'text-success-fg' : 'text-border-strong'"
                     />
-                    <span :class="evaluation.room_readiness[index] ? 'text-slate-700' : 'text-slate-400'">{{ statement }}</span>
+                    <span :class="evaluation.room_readiness[index] ? 'text-text' : 'text-text-muted'">{{ statement }}</span>
                 </li>
             </ul>
         </BaseCard>
 
         <!-- Exam Preparation (Room Examiner/Proctor) -->
         <BaseCard v-if="isRoomRole && evaluation.exam_preparation" padding="none" class="mt-6 p-6">
-            <h2 class="text-base font-semibold text-slate-900">Exam Preparation</h2>
+            <h2 class="text-base font-semibold text-text">Exam Preparation</h2>
             <ul class="mt-4 space-y-2">
                 <li v-for="(statement, index) in criteria.exam_preparation" :key="index" class="flex items-center justify-between text-sm">
-                    <span class="text-slate-700">{{ statement }}</span>
+                    <span class="text-text">{{ statement }}</span>
                     <BaseBadge v-if="evaluation.exam_preparation[index] != null" variant="brand">{{ evaluation.exam_preparation[index] }}/5</BaseBadge>
-                    <span v-else class="text-slate-300">—</span>
+                    <span v-else class="text-border-strong">—</span>
                 </li>
             </ul>
         </BaseCard>
@@ -111,7 +111,7 @@ const overallRatingLabel = computed(() => props.criteria.overall_rating_options[
         <!-- Examination Administration (Chief Examiner / Supervising Examiner) -->
         <template v-if="showAdministration">
             <BaseCard padding="none" class="mt-6 p-6">
-                <h2 class="text-base font-semibold text-slate-900">Examination Administration</h2>
+                <h2 class="text-base font-semibold text-text">Examination Administration</h2>
 
                 <div
                     v-for="section in [
@@ -123,39 +123,39 @@ const overallRatingLabel = computed(() => props.criteria.overall_rating_options[
                     :key="section.key"
                     class="mt-5"
                 >
-                    <h3 class="text-sm font-semibold uppercase tracking-wide text-brand-700">{{ section.label }}</h3>
+                    <h3 class="text-sm font-semibold uppercase tracking-wide text-link">{{ section.label }}</h3>
                     <ul v-if="evaluation[section.key]" class="mt-2 space-y-2">
                         <li v-for="(statement, index) in criteria[section.key]" :key="index" class="flex items-center justify-between text-sm">
-                            <span class="text-slate-700">{{ statement }}</span>
+                            <span class="text-text">{{ statement }}</span>
                             <BaseBadge v-if="evaluation[section.key][index] != null" variant="brand">{{ evaluation[section.key][index] }}/5</BaseBadge>
-                            <span v-else class="text-slate-300">—</span>
+                            <span v-else class="text-border-strong">—</span>
                         </li>
                     </ul>
-                    <p v-else class="mt-2 text-sm text-slate-400">Not rated.</p>
-                    <p v-if="evaluation[section.comment]" class="mt-2 text-sm text-slate-600">{{ evaluation[section.comment] }}</p>
+                    <p v-else class="mt-2 text-sm text-text-muted">Not rated.</p>
+                    <p v-if="evaluation[section.comment]" class="mt-2 text-sm text-text-muted">{{ evaluation[section.comment] }}</p>
                 </div>
             </BaseCard>
 
             <BaseCard padding="none" class="mt-6 p-6">
-                <h2 class="text-base font-semibold text-slate-900">Overall Assessment and Recommendations</h2>
-                <p v-if="overallRatingLabel" class="mt-2 text-sm text-slate-700">{{ overallRatingLabel }}</p>
+                <h2 class="text-base font-semibold text-text">Overall Assessment and Recommendations</h2>
+                <p v-if="overallRatingLabel" class="mt-2 text-sm text-text">{{ overallRatingLabel }}</p>
 
                 <dl class="mt-4 space-y-4">
                     <div v-if="evaluation.what_worked">
-                        <dt class="text-xs font-medium uppercase tracking-wide text-slate-400">What worked effectively</dt>
-                        <dd class="mt-0.5 text-sm text-slate-700">{{ evaluation.what_worked }}</dd>
+                        <dt class="text-xs font-medium uppercase tracking-wide text-text-muted">What worked effectively</dt>
+                        <dd class="mt-0.5 text-sm text-text">{{ evaluation.what_worked }}</dd>
                     </div>
                     <div v-if="evaluation.challenges">
-                        <dt class="text-xs font-medium uppercase tracking-wide text-slate-400">Challenges or issues</dt>
-                        <dd class="mt-0.5 text-sm text-slate-700">{{ evaluation.challenges }}</dd>
+                        <dt class="text-xs font-medium uppercase tracking-wide text-text-muted">Challenges or issues</dt>
+                        <dd class="mt-0.5 text-sm text-text">{{ evaluation.challenges }}</dd>
                     </div>
                     <div v-if="evaluation.improvements">
-                        <dt class="text-xs font-medium uppercase tracking-wide text-slate-400">Areas to improve</dt>
-                        <dd class="mt-0.5 text-sm text-slate-700">{{ evaluation.improvements }}</dd>
+                        <dt class="text-xs font-medium uppercase tracking-wide text-text-muted">Areas to improve</dt>
+                        <dd class="mt-0.5 text-sm text-text">{{ evaluation.improvements }}</dd>
                     </div>
                     <div v-if="evaluation.suggestions">
-                        <dt class="text-xs font-medium uppercase tracking-wide text-slate-400">Suggestions</dt>
-                        <dd class="mt-0.5 text-sm text-slate-700">{{ evaluation.suggestions }}</dd>
+                        <dt class="text-xs font-medium uppercase tracking-wide text-text-muted">Suggestions</dt>
+                        <dd class="mt-0.5 text-sm text-text">{{ evaluation.suggestions }}</dd>
                     </div>
                 </dl>
             </BaseCard>
