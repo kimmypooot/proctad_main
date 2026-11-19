@@ -298,7 +298,7 @@ layout kept.
 - The appearance switch stays local-only until Phase 5: a staff member who
   chose dark would otherwise get a half-converted scanner on exam day.
 
-**Phase 5 — Public site and scanner: done (2026-11-19); phone test pending.**
+**Phase 5 — Public site and scanner: done (2026-11-19).**
 - The sweep now covers the public pages, their components and layout, and the
   scanner (551 more classes, 24 files). Never swept: ID cards, QR code, the
   navy sign-in/out splashes, and `ScanVerdictOverlay`, which is drawn on the
@@ -312,10 +312,10 @@ layout kept.
   scanner (idle and an identity result).
 - The appearance switch is now in everyone's account menu. Light stays the
   default, so nothing changes for anyone until they choose.
-- Still to do by hand: the scanner on a phone (portrait layout, verdict
+- Checked by hand on a phone (2026-11-19): the scanner (portrait layout, verdict
   overlay, camera) with the network off, outside an exam week.
 
-**Phase 6 — QA: done (2026-11-19) except the phone checks.**
+**Phase 6 — QA: done (2026-11-19).**
 - Token contrast (`node scripts/token-contrast.cjs`): all 28 text / fill /
   control pairs meet AA (4.5:1 text, 3:1 borders and focus ring) in both themes.
 - On-page contrast (`scripts/page-contrast.js`, run in the browser with
@@ -335,16 +335,16 @@ layout kept.
   from above the viewport. IMIS gets the same fix.
 - Motion: the kit collapses animations and transitions under
   `prefers-reduced-motion`; count-ups jump to their value.
-- Left for a phone: the scanner (above) and the sidebar overlay at phone width.
+- Phone checks done by hand (2026-11-19): the scanner (portrait layout, verdict
+  overlay, camera, offline) and the sidebar overlay at phone width.
 
-## 9. Decisions needed before Phase 1
+## 9. Decisions (all settled)
 
-1. **Dark mode** — adopt (IMIS has it; needs the full token sweep) or ship light first?
-2. **Shared package** — one UI kit used by both apps (recommended), or copy into PROCTAD?
-3. **Gold** — keep as a PROCTAD extension token, or drop to match IMIS?
-4. **Playfair Display** — keep for the public site's pull-quotes, or Poppins only like IMIS?
-5. **Public site** (Home, About, Benefits, FAQs…) — IMIS has no public marketing
-   site; restyle with IMIS tokens but keep its own layout, or redesign?
-6. **Visual pass** — the browser extension has permission for `localhost:8000`
-   (IMIS) only; grant `localhost:8001` (PROCTAD) to finish the side-by-side
-   screenshots of matching screens.
+1. **Dark mode** — adopted; offered to everyone from Phase 5, light by default.
+2. **Shared package** — `@cscro8/ui` (`../csc-ui`), used by both apps.
+3. **Gold** — kept as a PROCTAD palette for the seal and ID-card accents; it is
+   not theme-dependent.
+4. **Playfair Display** — kept for the public site's pull-quotes (Benefits,
+   footer); the app itself uses Poppins, as IMIS does.
+5. **Public site** — kept its own layout, restyled onto the theme tokens (Phase 5).
+6. **Visual pass** — done once `localhost:8001` was granted (Phases 3–6).
