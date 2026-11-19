@@ -78,21 +78,21 @@ const milestones = [
                     <article
                         v-for="(pillar, idx) in pillars"
                         :key="pillar.title"
-                        class="reveal group rounded-xl border border-slate-100 bg-gradient-to-br from-white to-brand-50/20 p-8 transition-all duration-300 hover:-translate-y-1 hover:border-brand-200 hover:shadow-md"
+                        class="reveal group rounded-xl border border-border bg-gradient-to-br from-surface to-info-bg/20 p-8 transition-all duration-300 hover:-translate-y-1 hover:border-info-border hover:shadow-md"
                         :style="{ transitionDelay: `${idx * 100}ms` }"
                     >
-                        <span class="flex h-12 w-12 items-center justify-center rounded-lg bg-brand-50 text-brand-600">
+                        <span class="flex h-12 w-12 items-center justify-center rounded-lg bg-info-bg text-link">
                             <AppIcon :name="pillar.icon" class="h-6 w-6" />
                         </span>
-                        <h2 class="mt-5 text-xl font-semibold text-slate-900">{{ pillar.title }}</h2>
-                        <p class="mt-3 leading-relaxed text-slate-600">{{ pillar.text }}</p>
+                        <h2 class="mt-5 text-xl font-semibold text-text">{{ pillar.title }}</h2>
+                        <p class="mt-3 leading-relaxed text-text-muted">{{ pillar.text }}</p>
                     </article>
                 </div>
             </div>
         </section>
 
         <!-- Program timeline -->
-        <section class="bg-slate-50 py-16 sm:py-24" aria-labelledby="timeline-heading">
+        <section class="bg-surface-muted py-16 sm:py-24" aria-labelledby="timeline-heading">
             <div class="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
                 <SectionHeader
                     eyebrow="Program Milestones"
@@ -100,7 +100,7 @@ const milestones = [
                     description="Key milestones in the development of the Professionalized Corps of Test Administrators."
                 />
 
-                <ol class="relative mt-12 space-y-8 border-l-2 border-brand-200 pl-8 sm:pl-10">
+                <ol class="relative mt-12 space-y-8 border-l-2 border-info-border pl-8 sm:pl-10">
                     <li
                         v-for="(milestone, idx) in milestones"
                         :key="milestone.year"
@@ -108,16 +108,16 @@ const milestones = [
                         :style="{ transitionDelay: `${idx * 100}ms` }"
                     >
                         <span
-                            class="absolute -left-[2.85rem] flex h-6 w-6 items-center justify-center rounded-full border-2 border-brand-300 bg-white sm:-left-[3.35rem]"
+                            class="absolute -left-[2.85rem] flex h-6 w-6 items-center justify-center rounded-full border-2 border-info-border bg-surface sm:-left-[3.35rem]"
                             aria-hidden="true"
                         >
-                            <span class="h-2 w-2 rounded-full bg-brand-600" />
+                            <span class="h-2 w-2 rounded-full bg-primary" />
                         </span>
-                        <div class="rounded-xl border border-slate-100 bg-white p-5 transition-all duration-300 hover:-translate-y-0.5 hover:border-brand-200 hover:shadow-sm sm:p-6">
-                            <p class="text-xs font-bold uppercase tracking-widest text-accent-600">
+                        <div class="rounded-xl border border-border bg-surface p-5 transition-all duration-300 hover:-translate-y-0.5 hover:border-info-border hover:shadow-sm sm:p-6">
+                            <p class="text-xs font-bold uppercase tracking-widest text-danger-fg">
                                 {{ milestone.year }}
                             </p>
-                            <p class="mt-1 text-sm leading-relaxed text-slate-700 sm:text-base">
+                            <p class="mt-1 text-sm leading-relaxed text-text sm:text-base">
                                 {{ milestone.event }}
                             </p>
                         </div>
@@ -138,14 +138,14 @@ const milestones = [
                     <article
                         v-for="(item, idx) in importance"
                         :key="item.title"
-                        class="reveal group rounded-xl border border-slate-100 bg-gradient-to-br from-white to-brand-50/20 p-8 transition-all duration-300 hover:-translate-y-1 hover:border-brand-200 hover:shadow-md"
+                        class="reveal group rounded-xl border border-border bg-gradient-to-br from-surface to-info-bg/20 p-8 transition-all duration-300 hover:-translate-y-1 hover:border-info-border hover:shadow-md"
                         :style="{ transitionDelay: `${idx * 100}ms` }"
                     >
-                        <span class="flex h-12 w-12 items-center justify-center rounded-lg bg-brand-50 text-brand-600">
+                        <span class="flex h-12 w-12 items-center justify-center rounded-lg bg-info-bg text-link">
                             <AppIcon :name="item.icon" class="h-6 w-6" />
                         </span>
-                        <h3 class="mt-5 text-lg font-semibold text-slate-900">{{ item.title }}</h3>
-                        <p class="mt-2 text-sm leading-relaxed text-slate-600">{{ item.text }}</p>
+                        <h3 class="mt-5 text-lg font-semibold text-text">{{ item.title }}</h3>
+                        <p class="mt-2 text-sm leading-relaxed text-text-muted">{{ item.text }}</p>
                     </article>
                 </div>
 

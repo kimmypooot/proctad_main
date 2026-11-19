@@ -10,11 +10,11 @@ import BaseButton from '@/Components/BaseButton.vue';
 
         <section class="flex min-h-[60vh] items-center justify-center px-4 py-24 sm:px-6">
             <div class="max-w-md text-center animate-fade-up">
-                <p class="text-7xl font-bold tracking-tight text-brand-600 sm:text-8xl">404</p>
-                <h1 class="mt-6 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+                <p class="text-7xl font-bold tracking-tight text-link sm:text-8xl">404</p>
+                <h1 class="mt-6 text-2xl font-bold tracking-tight text-text sm:text-3xl">
                     Page not found
                 </h1>
-                <p class="mt-4 leading-relaxed text-slate-600">
+                <p class="mt-4 leading-relaxed text-text-muted">
                     Sorry, we couldn't find the page you're looking for. It may have been
                     moved, renamed, or no longer exists.
                 </p>

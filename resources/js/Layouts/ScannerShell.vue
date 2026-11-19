@@ -66,7 +66,7 @@ const expiryLabel = computed(() => {
 </script>
 
 <template>
-    <div class="flex min-h-screen flex-col bg-slate-100">
+    <div class="flex min-h-screen flex-col bg-surface-muted">
         <!-- pt clears the status bar / notch when the link is saved to the home
              screen and opened standalone; env(...) is 0 in an ordinary browser. -->
         <header class="bg-gradient-to-br from-brand-800 to-brand-600 text-white shadow-lg">
@@ -103,8 +103,8 @@ const expiryLabel = computed(() => {
                     <span
                         class="inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-semibold"
                         :class="expired
-                            ? 'bg-accent-600 text-white'
-                            : expiringSoon ? 'bg-gold-400 text-brand-950' : 'bg-white/10 text-white ring-1 ring-white/15'"
+                            ? 'bg-danger text-white'
+                            : expiringSoon ? 'bg-gold-400 text-link' : 'bg-white/10 text-white ring-1 ring-white/15'"
                         :role="expiringSoon || expired ? 'status' : undefined"
                     >
                         <AppIcon :name="expired ? 'exclamation-triangle' : 'clock'" class="h-3.5 w-3.5" />
@@ -120,10 +120,10 @@ const expiryLabel = computed(() => {
 
         <!-- pb clears the home-indicator bar on gesture-nav phones. -->
         <footer class="mx-auto w-full max-w-3xl px-4 pb-[calc(1.5rem_+_env(safe-area-inset-bottom))] sm:px-6">
-            <p class="flex items-start gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-xs leading-relaxed text-slate-600">
-                <AppIcon name="lock-closed" class="mt-0.5 h-4 w-4 shrink-0 text-slate-500" />
+            <p class="flex items-start gap-2 rounded-xl border border-border bg-surface px-4 py-3 text-xs leading-relaxed text-text-muted">
+                <AppIcon name="lock-closed" class="mt-0.5 h-4 w-4 shrink-0 text-text-muted" />
                 <span>
-                    Temporary scanning link issued by <strong class="font-semibold text-slate-800">{{ session.issued_by }}</strong>.
+                    Temporary scanning link issued by <strong class="font-semibold text-text">{{ session.issued_by }}</strong>.
                     Keep it within your venue — anyone who opens it can record attendance for this event.
                 </span>
             </p>
@@ -136,31 +136,31 @@ const expiryLabel = computed(() => {
                 sits behind a disclosure so it does not crowd out the operator's
                 actual work.
             -->
-            <div class="mt-3 rounded-xl border border-slate-200 bg-white px-4 py-3 text-xs leading-relaxed text-slate-600">
+            <div class="mt-3 rounded-xl border border-border bg-surface px-4 py-3 text-xs leading-relaxed text-text-muted">
                 <p>
-                    <strong class="font-semibold text-slate-800">Privacy notice.</strong>
+                    <strong class="font-semibold text-text">Privacy notice.</strong>
                     Personal data shown here is processed by the
-                    <strong class="font-semibold text-slate-800">Civil Service Commission Regional Office VIII</strong>
+                    <strong class="font-semibold text-text">Civil Service Commission Regional Office VIII</strong>
                     for the sole purpose of verifying identity and recording examination-day attendance.
                 </p>
                 <details class="group mt-2">
-                    <summary class="cursor-pointer font-semibold text-brand-700 marker:content-none hover:underline">
+                    <summary class="cursor-pointer font-semibold text-link marker:content-none hover:underline">
                         <span class="group-open:hidden">Read the full notice</span>
                         <span class="hidden group-open:inline">Hide the full notice</span>
                     </summary>
-                    <div class="mt-2 space-y-2 border-l-2 border-slate-200 pl-3">
+                    <div class="mt-2 space-y-2 border-l-2 border-border pl-3">
                         <p>
-                            <strong class="font-semibold text-slate-800">What is shown:</strong>
+                            <strong class="font-semibold text-text">What is shown:</strong>
                             the name, PROCTAD or OEP identification number, and examination assignment of the
                             person whose code is scanned. Nothing else about them is retrievable from this page.
                         </p>
                         <p>
-                            <strong class="font-semibold text-slate-800">Who may use this link:</strong>
+                            <strong class="font-semibold text-text">Who may use this link:</strong>
                             examination personnel at this venue only, for the duration shown above. It stops
                             working when it expires, and the office that issued it can revoke it at any time.
                         </p>
                         <p>
-                            <strong class="font-semibold text-slate-800">Your rights:</strong>
+                            <strong class="font-semibold text-text">Your rights:</strong>
                             under the Data Privacy Act of 2012 (RA 10173) you may ask what personal data is held
                             about you and request its correction. Address requests to the Civil Service Commission
                             Regional Office VIII.
@@ -169,7 +169,7 @@ const expiryLabel = computed(() => {
                 </details>
             </div>
 
-            <p class="mt-3 text-center text-xs text-slate-500">
+            <p class="mt-3 text-center text-xs text-text-muted">
                 Civil Service Commission Regional Office VIII — PROCTAD Management System
             </p>
         </footer>

@@ -72,26 +72,26 @@ const steps = [
                         <!-- Connector line (animated on scroll) -->
                         <span
                             v-if="index < steps.length - 1"
-                            class="absolute left-7 top-14 h-0 w-px bg-gradient-to-b from-brand-400 to-brand-100 transition-all duration-700 ease-out"
+                            class="absolute left-7 top-14 h-0 w-px bg-gradient-to-b from-brand-400 to-info-bg transition-all duration-700 ease-out"
                             :class="index < steps.length - 1 ? 'h-[calc(100%-3.5rem)]' : ''"
                             aria-hidden="true"
                         />
 
-                        <span class="relative z-10 flex h-14 w-14 shrink-0 items-center justify-center rounded-full border-2 border-brand-100 bg-gradient-to-br from-white to-brand-50 text-brand-600 shadow-sm">
+                        <span class="relative z-10 flex h-14 w-14 shrink-0 items-center justify-center rounded-full border-2 border-info-border bg-gradient-to-br from-surface to-info-bg text-link shadow-sm">
                             <AppIcon :name="step.icon" class="h-6 w-6" />
                         </span>
 
                         <div class="pt-1">
-                            <p class="text-xs font-semibold uppercase tracking-widest text-accent-600">
+                            <p class="text-xs font-semibold uppercase tracking-widest text-danger-fg">
                                 Step {{ index + 1 }}
                             </p>
-                            <h2 class="mt-1 text-lg font-semibold text-slate-900">{{ step.title }}</h2>
-                            <p class="mt-2 text-sm leading-relaxed text-slate-600">{{ step.text }}</p>
+                            <h2 class="mt-1 text-lg font-semibold text-text">{{ step.title }}</h2>
+                            <p class="mt-2 text-sm leading-relaxed text-text-muted">{{ step.text }}</p>
                         </div>
                     </li>
                 </ol>
 
-                <div class="reveal mt-14 rounded-2xl bg-brand-700 px-6 py-10 text-center text-white sm:px-12">
+                <div class="reveal mt-14 rounded-2xl bg-primary-hover px-6 py-10 text-center text-white sm:px-12">
                     <h2 class="text-2xl font-bold tracking-tight">Ready to begin?</h2>
                     <p class="mx-auto mt-3 max-w-md text-sm leading-relaxed text-brand-100">
                         Start with Step 1 today — registration is free and takes less than five minutes.

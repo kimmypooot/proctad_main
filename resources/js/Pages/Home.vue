@@ -118,14 +118,14 @@ const faqs = [
                     <article
                         v-for="(card, idx) in aboutCards"
                         :key="card.title"
-                        class="reveal group rounded-xl border border-slate-100 bg-gradient-to-br from-white to-brand-50/20 p-8 transition-all duration-300 hover:-translate-y-1 hover:border-brand-200 hover:shadow-md"
+                        class="reveal group rounded-xl border border-border bg-gradient-to-br from-surface to-info-bg/20 p-8 transition-all duration-300 hover:-translate-y-1 hover:border-info-border hover:shadow-md"
                         :style="{ transitionDelay: `${idx * 100}ms` }"
                     >
-                        <span class="flex h-12 w-12 items-center justify-center rounded-lg bg-brand-50 text-brand-600">
+                        <span class="flex h-12 w-12 items-center justify-center rounded-lg bg-info-bg text-link">
                             <AppIcon :name="card.icon" class="h-6 w-6" />
                         </span>
-                        <h3 class="mt-5 text-lg font-semibold text-slate-900">{{ card.title }}</h3>
-                        <p class="mt-2 text-sm leading-relaxed text-slate-600">{{ card.text }}</p>
+                        <h3 class="mt-5 text-lg font-semibold text-text">{{ card.title }}</h3>
+                        <p class="mt-2 text-sm leading-relaxed text-text-muted">{{ card.text }}</p>
                     </article>
                 </div>
 
@@ -139,7 +139,7 @@ const faqs = [
         </section>
 
         <!-- Benefits -->
-        <section class="bg-slate-50 py-16 sm:py-24" aria-labelledby="benefits-heading">
+        <section class="bg-surface-muted py-16 sm:py-24" aria-labelledby="benefits-heading">
             <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                 <SectionHeader
                     eyebrow="Membership Benefits"
@@ -151,14 +151,14 @@ const faqs = [
                     <article
                         v-for="(benefit, idx) in benefits"
                         :key="benefit.title"
-                        class="reveal group rounded-xl border border-slate-100 bg-white p-8 transition-all duration-300 hover:-translate-y-1 hover:border-brand-200 hover:shadow-md"
+                        class="reveal group rounded-xl border border-border bg-surface p-8 transition-all duration-300 hover:-translate-y-1 hover:border-info-border hover:shadow-md"
                         :style="{ transitionDelay: `${idx * 80}ms` }"
                     >
-                        <span class="flex h-12 w-12 items-center justify-center rounded-lg bg-brand-50 text-brand-600 transition-colors duration-300 group-hover:bg-brand-600 group-hover:text-white">
+                        <span class="flex h-12 w-12 items-center justify-center rounded-lg bg-info-bg text-link transition-colors duration-300 group-hover:bg-primary group-hover:text-white">
                             <AppIcon :name="benefit.icon" class="h-6 w-6" />
                         </span>
-                        <h3 class="mt-5 text-lg font-semibold text-slate-900">{{ benefit.title }}</h3>
-                        <p class="mt-2 text-sm leading-relaxed text-slate-600">{{ benefit.text }}</p>
+                        <h3 class="mt-5 text-lg font-semibold text-text">{{ benefit.title }}</h3>
+                        <p class="mt-2 text-sm leading-relaxed text-text-muted">{{ benefit.text }}</p>
                     </article>
                 </div>
             </div>
@@ -183,17 +183,17 @@ const faqs = [
                         <!-- Connector line (desktop) -->
                         <span
                             v-if="index < steps.length - 1"
-                            class="absolute left-[calc(50%+2rem)] top-7 hidden h-px w-[calc(100%-4rem)] bg-slate-200 xl:block"
+                            class="absolute left-[calc(50%+2rem)] top-7 hidden h-px w-[calc(100%-4rem)] bg-border xl:block"
                             aria-hidden="true"
                         />
-                        <span class="relative flex h-14 w-14 items-center justify-center rounded-full border-2 border-brand-100 bg-white text-brand-600">
+                        <span class="relative flex h-14 w-14 items-center justify-center rounded-full border-2 border-info-border bg-surface text-link">
                             <AppIcon :name="step.icon" class="h-6 w-6" />
-                            <span class="absolute -right-1 -top-1 flex h-6 w-6 items-center justify-center rounded-full bg-brand-600 text-xs font-semibold text-white">
+                            <span class="absolute -right-1 -top-1 flex h-6 w-6 items-center justify-center rounded-full bg-primary text-xs font-semibold text-white">
                                 {{ index + 1 }}
                             </span>
                         </span>
-                        <h3 class="mt-4 text-sm font-semibold text-slate-900">{{ step.title }}</h3>
-                        <p class="mt-1.5 text-xs leading-relaxed text-slate-500">{{ step.text }}</p>
+                        <h3 class="mt-4 text-sm font-semibold text-text">{{ step.title }}</h3>
+                        <p class="mt-1.5 text-xs leading-relaxed text-text-muted">{{ step.text }}</p>
                     </li>
                 </ol>
 
@@ -207,17 +207,17 @@ const faqs = [
         </section>
 
         <!-- Post-Examination Evaluation CTA (for already-serving Test Administrators) -->
-        <section class="bg-slate-50 py-16 sm:py-24" aria-labelledby="evaluation-heading">
+        <section class="bg-surface-muted py-16 sm:py-24" aria-labelledby="evaluation-heading">
             <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-                <div class="reveal flex flex-col items-center gap-8 rounded-2xl border border-slate-200 bg-white px-6 py-12 text-center sm:px-16 lg:flex-row lg:gap-12 lg:text-left">
-                    <span class="flex h-16 w-16 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-600">
+                <div class="reveal flex flex-col items-center gap-8 rounded-2xl border border-border bg-surface px-6 py-12 text-center sm:px-16 lg:flex-row lg:gap-12 lg:text-left">
+                    <span class="flex h-16 w-16 shrink-0 items-center justify-center rounded-xl bg-info-bg text-link">
                         <AppIcon name="clipboard-check" class="h-8 w-8" />
                     </span>
                     <div class="flex-1">
-                        <h2 id="evaluation-heading" class="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+                        <h2 id="evaluation-heading" class="text-2xl font-bold tracking-tight text-text sm:text-3xl">
                             Already Served as a Test Administrator?
                         </h2>
-                        <p class="mt-3 max-w-2xl text-base leading-relaxed text-slate-600">
+                        <p class="mt-3 max-w-2xl text-base leading-relaxed text-text-muted">
                             Submit your Post-Examination Evaluation to help us assess venue readiness, staff performance,
                             and the overall examinee experience for future examinations.
                         </p>
@@ -270,9 +270,9 @@ const faqs = [
         </section>
 
         <!-- Final CTA -->
-        <section class="bg-slate-50 py-16 sm:py-24" aria-labelledby="cta-heading">
+        <section class="bg-surface-muted py-16 sm:py-24" aria-labelledby="cta-heading">
             <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-                <div class="reveal overflow-hidden rounded-2xl bg-brand-700 px-6 py-14 text-center text-white sm:px-16 sm:py-16">
+                <div class="reveal overflow-hidden rounded-2xl bg-primary-hover px-6 py-14 text-center text-white sm:px-16 sm:py-16">
                     <h2 id="cta-heading" class="mx-auto max-w-2xl text-3xl font-bold tracking-tight sm:text-4xl">
                         Ready to serve with integrity?
                     </h2>

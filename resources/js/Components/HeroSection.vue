@@ -38,8 +38,8 @@ import BaseButton from './BaseButton.vue';
             </svg>
         </div>
         <!-- Glow orbs -->
-        <div class="pointer-events-none absolute -left-32 top-1/2 h-96 w-96 -translate-y-1/2 rounded-full bg-brand-600/30 blur-3xl" aria-hidden="true" />
-        <div class="pointer-events-none absolute -right-32 bottom-0 h-64 w-64 rounded-full bg-accent-500/10 blur-3xl" aria-hidden="true" />
+        <div class="pointer-events-none absolute -left-32 top-1/2 h-96 w-96 -translate-y-1/2 rounded-full bg-primary/30 blur-3xl" aria-hidden="true" />
+        <div class="pointer-events-none absolute -right-32 bottom-0 h-64 w-64 rounded-full bg-danger/10 blur-3xl" aria-hidden="true" />
 
         <div class="relative mx-auto grid max-w-7xl items-center gap-12 px-4 py-16 sm:px-6 sm:py-20 lg:grid-cols-2 lg:gap-16 lg:px-8 lg:py-28">
             <div class="max-w-2xl animate-fade-up">
@@ -86,13 +86,13 @@ import BaseButton from './BaseButton.vue';
                     </div>
 
                     <!-- Floating accreditation card -->
-                    <div class="absolute -bottom-6 -left-6 flex items-center gap-3 rounded-xl bg-white px-5 py-4 shadow-lg animate-scale-in">
-                        <span class="flex h-10 w-10 items-center justify-center rounded-full bg-emerald-50">
-                            <AppIcon name="check-badge" class="h-5 w-5 text-emerald-600" />
+                    <div class="absolute -bottom-6 -left-6 flex items-center gap-3 rounded-xl bg-surface px-5 py-4 shadow-lg animate-scale-in">
+                        <span class="flex h-10 w-10 items-center justify-center rounded-full bg-success-bg">
+                            <AppIcon name="check-badge" class="h-5 w-5 text-success-fg" />
                         </span>
                         <div>
-                            <p class="text-sm font-semibold text-slate-900">Certified Administrator</p>
-                            <p class="text-xs text-slate-500">Accredited by CSC RO VIII</p>
+                            <p class="text-sm font-semibold text-text">Certified Administrator</p>
+                            <p class="text-xs text-text-muted">Accredited by CSC RO VIII</p>
                         </div>
                     </div>
                 </div>

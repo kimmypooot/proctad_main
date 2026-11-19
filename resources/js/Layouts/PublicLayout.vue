@@ -21,23 +21,23 @@ const maintenanceMode = computed(() => page.props.maintenanceMode ?? false);
 </script>
 
 <template>
-    <div class="flex min-h-screen flex-col bg-white">
+    <div class="flex min-h-screen flex-col bg-surface">
         <a
             href="#main-content"
-            class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-brand-600 focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white"
+            class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white"
         >
             Skip to main content
         </a>
 
         <NavBar />
 
-        <div v-if="maintenanceMode" class="border-b border-amber-200 bg-amber-50 px-4 py-2.5 sm:px-6 lg:px-8">
-            <div class="mx-auto flex w-full max-w-7xl items-center gap-2 text-sm text-amber-900">
+        <div v-if="maintenanceMode" class="border-b border-warning-border bg-warning-bg px-4 py-2.5 sm:px-6 lg:px-8">
+            <div class="mx-auto flex w-full max-w-7xl items-center gap-2 text-sm text-warning-fg">
                 <AppIcon name="exclamation-triangle" class="h-4 w-4 shrink-0" />
                 <p class="min-w-0">
                     <span class="font-semibold">Maintenance mode is on.</span>
                     You can see this page because you are signed in — visitors get a maintenance notice instead.
-                    <Link href="/settings" class="font-semibold underline hover:text-amber-950">Manage in Settings</Link>
+                    <Link href="/settings" class="font-semibold underline hover:text-warning-fg">Manage in Settings</Link>
                 </p>
             </div>
         </div>
@@ -67,7 +67,7 @@ const maintenanceMode = computed(() => page.props.maintenanceMode ?? false);
         <!-- Feedback button -->
         <a
             href="/contact"
-            class="fixed bottom-6 right-6 z-30 flex h-12 w-12 items-center justify-center rounded-full bg-accent-500 text-white shadow-lg transition-all duration-200 hover:bg-accent-600 hover:scale-110 hover:shadow-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 sm:h-14 sm:w-14"
+            class="fixed bottom-6 right-6 z-30 flex h-12 w-12 items-center justify-center rounded-full bg-danger text-white shadow-lg transition-all duration-200 hover:bg-danger hover:scale-110 hover:shadow-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring sm:h-14 sm:w-14"
             aria-label="Report a concern or give feedback"
         >
             <AppIcon name="envelope" class="h-5 w-5 sm:h-6 sm:w-6" />

@@ -479,7 +479,7 @@ const syncStatus = computed(() => {
     if (! isOnline.value) {
         return {
             tone: 'wrap-amber',
-            dot: 'bg-amber-500',
+            dot: 'bg-warning',
             label: pendingScans.length
                 ? `Offline — ${pendingScans.length} scan${pendingScans.length === 1 ? '' : 's'} saved on this phone`
                 : 'Offline — scans will be saved on this phone',
@@ -487,24 +487,24 @@ const syncStatus = computed(() => {
     }
 
     if (syncing.value) {
-        return { tone: 'wrap-brand', dot: 'bg-brand-500 animate-pulse', label: 'Syncing…' };
+        return { tone: 'wrap-brand', dot: 'bg-primary animate-pulse', label: 'Syncing…' };
     }
 
     if (pendingScans.length) {
         return {
             tone: 'wrap-amber',
-            dot: 'bg-amber-500',
+            dot: 'bg-warning',
             label: `${pendingScans.length} scan${pendingScans.length === 1 ? '' : 's'} waiting to sync`,
         };
     }
 
-    return { tone: 'wrap-emerald', dot: 'bg-emerald-500', label: 'All scans saved' };
+    return { tone: 'wrap-emerald', dot: 'bg-success', label: 'All scans saved' };
 });
 
 const syncTones = {
-    'wrap-emerald': 'border-emerald-200 bg-emerald-50 text-emerald-800',
-    'wrap-amber': 'border-amber-200 bg-amber-50 text-amber-900',
-    'wrap-brand': 'border-brand-200 bg-brand-50 text-brand-800',
+    'wrap-emerald': 'border-success-border bg-success-bg text-success-fg',
+    'wrap-amber': 'border-warning-border bg-warning-bg text-warning-fg',
+    'wrap-brand': 'border-info-border bg-info-bg text-link',
 };
 
 /*
@@ -829,15 +829,15 @@ const roomStatus = (room) => {
 };
 
 const roomStatusMeta = {
-    filled: { label: 'Filled', badge: 'bg-emerald-100 text-emerald-800', wrap: 'border-emerald-200 bg-emerald-50/50' },
-    partial: { label: 'Partial', badge: 'bg-amber-100 text-amber-800', wrap: 'border-amber-200 bg-amber-50/40' },
-    awaiting: { label: 'Awaiting', badge: 'bg-slate-100 text-slate-500', wrap: 'border-slate-200 bg-white' },
+    filled: { label: 'Filled', badge: 'bg-success-bg text-success-fg', wrap: 'border-success-border bg-success-bg/50' },
+    partial: { label: 'Partial', badge: 'bg-warning-bg text-warning-fg', wrap: 'border-warning-border bg-warning-bg/40' },
+    awaiting: { label: 'Awaiting', badge: 'bg-surface-muted text-text-muted', wrap: 'border-border bg-surface' },
 };
 
 const seatMeta = (seat) => {
-    if (seat.present) return { icon: 'check-circle', class: 'bg-emerald-50 text-emerald-700' };
-    if (seat.assigned) return { icon: 'clock', class: 'bg-amber-50 text-amber-700' };
-    return { icon: null, class: 'bg-slate-50 text-slate-500' };
+    if (seat.present) return { icon: 'check-circle', class: 'bg-success-bg text-success-fg' };
+    if (seat.assigned) return { icon: 'clock', class: 'bg-warning-bg text-warning-fg' };
+    return { icon: null, class: 'bg-surface-muted text-text-muted' };
 };
 
 // The live-attendance panel splits into two tabs — the running tally + recent
@@ -873,7 +873,7 @@ const hasRoomMap = computed(() => Boolean(props.attendanceSummary?.roomMap?.tota
                 <button
                     v-if="pendingScans.length"
                     type="button"
-                    class="inline-flex min-h-9 shrink-0 items-center rounded-lg bg-white/80 px-4 py-2 text-xs font-bold ring-1 ring-black/5 disabled:opacity-50"
+                    class="inline-flex min-h-9 shrink-0 items-center rounded-lg bg-surface/80 px-4 py-2 text-xs font-bold ring-1 ring-black/5 disabled:opacity-50"
                     :disabled="syncing"
                     @click="syncNow"
                 >
@@ -899,14 +899,14 @@ const hasRoomMap = computed(() => Boolean(props.attendanceSummary?.roomMap?.tota
 
         <div class="grid gap-6" :class="isPublic ? 'mt-6' : 'mt-6 lg:grid-cols-2'">
             <!-- Scanner panel -->
-            <div class="rounded-xl border border-slate-200 bg-white p-4 sm:p-6">
+            <div class="rounded-xl border border-border bg-surface p-4 sm:p-6">
                 <!-- Public link: the event and venue are fixed by the token and
                      shown in the shell header, so no pickers here. -->
                 <div v-if="!isPublic" class="flex items-center gap-2">
                     <button
                         type="button"
                         class="rounded-lg px-3 py-1.5 text-xs font-semibold"
-                        :class="mode === 'examination' ? 'bg-brand-600 text-white' : 'bg-slate-100 text-slate-600'"
+                        :class="mode === 'examination' ? 'bg-primary text-white' : 'bg-surface-muted text-text-muted'"
                         @click="mode = 'examination'"
                     >
                         Examination
@@ -914,7 +914,7 @@ const hasRoomMap = computed(() => Boolean(props.attendanceSummary?.roomMap?.tota
                     <button
                         type="button"
                         class="rounded-lg px-3 py-1.5 text-xs font-semibold"
-                        :class="mode === 'training' ? 'bg-brand-600 text-white' : 'bg-slate-100 text-slate-600'"
+                        :class="mode === 'training' ? 'bg-primary text-white' : 'bg-surface-muted text-text-muted'"
                         @click="mode = 'training'"
                     >
                         Training
@@ -923,7 +923,7 @@ const hasRoomMap = computed(() => Boolean(props.attendanceSummary?.roomMap?.tota
                         wrap
                         text="Examination attendance branches three ways: regular members confirm against the whole exam (no venue needed); REC/LEC/CE-for-Investigation roles need a venue only when scanned away from their home school; Other Examination Personnel always need a venue, since their attendance is tracked per school. Training attendance is a single flat member-only check-in with no venue involved."
                     >
-                        <AppIcon name="information-circle" class="h-4 w-4 cursor-help text-slate-500 hover:text-slate-600" />
+                        <AppIcon name="information-circle" class="h-4 w-4 cursor-help text-text-muted hover:text-text-muted" />
                     </Tooltip>
                 </div>
 
@@ -948,10 +948,10 @@ const hasRoomMap = computed(() => Boolean(props.attendanceSummary?.roomMap?.tota
                             wrap
                             text="A venue is required to record Other Examination Personnel attendance (tracked per school), and for REC/LEC/CE-for-Investigation members scanned at a school other than their home venue. Regular Proctor/Examiner roles at their own venue don't need one."
                         >
-                            <AppIcon name="information-circle" class="mb-2.5 h-4 w-4 shrink-0 cursor-help text-slate-500 hover:text-slate-600" />
+                            <AppIcon name="information-circle" class="mb-2.5 h-4 w-4 shrink-0 cursor-help text-text-muted hover:text-text-muted" />
                         </Tooltip>
                     </div>
-                    <p class="mt-1.5 text-xs text-slate-500">
+                    <p class="mt-1.5 text-xs text-text-muted">
                         Members: attendance records against the whole examination. Other examination personnel: select a venue first.
                     </p>
                 </template>
@@ -963,15 +963,15 @@ const hasRoomMap = computed(() => Boolean(props.attendanceSummary?.roomMap?.tota
                         class="mt-4"
                         :options="[{ value: '', label: 'Verify identity only' }, ...events.trainings]"
                     />
-                    <p class="mt-1.5 text-xs text-slate-500">
+                    <p class="mt-1.5 text-xs text-text-muted">
                         Training attendance is a flat member check-in — no venue, no certificate-type branching.
                     </p>
                 </template>
 
                 <div class="flex items-center justify-between" :class="isPublic ? '' : 'mt-6'">
                     <div>
-                        <h2 class="text-base font-semibold text-slate-900">Camera Scan</h2>
-                        <p class="mt-1 text-xs text-slate-500">The camera keeps scanning continuously — no need to restart it between people.</p>
+                        <h2 class="text-base font-semibold text-text">Camera Scan</h2>
+                        <p class="mt-1 text-xs text-text-muted">The camera keeps scanning continuously — no need to restart it between people.</p>
                     </div>
                     <div class="flex shrink-0 items-center gap-1">
                         <!-- Only once the running camera reports it: torch is an
@@ -980,8 +980,8 @@ const hasRoomMap = computed(() => Boolean(props.attendanceSummary?.roomMap?.tota
                         <button
                             v-if="torchSupported"
                             type="button"
-                            class="flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-xs font-semibold hover:bg-slate-50"
-                            :class="torchOn ? 'text-amber-600' : 'text-slate-500'"
+                            class="flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-xs font-semibold hover:bg-surface-muted"
+                            :class="torchOn ? 'text-warning-fg' : 'text-text-muted'"
                             :aria-pressed="torchOn"
                             :title="torchOn ? 'Turn the light off' : 'Turn the light on'"
                             @click="toggleTorch"
@@ -991,12 +991,12 @@ const hasRoomMap = computed(() => Boolean(props.attendanceSummary?.roomMap?.tota
                         </button>
                         <button
                             type="button"
-                            class="flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-xs font-semibold text-slate-500 hover:bg-slate-50"
+                            class="flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-xs font-semibold text-text-muted hover:bg-surface-muted"
                             :aria-pressed="!muted"
                             :title="muted ? 'Unmute scan sound' : 'Mute scan sound'"
                             @click="muted = !muted"
                         >
-                            <AppIcon name="bell" class="h-4 w-4" :class="muted ? 'opacity-40' : 'text-brand-600'" />
+                            <AppIcon name="bell" class="h-4 w-4" :class="muted ? 'opacity-40' : 'text-link'" />
                             {{ muted ? 'Sound off' : 'Sound on' }}
                         </button>
                     </div>
@@ -1005,7 +1005,7 @@ const hasRoomMap = computed(() => Boolean(props.attendanceSummary?.roomMap?.tota
                     <div
                         id="qr-reader"
                         class="overflow-hidden rounded-xl bg-slate-900/5"
-                        :class="[scanning ? 'min-h-64' : '', isPublic && scanning ? 'ring-2 ring-brand-500/40' : '']"
+                        :class="[scanning ? 'min-h-64' : '', isPublic && scanning ? 'ring-2 ring-focus-ring/40' : '']"
                     />
                     <ScanVerdictOverlay
                         v-if="verdict"
@@ -1042,11 +1042,11 @@ const hasRoomMap = computed(() => Boolean(props.attendanceSummary?.roomMap?.tota
                         Stop Camera
                     </BaseButton>
                 </div>
-                <p v-if="cameraError" class="mt-3 text-sm text-accent-600" role="alert">{{ cameraError }}</p>
+                <p v-if="cameraError" class="mt-3 text-sm text-danger-fg" role="alert">{{ cameraError }}</p>
 
-                <div v-if="pendingScans.length" class="mt-4 rounded-lg border border-amber-200 bg-amber-50 p-3">
+                <div v-if="pendingScans.length" class="mt-4 rounded-lg border border-warning-border bg-warning-bg p-3">
                     <div class="flex items-center justify-between gap-3">
-                        <p class="text-xs font-semibold text-amber-800">
+                        <p class="text-xs font-semibold text-warning-fg">
                             <BaseBadge variant="warning" size="xs">{{ pendingScans.length }}</BaseBadge>
                             scan{{ pendingScans.length === 1 ? '' : 's' }} waiting to sync
                         </p>
@@ -1055,18 +1055,18 @@ const hasRoomMap = computed(() => Boolean(props.attendanceSummary?.roomMap?.tota
                         </BaseButton>
                     </div>
                     <ul class="mt-2 space-y-1.5">
-                        <li v-for="entry in pendingScans" :key="entry.id" class="flex items-start justify-between gap-2 text-xs text-amber-700">
+                        <li v-for="entry in pendingScans" :key="entry.id" class="flex items-start justify-between gap-2 text-xs text-warning-fg">
                             <span class="min-w-0">
                                 <!-- Resolved from the roster already on the device;
                                      falls back to the bare code for anyone scanned
                                      who is not on this event's roster at all. -->
-                                <span v-if="queuedName(entry)" class="block truncate font-semibold text-amber-900">
+                                <span v-if="queuedName(entry)" class="block truncate font-semibold text-warning-fg">
                                     {{ queuedName(entry) }}
                                 </span>
                                 <span class="block truncate font-mono">{{ entry.code }}</span>
                             </span>
                             <span class="flex shrink-0 items-center gap-2">
-                                <span v-if="entry.status === 'failed'" class="text-accent-600">Failed, retry manually</span>
+                                <span v-if="entry.status === 'failed'" class="text-danger-fg">Failed, retry manually</span>
                                 <span v-else>{{ entry.status === 'retrying' ? 'Retrying…' : 'Pending' }}</span>
                                 <BaseButton variant="link" @click="manualRetryPendingScan(entry)">Retry</BaseButton>
                                 <BaseButton variant="link-accent" @click="removePendingScan(entry.id)">Dismiss</BaseButton>
@@ -1075,8 +1075,8 @@ const hasRoomMap = computed(() => Boolean(props.attendanceSummary?.roomMap?.tota
                     </ul>
                 </div>
 
-                <div class="mt-6 border-t border-slate-100 pt-5">
-                    <h3 class="text-sm font-semibold text-slate-700">Manual Entry</h3>
+                <div class="mt-6 border-t border-border pt-5">
+                    <h3 class="text-sm font-semibold text-text">Manual Entry</h3>
                     <form class="relative mt-3 flex items-end gap-3" @submit.prevent="lookup(manualCode)">
                         <!-- focusin/focusout (which bubble, unlike focus/blur) on
                              the whole group, so tapping a suggestion doesn't
@@ -1094,9 +1094,9 @@ const hasRoomMap = computed(() => Boolean(props.attendanceSummary?.roomMap?.tota
                             />
                             <div
                                 v-if="manualFocused && manualCode.trim().length >= 2 && (rosterLoading || nameMatches.length || attendanceSummary)"
-                                class="absolute inset-x-0 top-full z-10 mt-1 max-h-56 overflow-y-auto rounded-lg border border-slate-200 bg-white shadow-lg"
+                                class="absolute inset-x-0 top-full z-10 mt-1 max-h-56 overflow-y-auto rounded-lg border border-border bg-surface shadow-lg"
                             >
-                                <p v-if="rosterLoading" class="flex items-center gap-2 px-3 py-2 text-sm text-slate-500">
+                                <p v-if="rosterLoading" class="flex items-center gap-2 px-3 py-2 text-sm text-text-muted">
                                     <LoadingSpinner class="h-3.5 w-3.5" />
                                     Loading roster…
                                 </p>
@@ -1105,7 +1105,7 @@ const hasRoomMap = computed(() => Boolean(props.attendanceSummary?.roomMap?.tota
                                         v-for="entry in nameMatches"
                                         :key="entry.key"
                                         type="button"
-                                        class="flex w-full items-center justify-between gap-2 px-3 text-left text-sm text-slate-700 hover:bg-brand-50"
+                                        class="flex w-full items-center justify-between gap-2 px-3 text-left text-sm text-text hover:bg-info-bg"
                                         :class="isPublic ? 'py-3' : 'py-2'"
                                         @click="selectNameMatch(entry)"
                                     >
@@ -1113,22 +1113,22 @@ const hasRoomMap = computed(() => Boolean(props.attendanceSummary?.roomMap?.tota
                                         <BaseBadge v-if="entry.present" variant="success" size="xs" class="shrink-0">Present</BaseBadge>
                                     </button>
                                 </template>
-                                <p v-else class="px-3 py-2 text-sm text-slate-500">
+                                <p v-else class="px-3 py-2 text-sm text-text-muted">
                                     No name matches in the current roster — press Enter to look up as an exact ID instead.
                                 </p>
                             </div>
                         </div>
                         <BaseButton type="submit" variant="secondary" :size="isPublic ? 'md' : 'sm'">Look up</BaseButton>
                     </form>
-                    <p v-if="!attendanceSummary && !rosterLoading && !isPublic" class="mt-1.5 text-xs text-slate-500">
+                    <p v-if="!attendanceSummary && !rosterLoading && !isPublic" class="mt-1.5 text-xs text-text-muted">
                         Select an examination or training above to search by name — or paste an exact ID here anytime.
                     </p>
 
                     <button
                         v-if="attendanceSummary"
                         type="button"
-                        class="font-semibold text-brand-700 hover:underline"
-                        :class="isPublic ? 'mt-4 flex w-full items-center justify-center gap-2 rounded-lg border border-brand-200 bg-brand-50 px-4 py-3 text-sm hover:bg-brand-100 hover:no-underline' : 'mt-3 text-xs'"
+                        class="font-semibold text-link hover:underline"
+                        :class="isPublic ? 'mt-4 flex w-full items-center justify-center gap-2 rounded-lg border border-info-border bg-info-bg px-4 py-3 text-sm hover:bg-info-bg hover:no-underline' : 'mt-3 text-xs'"
                         @click="showManualFallback = !showManualFallback"
                     >
                         <AppIcon v-if="isPublic" name="user-group" class="h-4 w-4" />
@@ -1140,34 +1140,34 @@ const hasRoomMap = computed(() => Boolean(props.attendanceSummary?.roomMap?.tota
                         </template>
                     </button>
 
-                    <div v-if="showManualFallback && attendanceSummary" class="mt-3 rounded-lg border border-slate-200 p-3">
+                    <div v-if="showManualFallback && attendanceSummary" class="mt-3 rounded-lg border border-border p-3">
                         <TextInput v-model="manualSearch" label="Search remaining roster" placeholder="Name, PROCTAD ID, or OEP ID" />
-                        <p v-if="mode === 'examination' && !selectedVenue && !isPublic" class="mt-1.5 text-xs text-slate-500">
+                        <p v-if="mode === 'examination' && !selectedVenue && !isPublic" class="mt-1.5 text-xs text-text-muted">
                             Select a venue above to include other examination personnel and REC/LEC covered-school
                             attendance in this roster.
                         </p>
-                        <div class="mt-2 max-h-48 overflow-y-auto rounded-lg border border-slate-100">
+                        <div class="mt-2 max-h-48 overflow-y-auto rounded-lg border border-border">
                             <label
                                 v-for="person in manualRoster"
                                 :key="person.value"
-                                class="flex cursor-pointer items-center gap-3 border-b border-slate-100 px-3 text-sm last:border-b-0 hover:bg-slate-50"
+                                class="flex cursor-pointer items-center gap-3 border-b border-border px-3 text-sm last:border-b-0 hover:bg-surface-muted"
                                 :class="isPublic ? 'py-3.5' : 'py-2'"
                             >
                                 <input
                                     type="checkbox"
                                     :checked="manualSelected.includes(person.value)"
-                                    class="rounded border-slate-300 text-brand-600 accent-brand-600"
+                                    class="rounded border-border-strong text-link accent-primary"
                                     :class="isPublic ? 'h-5 w-5' : 'h-4 w-4'"
                                     @change="toggleManual(person.value)"
                                 >
-                                <span class="text-slate-700">{{ person.label }}</span>
+                                <span class="text-text">{{ person.label }}</span>
                             </label>
-                            <p v-if="!manualRoster.length" class="px-3 py-4 text-center text-sm text-slate-500">
+                            <p v-if="!manualRoster.length" class="px-3 py-4 text-center text-sm text-text-muted">
                                 Everyone in this roster has been marked present.
                             </p>
                         </div>
                         <div class="mt-3 flex items-center justify-between">
-                            <p class="text-sm text-slate-500">{{ manualSelected.length }} selected</p>
+                            <p class="text-sm text-text-muted">{{ manualSelected.length }} selected</p>
                             <BaseButton
                                 variant="secondary"
                                 :size="isPublic ? 'md' : 'sm'"
@@ -1184,16 +1184,16 @@ const hasRoomMap = computed(() => Boolean(props.attendanceSummary?.roomMap?.tota
 
             <!-- Result + live attendance panel -->
             <div class="space-y-6">
-                <div v-if="attendanceSummary" class="rounded-xl border border-slate-200 bg-white p-4 sm:p-6">
+                <div v-if="attendanceSummary" class="rounded-xl border border-border bg-surface p-4 sm:p-6">
                     <!-- Two views of the same venue behind tabs, so neither has
                          to scroll past the other on a phone. A full-width
                          segmented control gives each a big, thumb-friendly
                          target. The Map tab appears only once the venue has rooms. -->
-                    <div v-if="hasRoomMap" class="flex gap-1 rounded-xl bg-slate-100 p-1">
+                    <div v-if="hasRoomMap" class="flex gap-1 rounded-xl bg-surface-muted p-1">
                         <button
                             type="button"
                             class="min-h-10 flex-1 rounded-lg px-3 text-sm font-semibold transition-colors"
-                            :class="activeTab === 'attendance' ? 'bg-white text-brand-700 shadow-sm' : 'text-slate-600 hover:text-slate-900'"
+                            :class="activeTab === 'attendance' ? 'bg-surface text-link shadow-sm' : 'text-text-muted hover:text-text'"
                             @click="activeTab = 'attendance'"
                         >
                             Live Attendance
@@ -1201,21 +1201,21 @@ const hasRoomMap = computed(() => Boolean(props.attendanceSummary?.roomMap?.tota
                         <button
                             type="button"
                             class="flex min-h-10 flex-1 items-center justify-center gap-1.5 rounded-lg px-3 text-sm font-semibold transition-colors"
-                            :class="activeTab === 'map' ? 'bg-white text-brand-700 shadow-sm' : 'text-slate-600 hover:text-slate-900'"
+                            :class="activeTab === 'map' ? 'bg-surface text-link shadow-sm' : 'text-text-muted hover:text-text'"
                             @click="activeTab = 'map'"
                         >
                             Attendance Map
                             <span
                                 class="rounded-full px-1.5 text-xs font-bold"
-                                :class="activeTab === 'map' ? 'bg-brand-100 text-brand-700' : 'bg-slate-200 text-slate-500'"
+                                :class="activeTab === 'map' ? 'bg-info-bg text-link' : 'bg-border text-text-muted'"
                             >
                                 {{ attendanceSummary.roomMap.filled }}/{{ attendanceSummary.roomMap.total }}
                             </span>
                         </button>
                     </div>
                     <div v-else class="flex items-baseline justify-between">
-                        <h2 class="text-base font-semibold text-slate-900">Live Attendance</h2>
-                        <p v-if="isPublic" class="text-xs font-semibold text-slate-500">
+                        <h2 class="text-base font-semibold text-text">Live Attendance</h2>
+                        <p v-if="isPublic" class="text-xs font-semibold text-text-muted">
                             {{ Math.round((attendanceSummary.present / Math.max(attendanceSummary.total, 1)) * 100) }}% checked in
                         </p>
                     </div>
@@ -1226,16 +1226,16 @@ const hasRoomMap = computed(() => Boolean(props.attendanceSummary?.roomMap?.tota
                     <!-- Public: a progress bar plus three numbers reads faster on
                          a phone than three stat cards stacked down the screen. -->
                     <template v-if="isPublic">
-                        <div class="mt-3 h-2.5 overflow-hidden rounded-full bg-slate-100">
+                        <div class="mt-3 h-2.5 overflow-hidden rounded-full bg-surface-muted">
                             <div
-                                class="h-full rounded-full bg-emerald-500 transition-all duration-500"
+                                class="h-full rounded-full bg-success transition-all duration-500"
                                 :style="{ width: `${Math.round((attendanceSummary.present / Math.max(attendanceSummary.total, 1)) * 100)}%` }"
                             />
                         </div>
-                        <div class="mt-3 flex divide-x divide-slate-200 rounded-xl border border-slate-200 bg-slate-50/60 text-center">
+                        <div class="mt-3 flex divide-x divide-border rounded-xl border border-border bg-surface-muted/60 text-center">
                             <div class="flex-1 py-2.5">
-                                <p class="text-xl font-bold text-emerald-600">{{ attendanceSummary.present }}</p>
-                                <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Present</p>
+                                <p class="text-xl font-bold text-success-fg">{{ attendanceSummary.present }}</p>
+                                <p class="text-xs font-semibold uppercase tracking-wide text-text-muted">Present</p>
                             </div>
                             <div class="flex-1 py-2.5">
                                 <!--
@@ -1245,12 +1245,12 @@ const hasRoomMap = computed(() => Boolean(props.attendanceSummary?.roomMap?.tota
                                     below, and labelling doors-open as "absent"
                                     would make every venue look abandoned.
                                 -->
-                                <p class="text-xl font-bold text-slate-500">{{ attendanceSummary.awaiting }}</p>
-                                <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Awaiting</p>
+                                <p class="text-xl font-bold text-text-muted">{{ attendanceSummary.awaiting }}</p>
+                                <p class="text-xs font-semibold uppercase tracking-wide text-text-muted">Awaiting</p>
                             </div>
                             <div class="flex-1 py-2.5">
-                                <p class="text-xl font-bold text-slate-700">{{ attendanceSummary.total }}</p>
-                                <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Total</p>
+                                <p class="text-xl font-bold text-text">{{ attendanceSummary.total }}</p>
+                                <p class="text-xs font-semibold uppercase tracking-wide text-text-muted">Total</p>
                             </div>
                         </div>
                     </template>
@@ -1261,19 +1261,19 @@ const hasRoomMap = computed(() => Boolean(props.attendanceSummary?.roomMap?.tota
                         <StatCard compact label="Awaiting" :value="attendanceSummary.awaiting" icon="clock" />
                     </div>
 
-                    <h3 class="mt-5 text-xs font-semibold uppercase tracking-wide text-slate-500">Recent Scans</h3>
-                    <ul class="mt-2 max-h-56 divide-y divide-slate-100 overflow-y-auto">
+                    <h3 class="mt-5 text-xs font-semibold uppercase tracking-wide text-text-muted">Recent Scans</h3>
+                    <ul class="mt-2 max-h-56 divide-y divide-border overflow-y-auto">
                         <li v-for="entry in attendanceSummary.recent" :key="entry.id" class="flex items-center justify-between py-2 text-sm">
                             <div class="min-w-0">
-                                <p class="font-medium text-slate-800">{{ entry.name }}</p>
-                                <p class="font-mono text-xs text-brand-700">{{ entry.code }}</p>
-                                <p v-if="entry.venue" class="mt-0.5 truncate text-xs text-slate-500">
+                                <p class="font-medium text-text">{{ entry.name }}</p>
+                                <p class="font-mono text-xs text-link">{{ entry.code }}</p>
+                                <p v-if="entry.venue" class="mt-0.5 truncate text-xs text-text-muted">
                                     {{ entry.venue }}<template v-if="entry.room"> · {{ entry.room }}</template><template v-if="entry.designation"> ({{ entry.designation }})</template>
                                 </p>
                             </div>
-                            <span class="shrink-0 text-xs text-slate-500">{{ entry.confirmed_at }}</span>
+                            <span class="shrink-0 text-xs text-text-muted">{{ entry.confirmed_at }}</span>
                         </li>
-                        <li v-if="!attendanceSummary.recent.length" class="py-3 text-center text-sm text-slate-500">
+                        <li v-if="!attendanceSummary.recent.length" class="py-3 text-center text-sm text-text-muted">
                             No one marked present yet.
                         </li>
                     </ul>
@@ -1283,21 +1283,21 @@ const hasRoomMap = computed(() => Boolean(props.attendanceSummary?.roomMap?.tota
                         is: an alternate covers the venue they are standing in.
                     -->
                     <template v-if="cover">
-                        <h3 class="mt-6 text-xs font-semibold uppercase tracking-wide text-slate-500">Exam-Day Cover</h3>
+                        <h3 class="mt-6 text-xs font-semibold uppercase tracking-wide text-text-muted">Exam-Day Cover</h3>
 
-                        <p v-if="!cover.seats.length && !cover.deployed.length" class="mt-2 text-sm text-slate-500">
+                        <p v-if="!cover.seats.length && !cover.deployed.length" class="mt-2 text-sm text-text-muted">
                             Everyone assigned to this venue has reported in.
                         </p>
 
-                        <ul class="mt-2 divide-y divide-slate-100">
+                        <ul class="mt-2 divide-y divide-border">
                             <li v-for="seat in cover.seats" :key="seat.id" class="py-2.5 text-sm">
                                 <div class="flex items-start justify-between gap-3">
                                     <div class="min-w-0">
-                                        <p class="font-medium text-slate-800">{{ seat.name }}</p>
-                                        <p class="text-xs text-slate-500">
+                                        <p class="font-medium text-text">{{ seat.name }}</p>
+                                        <p class="text-xs text-text-muted">
                                             {{ seat.role_label }}<template v-if="seat.room"> · {{ seat.room }}</template>
                                         </p>
-                                        <p v-if="seat.covered_by" class="mt-0.5 text-xs text-brand-700">
+                                        <p v-if="seat.covered_by" class="mt-0.5 text-xs text-link">
                                             covered by {{ seat.covered_by }}
                                         </p>
                                     </div>
@@ -1326,13 +1326,13 @@ const hasRoomMap = computed(() => Boolean(props.attendanceSummary?.roomMap?.tota
                                 </div>
 
                                 <!-- Inline picker, so the operator never leaves the scanner. -->
-                                <div v-if="coveringSeat && coveringSeat.id === seat.id" class="mt-2 rounded-lg border border-brand-200 bg-brand-50/60 p-3">
+                                <div v-if="coveringSeat && coveringSeat.id === seat.id" class="mt-2 rounded-lg border border-info-border bg-info-bg/60 p-3">
                                     <SelectInput
                                         v-model="chosenAlternate"
                                         label="Alternate Examiner on standby"
                                         :options="cover.alternates.map((a) => ({ value: a.id, label: `${a.name} (${a.code})` }))"
                                     />
-                                    <p class="mt-2 text-xs text-slate-500">
+                                    <p class="mt-2 text-xs text-text-muted">
                                         They take over {{ seat.role_label }}<template v-if="seat.room"> in {{ seat.room }}</template>
                                         and are recorded present, so their certificate and evaluation show the role
                                         they actually served.
@@ -1347,17 +1347,17 @@ const hasRoomMap = computed(() => Boolean(props.attendanceSummary?.roomMap?.tota
                             </li>
 
                             <li v-for="entry in cover.deployed" :key="`deployed-${entry.id}`" class="py-2.5 text-sm">
-                                <p class="font-medium text-slate-800">{{ entry.name }}</p>
-                                <p class="text-xs text-brand-700">
+                                <p class="font-medium text-text">{{ entry.name }}</p>
+                                <p class="text-xs text-link">
                                     serving as {{ entry.role_label }} in place of {{ entry.covering_for }}
                                 </p>
                             </li>
                         </ul>
 
-                        <p v-if="cover.seats.length && !isOnline" class="mt-2 text-xs text-amber-700">
+                        <p v-if="cover.seats.length && !isOnline" class="mt-2 text-xs text-warning-fg">
                             Cover needs a connection — unlike scans, it is not queued offline.
                         </p>
-                        <p v-else-if="cover.seats.length && !cover.alternates.length" class="mt-2 text-xs text-slate-500">
+                        <p v-else-if="cover.seats.length && !cover.alternates.length" class="mt-2 text-xs text-text-muted">
                             No Alternate Examiner is on standby at this venue.
                         </p>
                     </template>
@@ -1368,8 +1368,8 @@ const hasRoomMap = computed(() => Boolean(props.attendanceSummary?.roomMap?.tota
                          roomMap references safe when the venue has no rooms. -->
                     <div v-if="hasRoomMap" v-show="activeTab === 'map'" class="mt-4">
                         <div class="flex items-baseline justify-between">
-                            <h3 class="text-xs font-semibold uppercase tracking-wide text-slate-500">Room Attendance</h3>
-                            <span class="text-xs font-semibold text-slate-500">
+                            <h3 class="text-xs font-semibold uppercase tracking-wide text-text-muted">Room Attendance</h3>
+                            <span class="text-xs font-semibold text-text-muted">
                                 {{ attendanceSummary.roomMap.filled }}/{{ attendanceSummary.roomMap.total }} rooms filled
                             </span>
                         </div>
@@ -1384,8 +1384,8 @@ const hasRoomMap = computed(() => Boolean(props.attendanceSummary?.roomMap?.tota
                                 :class="roomStatusMeta[roomStatus(room)].wrap"
                             >
                                 <div class="flex items-center justify-between gap-2">
-                                    <p class="min-w-0 truncate text-sm font-semibold text-slate-800">
-                                        {{ room.room_number }}<span v-if="room.designation" class="font-normal text-slate-500"> · {{ room.designation }}</span>
+                                    <p class="min-w-0 truncate text-sm font-semibold text-text">
+                                        {{ room.room_number }}<span v-if="room.designation" class="font-normal text-text-muted"> · {{ room.designation }}</span>
                                     </p>
                                     <span
                                         class="shrink-0 rounded-full px-2 py-0.5 text-xs font-bold"
@@ -1415,8 +1415,8 @@ const hasRoomMap = computed(() => Boolean(props.attendanceSummary?.roomMap?.tota
 
                 <!-- Public mode reads its verdict from ScanResultHero at the top
                      of the page instead of this panel. -->
-                <div v-if="!isPublic" class="rounded-xl border border-slate-200 bg-white p-6">
-                    <h2 class="text-base font-semibold text-slate-900">Result</h2>
+                <div v-if="!isPublic" class="rounded-xl border border-border bg-surface p-6">
+                    <h2 class="text-base font-semibold text-text">Result</h2>
 
                     <div v-if="result" class="mt-4 space-y-4">
                         <!-- Attendance outcome -->
@@ -1424,9 +1424,9 @@ const hasRoomMap = computed(() => Boolean(props.attendanceSummary?.roomMap?.tota
                             v-if="attendance"
                             class="rounded-lg border px-4 py-3 text-sm font-medium"
                             :class="{
-                                'border-emerald-200 bg-emerald-50 text-emerald-800': attendance.outcome === 'confirmed',
-                                'border-sky-200 bg-sky-50 text-sky-800': attendance.outcome === 'already_confirmed',
-                                'border-amber-200 bg-amber-50 text-amber-800': attendance.outcome === 'not_assigned' || attendance.outcome === 'venue_required' || attendance.outcome === 'wrong_venue',
+                                'border-success-border bg-success-bg text-success-fg': attendance.outcome === 'confirmed',
+                                'border-info-border bg-info-bg text-info-fg': attendance.outcome === 'already_confirmed',
+                                'border-warning-border bg-warning-bg text-warning-fg': attendance.outcome === 'not_assigned' || attendance.outcome === 'venue_required' || attendance.outcome === 'wrong_venue',
                             }"
                             role="status"
                         >
@@ -1458,7 +1458,7 @@ const hasRoomMap = computed(() => Boolean(props.attendanceSummary?.roomMap?.tota
                             <button
                                 v-if="undoSecondsLeft > 0"
                                 type="button"
-                                class="mt-2 inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-slate-300 bg-white/70 px-3 text-xs font-bold text-slate-800 transition-colors hover:bg-white disabled:opacity-60"
+                                class="mt-2 inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-border-strong bg-surface/70 px-3 text-xs font-bold text-text transition-colors hover:bg-surface disabled:opacity-60"
                                 :disabled="undoBusy"
                                 @click="submitUndo"
                             >
@@ -1467,19 +1467,19 @@ const hasRoomMap = computed(() => Boolean(props.attendanceSummary?.roomMap?.tota
                             </button>
                         </div>
 
-                        <div class="rounded-lg border border-emerald-200 bg-emerald-50/60 p-5">
+                        <div class="rounded-lg border border-success-border bg-success-bg/60 p-5">
                             <div class="flex items-start justify-between gap-3">
                                 <div>
-                                    <p class="font-mono text-xs font-semibold text-brand-700">{{ result.proctad_id }}</p>
-                                    <p class="mt-1 text-lg font-bold text-slate-900">{{ result.name }}</p>
-                                    <p class="mt-0.5 text-sm text-slate-600">{{ result.agency }}</p>
-                                    <p class="text-sm font-medium text-slate-700">{{ result.field_office }}</p>
-                                    <p v-if="result.venue" class="mt-1.5 text-sm text-slate-600">
-                                        <AppIcon name="building-office" class="mr-1 inline h-4 w-4 align-text-bottom text-slate-500" />
+                                    <p class="font-mono text-xs font-semibold text-link">{{ result.proctad_id }}</p>
+                                    <p class="mt-1 text-lg font-bold text-text">{{ result.name }}</p>
+                                    <p class="mt-0.5 text-sm text-text-muted">{{ result.agency }}</p>
+                                    <p class="text-sm font-medium text-text">{{ result.field_office }}</p>
+                                    <p v-if="result.venue" class="mt-1.5 text-sm text-text-muted">
+                                        <AppIcon name="building-office" class="mr-1 inline h-4 w-4 align-text-bottom text-text-muted" />
                                         {{ result.venue }}
                                         <template v-if="result.room"> · {{ result.room }}</template><template v-if="result.designation"> ({{ result.designation }})</template>
                                     </p>
-                                    <p v-else-if="attendance && (attendance.outcome === 'confirmed' || attendance.outcome === 'already_confirmed')" class="mt-1.5 text-xs italic text-slate-500">
+                                    <p v-else-if="attendance && (attendance.outcome === 'confirmed' || attendance.outcome === 'already_confirmed')" class="mt-1.5 text-xs italic text-text-muted">
                                         Venue/room not yet assigned.
                                     </p>
                                 </div>
@@ -1489,7 +1489,7 @@ const hasRoomMap = computed(() => Boolean(props.attendanceSummary?.roomMap?.tota
                             </div>
                             <div v-if="!isPublic" class="mt-4">
                                 <button
-                                    class="text-sm font-semibold text-brand-700 hover:underline"
+                                    class="text-sm font-semibold text-link hover:underline"
                                     @click="memberModalId = result.id"
                                 >
                                     Open member record →
@@ -1499,23 +1499,23 @@ const hasRoomMap = computed(() => Boolean(props.attendanceSummary?.roomMap?.tota
 
                         <!-- Test Administrator service history — shown only while
                              scanning during an actual examination. -->
-                        <div v-if="result.service_history" class="rounded-lg border border-slate-200 bg-white p-5">
+                        <div v-if="result.service_history" class="rounded-lg border border-border bg-surface p-5">
                             <div class="flex items-center justify-between gap-2">
-                                <h3 class="text-sm font-semibold text-slate-900">Service History</h3>
-                                <span class="shrink-0 text-xs text-slate-500">{{ result.service_history.total_served }} exam(s) served</span>
+                                <h3 class="text-sm font-semibold text-text">Service History</h3>
+                                <span class="shrink-0 text-xs text-text-muted">{{ result.service_history.total_served }} exam(s) served</span>
                             </div>
                             <div v-if="result.service_history.designations.length" class="mt-2 flex flex-wrap gap-1.5">
                                 <BaseBadge v-for="d in result.service_history.designations" :key="d.label" variant="neutral" size="xs">
                                     {{ d.label }}: {{ d.count }}
                                 </BaseBadge>
                             </div>
-                            <div v-if="result.service_history.records.length" class="mt-3 max-h-56 divide-y divide-slate-100 overflow-y-auto">
+                            <div v-if="result.service_history.records.length" class="mt-3 max-h-56 divide-y divide-border overflow-y-auto">
                                 <div v-for="record in result.service_history.records" :key="record.id" class="py-2 text-sm">
                                     <div class="flex items-center justify-between gap-2">
-                                        <p class="truncate font-medium text-slate-800">{{ record.exam_title }}</p>
+                                        <p class="truncate font-medium text-text">{{ record.exam_title }}</p>
                                         <BaseBadge :variant="record.status_variant" size="xs">{{ record.status_label }}</BaseBadge>
                                     </div>
-                                    <p class="text-xs text-slate-500">
+                                    <p class="text-xs text-text-muted">
                                         {{ record.exam_date }} — {{ record.role_label }}
                                         <template v-if="record.testing_center">
                                             · {{ record.testing_center }}<template v-if="record.room"> ({{ record.room }})</template>
@@ -1523,7 +1523,7 @@ const hasRoomMap = computed(() => Boolean(props.attendanceSummary?.roomMap?.tota
                                     </p>
                                 </div>
                             </div>
-                            <p v-else class="mt-3 text-sm text-slate-500">No prior Test Administrator assignments on record.</p>
+                            <p v-else class="mt-3 text-sm text-text-muted">No prior Test Administrator assignments on record.</p>
                         </div>
                     </div>
 
@@ -1532,9 +1532,9 @@ const hasRoomMap = computed(() => Boolean(props.attendanceSummary?.roomMap?.tota
                             v-if="attendance"
                             class="rounded-lg border px-4 py-3 text-sm font-medium"
                             :class="{
-                                'border-emerald-200 bg-emerald-50 text-emerald-800': attendance.outcome === 'confirmed',
-                                'border-sky-200 bg-sky-50 text-sky-800': attendance.outcome === 'already_confirmed',
-                                'border-amber-200 bg-amber-50 text-amber-800': attendance.outcome === 'not_assigned' || attendance.outcome === 'venue_required',
+                                'border-success-border bg-success-bg text-success-fg': attendance.outcome === 'confirmed',
+                                'border-info-border bg-info-bg text-info-fg': attendance.outcome === 'already_confirmed',
+                                'border-warning-border bg-warning-bg text-warning-fg': attendance.outcome === 'not_assigned' || attendance.outcome === 'venue_required',
                             }"
                             role="status"
                         >
@@ -1556,15 +1556,15 @@ const hasRoomMap = computed(() => Boolean(props.attendanceSummary?.roomMap?.tota
                             </p>
                         </div>
 
-                        <div class="rounded-lg border border-slate-200 bg-slate-50 p-5">
+                        <div class="rounded-lg border border-border bg-surface-muted p-5">
                             <div class="flex items-start justify-between gap-3">
                                 <div>
-                                    <p class="font-mono text-xs font-semibold text-brand-700">{{ oepResult.oep_id }}</p>
-                                    <p class="mt-1 text-lg font-bold text-slate-900">{{ oepResult.name }}</p>
-                                    <p class="mt-0.5 text-sm text-slate-600">{{ oepResult.personnel_type_label }}</p>
-                                    <p class="text-sm font-medium text-slate-700">{{ oepResult.testing_center ?? oepResult.field_office ?? '—' }}</p>
-                                    <p v-if="oepResult.venue" class="mt-1.5 text-sm text-slate-600">
-                                        <AppIcon name="building-office" class="mr-1 inline h-4 w-4 align-text-bottom text-slate-500" />
+                                    <p class="font-mono text-xs font-semibold text-link">{{ oepResult.oep_id }}</p>
+                                    <p class="mt-1 text-lg font-bold text-text">{{ oepResult.name }}</p>
+                                    <p class="mt-0.5 text-sm text-text-muted">{{ oepResult.personnel_type_label }}</p>
+                                    <p class="text-sm font-medium text-text">{{ oepResult.testing_center ?? oepResult.field_office ?? '—' }}</p>
+                                    <p v-if="oepResult.venue" class="mt-1.5 text-sm text-text-muted">
+                                        <AppIcon name="building-office" class="mr-1 inline h-4 w-4 align-text-bottom text-text-muted" />
                                         {{ oepResult.venue }}
                                     </p>
                                 </div>
@@ -1574,7 +1574,7 @@ const hasRoomMap = computed(() => Boolean(props.attendanceSummary?.roomMap?.tota
                             </div>
                             <div v-if="!isPublic" class="mt-4">
                                 <button
-                                    class="text-sm font-semibold text-brand-700 hover:underline"
+                                    class="text-sm font-semibold text-link hover:underline"
                                     @click="oepModalId = oepResult.id"
                                 >
                                     View record →
@@ -1586,23 +1586,23 @@ const hasRoomMap = computed(() => Boolean(props.attendanceSummary?.roomMap?.tota
                     <!-- The code matched a real record, but not one this
                          scanner covers — a different answer from a bad code,
                          and it must not read as one. -->
-                    <div v-else-if="outOfReach" class="mt-4 rounded-lg border border-amber-200 bg-amber-50 p-5">
-                        <p class="text-sm font-semibold text-amber-900">Outside this scanner</p>
-                        <p class="mt-1 text-sm text-amber-800">
+                    <div v-else-if="outOfReach" class="mt-4 rounded-lg border border-warning-border bg-warning-bg p-5">
+                        <p class="text-sm font-semibold text-warning-fg">Outside this scanner</p>
+                        <p class="mt-1 text-sm text-warning-fg">
                             <span class="font-mono">{{ code }}</span> belongs to a record this scanner link does not
                             cover. The link was issued for one field office's jurisdiction — ask for a link issued by
                             the office running this session.
                         </p>
                     </div>
 
-                    <div v-else-if="notFound" class="mt-4 rounded-lg border border-red-200 bg-red-50 p-5">
-                        <p class="text-sm font-semibold text-red-800">No record found</p>
-                        <p class="mt-1 text-sm text-red-700">
+                    <div v-else-if="notFound" class="mt-4 rounded-lg border border-danger-border bg-danger-bg p-5">
+                        <p class="text-sm font-semibold text-danger-fg">No record found</p>
+                        <p class="mt-1 text-sm text-danger-fg">
                             <span class="font-mono">{{ code }}</span> does not match any member or personnel record you can access.
                         </p>
                     </div>
 
-                    <p v-else class="mt-4 text-sm text-slate-500">
+                    <p v-else class="mt-4 text-sm text-text-muted">
                         Scan a QR code or enter an ID to see the record's details here.
                     </p>
                 </div>
@@ -1629,7 +1629,7 @@ const hasRoomMap = computed(() => Boolean(props.attendanceSummary?.roomMap?.tota
     <!-- Mark-absent confirmation. Replaces a native window.confirm so the
          judgement gets the same styled, focus-trapped dialog as the rest of the app. -->
     <BaseModal :show="!!absentTarget" title="Record as absent" max-width="sm" @close="absentTarget = null">
-        <p class="text-sm leading-relaxed text-slate-600">
+        <p class="text-sm leading-relaxed text-text-muted">
             Record that <strong>{{ absentTarget?.name }}</strong> did not report as
             <strong>{{ absentTarget?.role_label }}</strong>? An alternate can then be called in.
         </p>

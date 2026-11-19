@@ -77,22 +77,22 @@ const submit = () => {
             <div class="mx-auto grid max-w-7xl gap-12 px-4 sm:px-6 lg:grid-cols-5 lg:gap-16 lg:px-8">
                 <!-- Details -->
                 <div class="reveal space-y-8 lg:col-span-2">
-                    <h2 class="text-2xl font-bold tracking-tight text-slate-900">Get in touch</h2>
+                    <h2 class="text-2xl font-bold tracking-tight text-text">Get in touch</h2>
 
                     <ul class="space-y-6">
                         <li v-for="detail in details" :key="detail.label" class="flex gap-4">
-                            <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-600">
+                            <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-info-bg text-link">
                                 <AppIcon :name="detail.icon" class="h-5 w-5" />
                             </span>
                             <div>
-                                <p class="text-sm font-semibold text-slate-900">{{ detail.label }}</p>
+                                <p class="text-sm font-semibold text-text">{{ detail.label }}</p>
                                 <template v-if="detail.href">
-                                    <a :href="detail.href" class="mt-0.5 block text-sm text-slate-600 transition-colors hover:text-brand-700">
+                                    <a :href="detail.href" class="mt-0.5 block text-sm text-text-muted transition-colors hover:text-link">
                                         {{ detail.lines[0] }}
                                     </a>
                                 </template>
                                 <template v-else>
-                                    <p v-for="line in detail.lines" :key="line" class="mt-0.5 text-sm text-slate-600">
+                                    <p v-for="line in detail.lines" :key="line" class="mt-0.5 text-sm text-text-muted">
                                         {{ line }}
                                     </p>
                                 </template>
@@ -101,7 +101,7 @@ const submit = () => {
                     </ul>
 
                     <!-- Google Map embed -->
-                    <div class="overflow-hidden rounded-xl border border-slate-200 shadow-sm">
+                    <div class="overflow-hidden rounded-xl border border-border shadow-sm">
                         <iframe
                             src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d587.9861278738567!2d125.00381179609384!3d11.177733681367517!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x330870ce6c6b102f%3A0x1de1827d151c9102!2sCivil%20Service%20Commission%20Regional%20Office%20VIII!5e1!3m2!1sen!2sph!4v1784371610486!5m2!1sen!2sph"
                             width="100%"
@@ -114,16 +114,16 @@ const submit = () => {
                             class="w-full"
                         />
                     </div>
-                    <p class="mt-2 text-xs text-slate-400">
+                    <p class="mt-2 text-xs text-text-muted">
                         Government Center, Candahug, Palo, Leyte
                     </p>
                 </div>
 
                 <!-- Form -->
                 <div class="reveal lg:col-span-3">
-                    <div class="rounded-2xl border border-slate-200 bg-white p-6 sm:p-10">
-                        <h2 class="text-xl font-semibold text-slate-900">Send us a message</h2>
-                        <p class="mt-1 text-sm text-slate-500">
+                    <div class="rounded-2xl border border-border bg-surface p-6 sm:p-10">
+                        <h2 class="text-xl font-semibold text-text">Send us a message</h2>
+                        <p class="mt-1 text-sm text-text-muted">
                             Fill out the form below and we'll get back to you within office hours.
                         </p>
 

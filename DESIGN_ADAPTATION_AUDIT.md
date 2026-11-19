@@ -298,6 +298,23 @@ layout kept.
 - The appearance switch stays local-only until Phase 5: a staff member who
   chose dark would otherwise get a half-converted scanner on exam day.
 
+**Phase 5 — Public site and scanner: done (2026-11-19); phone test pending.**
+- The sweep now covers the public pages, their components and layout, and the
+  scanner (551 more classes, 24 files). Never swept: ID cards, QR code, the
+  navy sign-in/out splashes, and `ScanVerdictOverlay`, which is drawn on the
+  verdict colour and stays the same in both themes.
+- Scanner verdicts (`scanOutcome.js`, by hand): the solid chip and full-screen
+  overlay colours are unchanged in both themes; the result card tints move to
+  success / info / warning / danger tokens (gradients dropped); `markClass`
+  keeps a fixed icon colour for the white badge on the overlay.
+- Checked in both themes: Home (hero, sections, stats band), FAQs,
+  Qualifications, the 404 page, a member verification page, and the staff
+  scanner (idle and an identity result).
+- The appearance switch is now in everyone's account menu. Light stays the
+  default, so nothing changes for anyone until they choose.
+- Still to do by hand: the scanner on a phone (portrait layout, verdict
+  overlay, camera) with the network off, outside an exam week.
+
 ## 9. Decisions needed before Phase 1
 
 1. **Dark mode** — adopt (IMIS has it; needs the full token sweep) or ship light first?

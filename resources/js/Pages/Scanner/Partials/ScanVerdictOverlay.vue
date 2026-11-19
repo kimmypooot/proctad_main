@@ -52,7 +52,7 @@ const state = computed(() => scanState(props.outcome));
                 class="h-24 w-24 rounded-2xl object-cover ring-4 ring-white/80 shadow-lg sm:h-28 sm:w-28"
             >
             <span class="absolute -bottom-2 -right-2 flex h-9 w-9 items-center justify-center rounded-full bg-white shadow-md">
-                <AppIcon :name="state.icon" class="h-5 w-5" :class="state.iconClass" />
+                <AppIcon :name="state.icon" class="h-5 w-5" :class="state.markClass" />
             </span>
         </div>
         <AppIcon v-else :name="state.icon" class="h-14 w-14 drop-shadow-sm sm:h-16 sm:w-16" />

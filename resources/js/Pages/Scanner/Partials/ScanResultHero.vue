@@ -61,9 +61,9 @@ watch(
                 <img
                     :src="person.photo_url"
                     :alt="`ID photo of ${person.name}`"
-                    class="h-20 w-20 rounded-xl object-cover ring-2 ring-white shadow-sm sm:h-24 sm:w-24"
+                    class="h-20 w-20 rounded-xl object-cover ring-2 ring-surface shadow-sm sm:h-24 sm:w-24"
                 >
-                <span class="absolute -bottom-1.5 -right-1.5 flex h-8 w-8 items-center justify-center rounded-full bg-white shadow-sm">
+                <span class="absolute -bottom-1.5 -right-1.5 flex h-8 w-8 items-center justify-center rounded-full bg-surface shadow-sm">
                     <AppIcon :name="state.icon" class="h-5 w-5" :class="state.iconClass" />
                 </span>
             </div>
@@ -78,10 +78,10 @@ watch(
                 </span>
 
                 <template v-if="person">
-                    <p class="mt-3 text-2xl leading-tight font-bold text-slate-900 sm:text-3xl">
+                    <p class="mt-3 text-2xl leading-tight font-bold text-text sm:text-3xl">
                         {{ person.name }}
                     </p>
-                    <p class="mt-1 font-mono text-sm font-semibold text-slate-500">
+                    <p class="mt-1 font-mono text-sm font-semibold text-text-muted">
                         {{ person.proctad_id ?? person.oep_id }}
                     </p>
                 </template>
@@ -90,21 +90,21 @@ watch(
                      Deliberately says nothing about who it belongs to — the
                      scanner never had the right to show them. -->
                 <template v-else-if="outcome === 'out_of_reach'">
-                    <p class="mt-3 font-mono text-lg font-bold break-all text-slate-900">{{ code }}</p>
-                    <p class="mt-1 text-sm text-slate-600">
+                    <p class="mt-3 font-mono text-lg font-bold break-all text-text">{{ code }}</p>
+                    <p class="mt-1 text-sm text-text-muted">
                         This code belongs to a record outside this scanner's field office. Nothing was recorded — ask
                         for a link issued by the office running this session.
                     </p>
                 </template>
 
                 <template v-else-if="outcome === 'not_found'">
-                    <p class="mt-3 font-mono text-lg font-bold break-all text-slate-900">{{ code }}</p>
-                    <p class="mt-1 text-sm text-slate-600">
+                    <p class="mt-3 font-mono text-lg font-bold break-all text-text">{{ code }}</p>
+                    <p class="mt-1 text-sm text-text-muted">
                         This code does not match anyone on this examination's roster.
                     </p>
                 </template>
 
-                <p v-else class="mt-3 text-sm leading-relaxed text-slate-500">
+                <p v-else class="mt-3 text-sm leading-relaxed text-text-muted">
                     Point the camera at a PROCTAD ID QR code, or use manual entry below.
                 </p>
             </div>
@@ -114,10 +114,10 @@ watch(
              reason someone is standing at the gate holding a phone. -->
         <div v-if="person && (attendance?.venue || person.venue || attendance?.role_label)" class="mt-4 grid gap-2 border-t border-black/5 pt-4 sm:grid-cols-2">
             <div v-if="attendance?.venue || person.venue" class="flex items-start gap-2">
-                <AppIcon name="building-office" class="mt-0.5 h-4 w-4 shrink-0 text-slate-500" />
+                <AppIcon name="building-office" class="mt-0.5 h-4 w-4 shrink-0 text-text-muted" />
                 <div class="min-w-0">
-                    <p class="text-sm font-semibold text-slate-800">{{ attendance?.venue ?? person.venue }}</p>
-                    <p v-if="attendance?.room ?? person.room" class="text-xs text-slate-500">
+                    <p class="text-sm font-semibold text-text">{{ attendance?.venue ?? person.venue }}</p>
+                    <p v-if="attendance?.room ?? person.room" class="text-xs text-text-muted">
                         {{ attendance?.room ?? person.room }}
                         <template v-if="attendance?.designation ?? person.designation">
                             · {{ attendance?.designation ?? person.designation }}
@@ -127,25 +127,25 @@ watch(
             </div>
 
             <div v-if="attendance?.role_label" class="flex items-start gap-2">
-                <AppIcon name="clipboard-check" class="mt-0.5 h-4 w-4 shrink-0 text-slate-500" />
+                <AppIcon name="clipboard-check" class="mt-0.5 h-4 w-4 shrink-0 text-text-muted" />
                 <div class="min-w-0">
-                    <p class="text-sm font-semibold text-slate-800">{{ attendance.role_label }}</p>
-                    <p v-if="attendance.confirmed_at" class="text-xs text-slate-500">{{ attendance.confirmed_at }}</p>
+                    <p class="text-sm font-semibold text-text">{{ attendance.role_label }}</p>
+                    <p v-if="attendance.confirmed_at" class="text-xs text-text-muted">{{ attendance.confirmed_at }}</p>
                 </div>
             </div>
         </div>
 
-        <p v-if="outcome === 'members_only'" class="mt-4 rounded-lg bg-white/70 px-3 py-2 text-sm text-amber-900">
+        <p v-if="outcome === 'members_only'" class="mt-4 rounded-lg bg-surface/70 px-3 py-2 text-sm text-warning-fg">
             Identity confirmed, but training attendance is recorded for PROCTAD members only — nothing was saved for
             this person. Record them on the training's paper sheet.
         </p>
 
-        <p v-if="outcome === 'wrong_venue'" class="mt-4 rounded-lg bg-white/70 px-3 py-2 text-sm text-amber-900">
+        <p v-if="outcome === 'wrong_venue'" class="mt-4 rounded-lg bg-surface/70 px-3 py-2 text-sm text-warning-fg">
             Deployed to {{ attendance.venue }}, not this venue — nothing was recorded. Send them to their own venue, or
             have an administrator reassign them first.
         </p>
 
-        <p v-if="outcome === 'venue_required'" class="mt-4 rounded-lg bg-white/70 px-3 py-2 text-sm text-amber-900">
+        <p v-if="outcome === 'venue_required'" class="mt-4 rounded-lg bg-surface/70 px-3 py-2 text-sm text-warning-fg">
             This assignment covers several schools. Ask a Field Office administrator for a scanner link pinned to
             this venue.
         </p>
@@ -156,12 +156,12 @@ watch(
             late can still take the check-in back.
         -->
         <div v-if="undoSeconds > 0" class="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-black/5 pt-4">
-            <p class="text-xs text-slate-600">
+            <p class="text-xs text-text-muted">
                 Wrong person? This can still be undone.
             </p>
             <button
                 type="button"
-                class="inline-flex min-h-11 items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 text-sm font-bold text-slate-800 transition-colors hover:bg-slate-50 disabled:opacity-60"
+                class="inline-flex min-h-11 items-center gap-2 rounded-xl border border-border-strong bg-surface px-4 text-sm font-bold text-text transition-colors hover:bg-surface-muted disabled:opacity-60"
                 :disabled="undoBusy"
                 @click="$emit('undo')"
             >

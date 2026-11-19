@@ -52,15 +52,15 @@ const outcome = computed(() => {
 });
 
 const TONES = {
-    emerald: 'bg-emerald-50 text-emerald-600',
-    amber: 'bg-amber-50 text-amber-600',
-    red: 'bg-red-50 text-red-600',
+    emerald: 'bg-success-bg text-success-fg',
+    amber: 'bg-warning-bg text-warning-fg',
+    red: 'bg-danger-bg text-danger-fg',
 };
 
 const NOTE_TONES = {
-    emerald: 'border-emerald-200 bg-emerald-50 text-emerald-900',
-    amber: 'border-amber-200 bg-amber-50 text-amber-900',
-    red: 'border-red-200 bg-red-50 text-red-900',
+    emerald: 'border-success-border bg-success-bg text-success-fg',
+    amber: 'border-warning-border bg-warning-bg text-warning-fg',
+    red: 'border-danger-border bg-danger-bg text-danger-fg',
 };
 </script>
 
@@ -81,17 +81,17 @@ const NOTE_TONES = {
             <!-- Dark overlay so the white card reads cleanly against the photo -->
             <div class="absolute inset-0 -z-10 bg-gradient-to-b from-brand-900/80 via-brand-900/70 to-brand-900/85" aria-hidden="true" />
 
-            <div class="mx-auto w-full max-w-lg overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl">
+            <div class="mx-auto w-full max-w-lg overflow-hidden rounded-xl border border-border bg-surface shadow-xl">
                 <!-- Official masthead. This page answers "is this person accredited?" for
                      someone holding an ID, so the CSC mark is what tells them the answer
                      itself comes from the Commission. -->
-                <header class="flex items-center gap-3 border-b border-slate-200 bg-slate-50 px-6 py-4 sm:px-8">
+                <header class="flex items-center gap-3 border-b border-border bg-surface-muted px-6 py-4 sm:px-8">
                     <img :src="'/images/csc-logo.png'" alt="Civil Service Commission" class="h-10 w-auto shrink-0" />
                     <div class="min-w-0">
-                        <p class="text-xs font-semibold uppercase tracking-wide text-brand-700">
+                        <p class="text-xs font-semibold uppercase tracking-wide text-link">
                             Civil Service Commission — Regional Office VIII
                         </p>
-                        <p class="mt-0.5 text-xs text-slate-500">PROCTAD ID Verification</p>
+                        <p class="mt-0.5 text-xs text-text-muted">PROCTAD ID Verification</p>
                     </div>
                 </header>
 
@@ -100,11 +100,11 @@ const NOTE_TONES = {
                         <span class="mx-auto flex h-14 w-14 items-center justify-center rounded-full" :class="TONES[outcome.tone]">
                             <AppIcon :name="outcome.icon" class="h-8 w-8" />
                         </span>
-                        <h1 class="mt-4 text-xl font-bold tracking-tight text-slate-900">{{ outcome.title }}</h1>
+                        <h1 class="mt-4 text-xl font-bold tracking-tight text-text">{{ outcome.title }}</h1>
 
                         <!-- The ID is what gets matched against the card in hand, so it reads
                              as a chip rather than fine print. -->
-                        <p class="mt-3 inline-flex rounded-md bg-slate-100 px-3 py-1 font-mono text-xs font-medium text-slate-700">
+                        <p class="mt-3 inline-flex rounded-md bg-surface-muted px-3 py-1 font-mono text-xs font-medium text-text">
                             {{ result ? result.proctad_id : code }}
                         </p>
                     </div>
@@ -118,40 +118,40 @@ const NOTE_TONES = {
                             {{ outcome.note }}
                         </p>
 
-                        <div class="mt-6 rounded-lg border border-slate-200 bg-slate-50/70 px-4 py-3">
-                            <p class="text-xs font-medium uppercase tracking-wide text-slate-400">Name</p>
-                            <p class="mt-0.5 text-base font-semibold text-slate-900">{{ result.name }}</p>
+                        <div class="mt-6 rounded-lg border border-border bg-surface-muted/70 px-4 py-3">
+                            <p class="text-xs font-medium uppercase tracking-wide text-text-muted">Name</p>
+                            <p class="mt-0.5 text-base font-semibold text-text">{{ result.name }}</p>
                         </div>
 
                         <dl class="mt-5 grid grid-cols-1 gap-x-6 gap-y-4 text-sm sm:grid-cols-2">
                             <div>
-                                <dt class="text-xs font-medium uppercase tracking-wide text-slate-400">Field Office</dt>
-                                <dd class="mt-0.5 text-slate-700">{{ result.field_office ?? '—' }}</dd>
+                                <dt class="text-xs font-medium uppercase tracking-wide text-text-muted">Field Office</dt>
+                                <dd class="mt-0.5 text-text">{{ result.field_office ?? '—' }}</dd>
                             </div>
                             <div>
-                                <dt class="text-xs font-medium uppercase tracking-wide text-slate-400">Accreditation Status</dt>
+                                <dt class="text-xs font-medium uppercase tracking-wide text-text-muted">Accreditation Status</dt>
                                 <dd class="mt-1">
                                     <BaseBadge :variant="result.status_variant">{{ result.status_label }}</BaseBadge>
                                 </dd>
                             </div>
                         </dl>
 
-                        <p v-if="verifiedAt" class="mt-6 border-t border-slate-100 pt-4 text-xs text-slate-500">
-                            Verified <strong class="font-semibold text-slate-700">{{ verifiedAt }}</strong>
+                        <p v-if="verifiedAt" class="mt-6 border-t border-border pt-4 text-xs text-text-muted">
+                            Verified <strong class="font-semibold text-text">{{ verifiedAt }}</strong>
                         </p>
 
-                        <p class="mt-3 text-xs leading-relaxed text-slate-400">
+                        <p class="mt-3 text-xs leading-relaxed text-text-muted">
                             If the details above do not match the presented ID, report it to CSC Regional Office VIII.
                         </p>
                     </template>
 
                     <template v-else>
-                        <p class="mt-4 text-center text-sm leading-relaxed text-slate-500">
+                        <p class="mt-4 text-center text-sm leading-relaxed text-text-muted">
                             This code does not match any record in the PROCTAD registry. The ID may be revoked,
                             mistyped, or counterfeit.
                         </p>
 
-                        <p class="mt-6 border-t border-slate-100 pt-4 text-xs leading-relaxed text-slate-400">
+                        <p class="mt-6 border-t border-border pt-4 text-xs leading-relaxed text-text-muted">
                             Check the code against the printed ID and try again. If it still does not match, report it
                             to CSC Regional Office VIII.
                         </p>

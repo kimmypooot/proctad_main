@@ -46,8 +46,8 @@ watch(mobileOpen, (open) => {
 
 <template>
     <header
-        class="sticky top-0 z-40 w-full border-b bg-white transition-shadow duration-200"
-        :class="scrolled ? 'border-slate-200 shadow-sm' : 'border-transparent'"
+        class="sticky top-0 z-40 w-full border-b bg-surface transition-shadow duration-200"
+        :class="scrolled ? 'border-border shadow-sm' : 'border-transparent'"
     >
         <!-- Government banner strip -->
         <div class="bg-gradient-to-r from-brand-800 via-brand-800 to-brand-700 text-white">
@@ -69,15 +69,15 @@ watch(mobileOpen, (open) => {
                         :href="link.href"
                         class="rounded-md px-3 py-2 text-sm font-medium transition-colors duration-200"
                         :class="isActive(link.href)
-                            ? 'text-brand-700 font-semibold'
-                            : 'text-slate-600 hover:text-brand-700 hover:bg-slate-50'"
+                            ? 'text-link font-semibold'
+                            : 'text-text-muted hover:text-link hover:bg-surface-muted'"
                         :aria-current="isActive(link.href) ? 'page' : undefined"
                     >
                         {{ link.label }}
                     </Link>
                     <span
                         v-if="isActive(link.href)"
-                        class="absolute -bottom-[1px] left-3 right-3 h-0.5 rounded-full bg-accent-500"
+                        class="absolute -bottom-[1px] left-3 right-3 h-0.5 rounded-full bg-danger"
                         aria-hidden="true"
                     />
                 </li>
@@ -102,7 +102,7 @@ watch(mobileOpen, (open) => {
             <!-- Animated hamburger -->
             <button
                 type="button"
-                class="relative flex h-11 w-11 items-center justify-center rounded-md text-slate-700 transition-colors hover:bg-slate-50 lg:hidden"
+                class="relative flex h-11 w-11 items-center justify-center rounded-md text-text transition-colors hover:bg-surface-muted lg:hidden"
                 :aria-expanded="mobileOpen"
                 aria-controls="mobile-menu"
                 :aria-label="mobileOpen ? 'Close menu' : 'Open menu'"
@@ -136,7 +136,7 @@ watch(mobileOpen, (open) => {
             <div
                 v-if="mobileOpen"
                 id="mobile-menu"
-                class="absolute inset-x-0 top-full max-h-[calc(100vh-6rem)] overflow-y-auto border-b border-slate-200 bg-white shadow-lg lg:hidden"
+                class="absolute inset-x-0 top-full max-h-[calc(100vh-6rem)] overflow-y-auto border-b border-border bg-surface shadow-lg lg:hidden"
             >
                 <ul class="space-y-1 px-4 py-4 sm:px-6">
                     <li v-for="link in links" :key="link.href">
@@ -144,15 +144,15 @@ watch(mobileOpen, (open) => {
                             :href="link.href"
                             class="block rounded-lg px-4 py-3 text-sm font-medium transition-colors duration-200 min-h-[44px]"
                             :class="isActive(link.href)
-                                ? 'bg-brand-50 text-brand-700'
-                                : 'text-slate-600 hover:bg-slate-50 hover:text-brand-700'"
+                                ? 'bg-info-bg text-link'
+                                : 'text-text-muted hover:bg-surface-muted hover:text-link'"
                             :aria-current="isActive(link.href) ? 'page' : undefined"
                         >
                             {{ link.label }}
                         </Link>
                     </li>
                 </ul>
-                <div class="flex flex-col gap-3 border-t border-slate-100 px-4 py-4 sm:px-6">
+                <div class="flex flex-col gap-3 border-t border-border px-4 py-4 sm:px-6">
                     <!-- Same destination as the desktop button above. -->
                     <BaseButton href="/member/login" variant="outline" block>Login</BaseButton>
                     <BaseButton href="/register" variant="primary" block>Register</BaseButton>

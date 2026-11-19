@@ -10,9 +10,8 @@ import { useTheme } from '@/Composables/useTheme';
  * for staff who also hold an accreditation, the way back to IMIS for those
  * who came from it, and signing out (confirmed by the layout).
  *
- * Appearance (light / dark / system) is offered only in local development
- * until the page sweep has moved every page onto the theme tokens; offered
- * earlier, dark would show half-converted pages.
+ * Appearance (light / dark / follow the system) is remembered per browser;
+ * light is the default, so nobody's screen changes until they choose.
  */
 defineProps({
     user: { type: Object, required: true },
@@ -25,7 +24,6 @@ defineProps({
 const emit = defineEmits(['switch-workspace', 'sign-out']);
 
 const { theme, setTheme } = useTheme();
-const showAppearance = import.meta.env.DEV;
 const themeOptions = [
     { value: 'light', label: 'Light', icon: 'sun' },
     { value: 'dark', label: 'Dark', icon: 'moon' },
@@ -83,8 +81,8 @@ const itemClass = 'flex w-full items-center gap-2.5 px-3 py-2 text-left text-sm 
                 </a>
             </div>
 
-            <div v-if="showAppearance" class="border-b border-border px-3 py-2" role="group" aria-label="Appearance">
-                <p class="mb-1.5 text-xs font-semibold uppercase tracking-wide text-text-muted">Appearance <span class="normal-case">(preview)</span></p>
+            <div class="border-b border-border px-3 py-2" role="group" aria-label="Appearance">
+                <p class="mb-1.5 text-xs font-semibold uppercase tracking-wide text-text-muted">Appearance</p>
                 <div class="grid grid-cols-3 gap-1 rounded-md bg-surface-muted p-1">
                     <button
                         v-for="option in themeOptions"

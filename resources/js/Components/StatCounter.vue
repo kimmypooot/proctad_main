@@ -11,7 +11,7 @@ const props = defineProps({
 });
 
 const labelClass = computed(() =>
-    props.variant === 'dark' ? 'text-brand-100' : 'text-slate-500'
+    props.variant === 'dark' ? 'text-brand-100' : 'text-text-muted'
 );
 
 const display = ref(0);

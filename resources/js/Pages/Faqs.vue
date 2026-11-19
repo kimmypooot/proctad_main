@@ -82,14 +82,14 @@ const groups = [
         />
 
         <!-- Anchor navigation -->
-        <nav class="sticky top-16 z-20 border-b border-slate-200 bg-white/95 py-3 backdrop-blur-sm" aria-label="FAQ categories">
+        <nav class="sticky top-16 z-20 border-b border-border bg-surface/95 py-3 backdrop-blur-sm" aria-label="FAQ categories">
             <div class="mx-auto flex max-w-3xl items-center gap-6 overflow-x-auto px-4 sm:px-6 lg:px-8">
-                <span class="shrink-0 text-xs font-semibold uppercase tracking-widest text-slate-400">Jump to:</span>
+                <span class="shrink-0 text-xs font-semibold uppercase tracking-widest text-text-muted">Jump to:</span>
                 <a
                     v-for="group in groups"
                     :key="group.heading"
                     :href="`#faq-${group.heading.toLowerCase().replace(/\s+/g, '-')}`"
-                    class="shrink-0 rounded-full bg-slate-100 px-4 py-1.5 text-xs font-medium text-slate-700 transition-colors duration-200 hover:bg-brand-100 hover:text-brand-700"
+                    class="shrink-0 rounded-full bg-surface-muted px-4 py-1.5 text-xs font-medium text-text transition-colors duration-200 hover:bg-info-bg hover:text-link"
                 >
                     {{ group.heading }}
                 </a>
@@ -104,13 +104,13 @@ const groups = [
                     :id="`faq-${group.heading.toLowerCase().replace(/\s+/g, '-')}`"
                     class="reveal"
                 >
-                    <h2 class="mb-4 text-xl font-semibold text-slate-900">{{ group.heading }}</h2>
+                    <h2 class="mb-4 text-xl font-semibold text-text">{{ group.heading }}</h2>
                     <BaseAccordion :items="group.items" />
                 </div>
 
-                <div class="reveal rounded-xl border border-slate-200 bg-slate-50 p-8 text-center">
-                    <h2 class="text-lg font-semibold text-slate-900">Still have questions?</h2>
-                    <p class="mt-2 text-sm leading-relaxed text-slate-600">
+                <div class="reveal rounded-xl border border-border bg-surface-muted p-8 text-center">
+                    <h2 class="text-lg font-semibold text-text">Still have questions?</h2>
+                    <p class="mt-2 text-sm leading-relaxed text-text-muted">
                         Our team at CSC Regional Office VIII is ready to help.
                     </p>
                     <div class="mt-6">

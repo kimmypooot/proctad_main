@@ -15,8 +15,11 @@
  *   - navy hero surfaces and their text: bg-brand-800/900/950, from/via/to-brand-7xx–9xx,
  *     text-brand-100/200/300 (always on navy);
  *   - text-white, border-white, black overlays, gold seal colours.
- * Out of scope (Phase 5 or physical renderings): public pages, the scanner,
- * ID cards, QR codes. See EXCLUDE.
+ * Never swept (physical renderings and fixed splash screens): ID cards, QR
+ * codes, the navy sign-in/out splashes. See EXCLUDE.
+ *
+ * Phase 4 swept the signed-in pages; Phase 5 widened it to the public site and
+ * the scanner, whose verdict colours are themed by hand in scanOutcome.js.
  */
 const fs = require('fs');
 const path = require('path');
@@ -25,12 +28,10 @@ const ROOT = path.resolve(__dirname, '../resources/js');
 const WRITE = process.argv.includes('--write');
 
 const EXCLUDE = [
-    /^Pages\/[^/]+\.vue$/, // public site (Home, About, FAQs, Verify…) — Phase 5
-    /^Pages\/Scanner\//, // exam-day scanner — Phase 5, test on a phone
     /^Pages\/Dev\//, // already on tokens
-    /^Layouts\/(PublicLayout|ScannerShell)\.vue$/,
     /^Components\/(MemberIdCard|OepIdCard|FlipCard|QrCode)\.vue$/, // printed cards
-    /^Components\/(PageHeader|SectionHeader|StatCounter|HeroSection|NavBar|AppFooter|ImisSplash|AuthSplashOverlay|AppLogo)\.vue$/,
+    /^Components\/(ImisSplash|AuthSplashOverlay)\.vue$/, // navy splash screens
+    /^Pages\/Scanner\/Partials\/ScanVerdictOverlay\.vue$/, // drawn on the fixed verdict colour
     /^Components\/Shell\//, // already on tokens
 ];
 

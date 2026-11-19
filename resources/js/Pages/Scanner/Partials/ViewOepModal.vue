@@ -33,15 +33,15 @@ watch(() => props.show, (open) => {
 <template>
     <BaseModal :show="show" title="Other Examination Personnel" max-width="3xl" @close="emit('close')">
         <div v-if="loading" class="flex items-center justify-center py-16">
-            <LoadingSpinner class="h-8 w-8 text-slate-300" />
+            <LoadingSpinner class="h-8 w-8 text-border-strong" />
         </div>
 
         <template v-else-if="raw">
             <div class="space-y-6">
                 <div class="flex items-start justify-between gap-3">
                     <div>
-                        <p class="font-mono text-xs font-semibold text-brand-700">{{ oep().oep_id }}</p>
-                        <h3 class="mt-1 text-xl font-bold text-slate-900">{{ oep().name }}</h3>
+                        <p class="font-mono text-xs font-semibold text-link">{{ oep().oep_id }}</p>
+                        <h3 class="mt-1 text-xl font-bold text-text">{{ oep().name }}</h3>
                     </div>
                     <BaseBadge :variant="oep().is_active ? 'success' : 'neutral'">
                         {{ oep().is_active ? 'Active' : 'Inactive' }}
@@ -50,45 +50,45 @@ watch(() => props.show, (open) => {
 
                 <div class="grid gap-6 sm:grid-cols-2">
                     <BaseCard padding="none" class="p-5">
-                        <h4 class="text-base font-semibold text-slate-900">Details</h4>
+                        <h4 class="text-base font-semibold text-text">Details</h4>
                         <dl class="mt-4 space-y-3 text-sm">
                             <div>
-                                <dt class="text-xs font-medium uppercase tracking-wide text-slate-400">Personnel Type</dt>
-                                <dd class="mt-0.5 text-slate-700">{{ oep().personnel_type_label }}</dd>
+                                <dt class="text-xs font-medium uppercase tracking-wide text-text-muted">Personnel Type</dt>
+                                <dd class="mt-0.5 text-text">{{ oep().personnel_type_label }}</dd>
                             </div>
                             <div>
-                                <dt class="text-xs font-medium uppercase tracking-wide text-slate-400">Testing Center</dt>
-                                <dd class="mt-0.5 text-slate-700">
+                                <dt class="text-xs font-medium uppercase tracking-wide text-text-muted">Testing Center</dt>
+                                <dd class="mt-0.5 text-text">
                                     {{ oep().testing_center?.name ?? (oep().is_region_wide ? 'Region-wide' : 'Not placed') }}
                                 </dd>
                             </div>
                             <div>
-                                <dt class="text-xs font-medium uppercase tracking-wide text-slate-400">Field Office</dt>
-                                <dd class="mt-0.5 text-slate-700">{{ oep().field_office?.name ?? '—' }}</dd>
+                                <dt class="text-xs font-medium uppercase tracking-wide text-text-muted">Field Office</dt>
+                                <dd class="mt-0.5 text-text">{{ oep().field_office?.name ?? '—' }}</dd>
                             </div>
                             <div>
-                                <dt class="text-xs font-medium uppercase tracking-wide text-slate-400">Sex</dt>
-                                <dd class="mt-0.5 text-slate-700">{{ oep().sex === 'male' ? 'Male' : oep().sex === 'female' ? 'Female' : '—' }}</dd>
+                                <dt class="text-xs font-medium uppercase tracking-wide text-text-muted">Sex</dt>
+                                <dd class="mt-0.5 text-text">{{ oep().sex === 'male' ? 'Male' : oep().sex === 'female' ? 'Female' : '—' }}</dd>
                             </div>
                             <div>
-                                <dt class="text-xs font-medium uppercase tracking-wide text-slate-400">Contact Number</dt>
-                                <dd class="mt-0.5 text-slate-700">{{ oep().contact_number ?? '—' }}</dd>
+                                <dt class="text-xs font-medium uppercase tracking-wide text-text-muted">Contact Number</dt>
+                                <dd class="mt-0.5 text-text">{{ oep().contact_number ?? '—' }}</dd>
                             </div>
                             <div>
-                                <dt class="text-xs font-medium uppercase tracking-wide text-slate-400">Email</dt>
-                                <dd class="mt-0.5 text-slate-700">{{ oep().email ?? '—' }}</dd>
+                                <dt class="text-xs font-medium uppercase tracking-wide text-text-muted">Email</dt>
+                                <dd class="mt-0.5 text-text">{{ oep().email ?? '—' }}</dd>
                             </div>
                             <div>
-                                <dt class="text-xs font-medium uppercase tracking-wide text-slate-400">Agency</dt>
-                                <dd class="mt-0.5 text-slate-700">{{ oep().agency ?? '—' }}</dd>
+                                <dt class="text-xs font-medium uppercase tracking-wide text-text-muted">Agency</dt>
+                                <dd class="mt-0.5 text-text">{{ oep().agency ?? '—' }}</dd>
                             </div>
                             <div>
-                                <dt class="text-xs font-medium uppercase tracking-wide text-slate-400">Position</dt>
-                                <dd class="mt-0.5 text-slate-700">{{ oep().position ?? '—' }}</dd>
+                                <dt class="text-xs font-medium uppercase tracking-wide text-text-muted">Position</dt>
+                                <dd class="mt-0.5 text-text">{{ oep().position ?? '—' }}</dd>
                             </div>
                             <div>
-                                <dt class="text-xs font-medium uppercase tracking-wide text-slate-400">Registered</dt>
-                                <dd class="mt-0.5 text-slate-700">{{ oep().created_at }}</dd>
+                                <dt class="text-xs font-medium uppercase tracking-wide text-text-muted">Registered</dt>
+                                <dd class="mt-0.5 text-text">{{ oep().created_at }}</dd>
                             </div>
                         </dl>
                     </BaseCard>
@@ -100,7 +100,7 @@ watch(() => props.show, (open) => {
             </div>
         </template>
 
-        <div v-else class="py-16 text-center text-sm text-slate-400">
+        <div v-else class="py-16 text-center text-sm text-text-muted">
             {{ error ?? 'Could not load personnel details.' }}
         </div>
     </BaseModal>
