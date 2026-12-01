@@ -28,6 +28,7 @@ use App\Http\Controllers\ExamTypeController;
 use App\Http\Controllers\ExamVenueController;
 use App\Http\Controllers\FieldOfficeController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\ImisSummaryController;
 use App\Http\Controllers\LetterheadController;
 use App\Http\Controllers\LocationController;
 use App\Http\Controllers\MemberController;
@@ -72,6 +73,11 @@ Route::get('/contact', fn () => Inertia::render('Contact'))->name('contact');
 Route::get('/privacy-policy', fn () => Inertia::render('PrivacyPolicy'))->name('privacy');
 Route::get('/terms-and-conditions', fn () => Inertia::render('Terms'))->name('terms');
 Route::get('/maintenance', fn () => Inertia::render('Maintenance'))->name('maintenance');
+
+// The IMIS Executive Dashboard feed (../new-imis docs/executive-feed.md): its
+// own bearer-token check (IMIS_FEED_KEY), not an IMIS session.
+Route::get('/api/imis/summary', ImisSummaryController::class)->middleware('throttle:30,1')->name('imis.summary');
+
 // Public QR verification. Throttled because certificate numbers are sequential
 // (RO8-CAP-2026-00001, -00002, …), so an unthrottled endpoint lets anyone walk
 // the range and harvest every releasee's name, PROCTAD ID and field office.
