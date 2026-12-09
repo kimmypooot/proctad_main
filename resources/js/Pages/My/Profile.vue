@@ -13,6 +13,7 @@ import FormErrorSummary from '@/Components/FormErrorSummary.vue';
 import TextInput from '@/Components/TextInput.vue';
 import UserAvatar from '@/Components/UserAvatar.vue';
 import { useFormErrors } from '@/Composables/useFormErrors';
+import { useUnsavedChanges } from '@cscro8/ui/Composables/useUnsavedChanges';
 
 /** Keys whose humanised form would not match the label on the control. */
 const errorLabels = { photo: 'ID Photo' };
@@ -83,6 +84,7 @@ const form = useForm({
 });
 
 useFormErrors(form);
+useUnsavedChanges(form);
 
 const startEditing = () => {
     form.reset();

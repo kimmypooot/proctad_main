@@ -19,7 +19,7 @@ createInertiaApp({
         dismissBootPreloader();
     },
     progress: {
-        color: '#EC1C2D',
+        color: 'var(--color-accent-500)',
     },
 });
 

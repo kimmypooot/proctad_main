@@ -6,6 +6,7 @@ import DashboardPageHeader from '@/Components/DashboardPageHeader.vue';
 import FormErrorSummary from '@/Components/FormErrorSummary.vue';
 import OtherExaminationPersonnelForm from './Partials/OtherExaminationPersonnelForm.vue';
 import { useFormErrors } from '@/Composables/useFormErrors';
+import { useUnsavedChanges } from '@cscro8/ui/Composables/useUnsavedChanges';
 import { oepFieldLabels } from './Partials/oepFieldLabels';
 
 const props = defineProps({
@@ -32,6 +33,7 @@ const form = useForm({
 });
 
 useFormErrors(form);
+useUnsavedChanges(form);
 
 const submit = () => form.post('/other-examination-personnel');
 </script>

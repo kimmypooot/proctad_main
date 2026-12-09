@@ -4,6 +4,7 @@ import Icon from '@cscro8/ui/Components/UI/Icon.vue';
 import Tooltip from '@cscro8/ui/Components/UI/Tooltip.vue';
 import HelperText from '@cscro8/ui/Components/Forms/HelperText.vue';
 import InputError from '@cscro8/ui/Components/Forms/InputError.vue';
+import DatePicker from '@cscro8/ui/Components/Forms/DatePicker.vue';
 
 const model = defineModel({ type: [String, Number], default: '' });
 
@@ -66,6 +67,7 @@ const value = computed({
     },
 });
 
+const usesPicker = computed(() => ['date', 'month', 'time', 'datetime-local'].includes(props.type));
 const isPassword = computed(() => props.type === 'password');
 const inputType = computed(() => (isPassword.value && showPassword.value ? 'text' : props.type));
 const describedBy = computed(() => {
@@ -100,7 +102,24 @@ const describedBy = computed(() => {
                 class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-text-muted"
             />
 
+            <DatePicker
+                v-if="usesPicker"
+                :id="id"
+                :name="name ?? undefined"
+                :model-value="String(model ?? '')"
+                :type="type"
+                :min="min"
+                :max="max"
+                :required="required"
+                :disabled="disabled"
+                :invalid="!!error"
+                :placeholder="placeholder"
+                :aria-label="label"
+                :aria-describedby="describedBy"
+                @update:model-value="model = $event"
+            />
             <input
+                v-else
                 :id="id"
                 v-model="value"
                 :name="name ?? undefined"

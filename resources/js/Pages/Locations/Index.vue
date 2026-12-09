@@ -12,6 +12,7 @@ import EmptyState from '@/Components/EmptyState.vue';
 import IconButton from '@/Components/IconButton.vue';
 import SelectInput from '@/Components/SelectInput.vue';
 import TextInput from '@/Components/TextInput.vue';
+import FilterButtons from '@cscro8/ui/Components/UI/FilterButtons.vue';
 
 const props = defineProps({
     fieldOffices: { type: Array, required: true },
@@ -295,18 +296,7 @@ const statusOptions = [
         <div class="mt-4 flex flex-wrap items-end justify-between gap-3">
             <div class="flex flex-wrap items-end gap-3">
                 <TextInput v-model="search" label="Search" :placeholder="`Search ${level}`" class="max-w-xs" />
-                <div class="flex gap-1.5 pb-0.5">
-                    <button
-                        v-for="opt in statusOptions"
-                        :key="opt.value"
-                        type="button"
-                        class="rounded-full px-3 py-1.5 text-xs font-semibold transition-colors"
-                        :class="statusFilter === opt.value ? 'bg-primary text-white' : 'bg-surface-muted text-text-muted hover:bg-border'"
-                        @click="statusFilter = opt.value"
-                    >
-                        {{ opt.label }}
-                    </button>
-                </div>
+                <FilterButtons v-model="statusFilter" label="Status" variant="pills" :options="statusOptions" class="pb-0.5" />
             </div>
 
             <BaseButton

@@ -12,6 +12,7 @@ import EmptyState from '@/Components/EmptyState.vue';
 import IconButton from '@/Components/IconButton.vue';
 import SelectInput from '@/Components/SelectInput.vue';
 import TextInput from '@/Components/TextInput.vue';
+import FilterButtons from '@cscro8/ui/Components/UI/FilterButtons.vue';
 import { useVenueOptions } from '@/Composables/useVenueOptions';
 
 const props = defineProps({
@@ -310,19 +311,7 @@ const submitBulkConfirm = () => {
     </div>
 
     <div v-if="assignments.length" class="mt-6 flex flex-wrap items-center justify-between gap-3">
-        <div class="flex flex-wrap gap-2">
-            <button
-                v-for="option in statusFilterOptions"
-                :key="option.value"
-                type="button"
-                class="rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors"
-                :class="statusFilter === option.value ? 'bg-primary text-white' : 'bg-surface-muted text-text-muted hover:bg-border'"
-                @click="statusFilter = option.value"
-            >
-                {{ option.label }}
-                <span v-if="option.value !== 'all'">({{ statusCounts[option.value] ?? 0 }})</span>
-            </button>
-        </div>
+        <FilterButtons v-model="statusFilter" label="Status" variant="pills" :options="statusFilterOptions.map((o) => (o.value === 'all' ? o : { ...o, count: statusCounts[o.value] ?? 0 }))" />
         <div class="flex items-center gap-2">
             <span class="text-xs font-medium text-text-muted">Group by committee</span>
             <button

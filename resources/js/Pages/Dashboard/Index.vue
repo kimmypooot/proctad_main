@@ -10,7 +10,7 @@ import LineAreaChart from '@/Components/Charts/LineAreaChart.vue';
 import StatusBreakdownBar from '@/Components/Charts/StatusBreakdownBar.vue';
 import DashboardPageHeader from '@/Components/DashboardPageHeader.vue';
 import EmptyState from '@/Components/EmptyState.vue';
-import ProgressRing from '@/Components/ProgressRing.vue';
+import ProgressRing from '@cscro8/ui/Components/UI/ProgressRing.vue';
 import SelectInput from '@/Components/SelectInput.vue';
 import StatCard from '@/Components/StatCard.vue';
 import TableSkeleton from '@/Components/TableSkeleton.vue';
@@ -349,7 +349,7 @@ const applyFeedFilter = () => {
 
                         <!-- Eligibility progress -->
                         <Link href="/my/profile" class="flex items-center gap-4 rounded-xl border border-border bg-surface p-5 transition-all duration-200 hover:-translate-y-0.5 hover:border-info-border hover:shadow-md">
-                            <ProgressRing :percent="eligibilityPercent" />
+                            <ProgressRing :value="eligibilityPercent" size="lg" show-value :tone="eligibilityPercent >= 100 ? 'success' : 'primary'" label="Eligibility progress" />
                             <div class="min-w-0">
                                 <p class="text-xs font-medium uppercase tracking-wide text-text-muted">Eligibility Requirements</p>
                                 <p class="mt-1 text-sm font-semibold text-text">
