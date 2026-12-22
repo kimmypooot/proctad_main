@@ -339,6 +339,7 @@ Route::middleware(['auth', 'password.changed'])->group(function () {
         Route::get('/service-history', [ServiceHistoryController::class, 'index'])->name('service-history.index');
         Route::get('/service-history/{member}', [ServiceHistoryController::class, 'show'])->name('service-history.show');
 
+        Route::post('/signatories/sync-imis', [SignatoryController::class, 'sync'])->middleware('throttle:10,1')->name('signatories.sync-imis');
         Route::resource('signatories', SignatoryController::class)->only('index', 'store', 'update', 'destroy');
         Route::get('/signatories/{signatory}/signature', [SignatoryController::class, 'signature'])
             ->name('signatories.signature');

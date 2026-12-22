@@ -34,6 +34,24 @@ class CertificateApprovalController extends Controller
     /** Rows per page. The queue can hold thousands (an imported backlog), so it pages. */
     private const PER_PAGE = 50;
 
+    /** What the approver reviews first (spec 4.2): exam type, role and attendance. */
+    private function serviceDetails(Certificate $certificate): ?string
+    {
+        $source = $certificate->certifiable;
+
+        if (! $source instanceof ExamAssignment && ! $source instanceof TrainingAssignment) {
+            return null;
+        }
+
+        return implode(' · ', array_filter([
+            $source instanceof ExamAssignment ? $source->examination?->type : $source->training?->type->label(),
+            $source instanceof ExamAssignment ? $source->role->label() : null,
+            $source->attendance_confirmed_at
+                ? 'Attendance confirmed '.$source->attendance_confirmed_at->format('M d, Y g:i A')
+                : 'Attendance not confirmed',
+        ]));
+    }
+
     public function index(Request $request): Response
     {
         $user = $request->user();
@@ -56,8 +74,8 @@ class CertificateApprovalController extends Controller
                 // The source line reads the examination or training: loaded
                 // here in one query each, not one per row.
                 'certifiable' => fn (MorphTo $morph) => $morph->morphWith([
-                    ExamAssignment::class => ['examination:id,title,exam_date'],
-                    TrainingAssignment::class => ['training:id,title,training_date'],
+                    ExamAssignment::class => ['examination:id,title,type,exam_date'],
+                    TrainingAssignment::class => ['training:id,title,type,training_date'],
                 ]),
             ])
             // Oldest first: the queue should drain in the order people have
@@ -78,6 +96,7 @@ class CertificateApprovalController extends Controller
                 'testing_center' => $certificate->testingCenter?->name,
                 'source' => $certificate->sourceDescription(),
                 'source_date' => $certificate->sourceDate(),
+                'service' => $this->serviceDetails($certificate),
                 'requested_by' => $certificate->requestedBy?->name ?? 'System',
                 // Approving your own request is allowed — a Field Director must be
                 // able to cover for an absent FO Admin — but it should be a

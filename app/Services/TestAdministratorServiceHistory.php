@@ -32,6 +32,7 @@ class TestAdministratorServiceHistory
             ->with([
                 'examination:id,title,type,exam_date',
                 'examinationSchool.school:id,name',
+                'fieldOffice:id,name',
                 'room:id,room_number,designation',
                 'coveringFor.member:id,first_name,middle_name,last_name,suffix',
             ])
@@ -56,6 +57,7 @@ class TestAdministratorServiceHistory
                 'exam_type' => $assignment->examination?->type,
                 'exam_date' => $assignment->examination?->exam_date?->format('M d, Y'),
                 'role_label' => $assignment->role->label(),
+                'field_office' => $assignment->fieldOffice?->name,
                 'status_label' => $assignment->status->label(),
                 'status_variant' => $assignment->status->badgeVariant(),
                 'testing_center' => $assignment->examinationSchool?->school?->name,

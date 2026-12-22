@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\AuditLog;
+use App\Models\FieldOffice;
 use App\Models\Member;
 use App\Models\MemberRequirement;
 use App\Models\Signatory;
@@ -17,6 +18,7 @@ class AuditLogController extends Controller
         Member::class => 'Member',
         MemberRequirement::class => 'Eligibility Requirement',
         Signatory::class => 'Signatory',
+        FieldOffice::class => 'Field Office',
         User::class => 'User Account',
     ];
 

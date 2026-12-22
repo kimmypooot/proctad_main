@@ -304,6 +304,7 @@ const confirmBulkDisapprove = () => {
                             <td class="px-3 py-2">
                                 <p class="font-medium text-text">{{ certificate.member.name }}</p>
                                 <p class="font-mono text-xs text-link">{{ certificate.member.proctad_id }}</p>
+                                <p v-if="certificate.service" class="mt-0.5 max-w-[18rem] text-xs text-text-muted">{{ certificate.service }}</p>
                                 <p class="mt-0.5 text-xs text-text-muted sm:hidden">{{ certificate.type_label }}</p>
                             </td>
                             <td class="hidden whitespace-nowrap px-3 py-2 text-text-muted sm:table-cell">{{ certificate.type_label }}</td>

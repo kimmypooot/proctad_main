@@ -43,6 +43,7 @@
                 <th>Examination</th>
                 <th>Date</th>
                 <th>Role Performed</th>
+                <th>Field Office</th>
                 <th>Attendance</th>
                 <th>Rating</th>
             </tr>
@@ -60,12 +61,13 @@
                             <br><small>{{ $assignment->serviceNote() }}</small>
                         @endif
                     </td>
+                    <td>{{ $assignment->fieldOffice?->name ?? '—' }}</td>
                     <td>{{ $assignment->attendanceOutcome() }}</td>
                     <td>{{ $assignment->performance_rating?->label() ?? '—' }}</td>
                 </tr>
             @empty
                 <tr>
-                    <td colspan="5">No service records on file.</td>
+                    <td colspan="6">No service records on file.</td>
                 </tr>
             @endforelse
         </tbody>

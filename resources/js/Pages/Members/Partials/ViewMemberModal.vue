@@ -401,6 +401,7 @@ const detailItems = (m) => [
                                     <td class="px-3 py-2">
                                         <p class="font-medium text-text">{{ record.exam_title }}</p>
                                         <p class="text-xs text-text-muted">{{ record.exam_type }}</p>
+                                        <p v-if="record.field_office" class="text-xs text-text-muted">{{ record.field_office }}</p>
                                         <p class="text-xs text-text-muted sm:hidden">{{ record.role_label }}</p>
                                     </td>
                                     <td class="whitespace-nowrap px-3 py-2 text-text-muted">{{ record.exam_date }}</td>

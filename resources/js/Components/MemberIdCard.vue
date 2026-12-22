@@ -41,9 +41,15 @@ defineProps({
                     </div>
                 </div>
 
-                <p class="absolute bottom-[20%] left-1/2 w-[90%] -translate-x-1/2 overflow-hidden text-center text-base font-bold text-slate-800 underline decoration-2 underline-offset-4">
+                <p class="absolute top-[72%] left-1/2 w-[90%] -translate-x-1/2 overflow-hidden text-center text-base font-bold text-slate-800 underline decoration-2 underline-offset-4">
                     {{ card.name }}
                 </p>
+
+                <div v-if="card.signatory" class="absolute left-1/2 top-[79%] w-[90%] -translate-x-1/2 text-center leading-tight text-slate-800">
+                    <img v-if="card.signatory.signature" :src="card.signatory.signature" alt="" class="mx-auto -mb-1 h-5 w-auto">
+                    <p class="truncate text-[0.55rem] font-bold uppercase">{{ card.signatory.name }}</p>
+                    <p class="truncate text-[0.5rem]">{{ card.signatory.position }}</p>
+                </div>
             </div>
         </template>
 

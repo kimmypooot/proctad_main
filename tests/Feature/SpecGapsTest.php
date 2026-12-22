@@ -9,6 +9,7 @@ use App\Enums\UserRole;
 use App\Mail\TemplatedMail;
 use App\Models\Certificate;
 use App\Models\ExamAssignment;
+use App\Models\FieldOffice;
 use App\Models\Member;
 use App\Models\Signatory;
 use App\Models\TestingCenter;
@@ -148,6 +149,21 @@ class SpecGapsTest extends TestCase
             ->where('members.data.0.times_served', 1));
         $this->actingAs($admin)->getJson("/members/{$assignment->member_id}/details")
             ->assertJsonPath('member.periods_of_service', $year);
+    }
+
+    public function test_approvers_see_service_details_and_office_changes_are_audited(): void
+    {
+        Mail::fake();
+        $office = FieldOffice::factory()->create();
+        $assignment = ExamAssignment::factory()->create(['attendance_confirmed_at' => now(), 'field_office_id' => $office->id]);
+        $admin = User::factory()->create(['role' => UserRole::SuperAdmin]);
+        app(CertificateService::class)->generatePending(CertificateType::Appearance, $assignment, $admin);
+
+        $this->actingAs($admin)->get('/approvals')->assertInertia(fn ($page) => $page
+            ->where('pending.data.0.service', fn (string $line) => str_contains($line, 'Attendance confirmed')));
+        $this->actingAs($admin)->getJson("/members/{$assignment->member_id}/details")
+            ->assertJsonPath('serviceHistory.0.field_office', $office->name);
+        $this->assertDatabaseHas('audit_logs', ['auditable_type' => FieldOffice::class, 'auditable_id' => $office->id]);
     }
 
     public function test_attendance_sheet_lists_the_assigned_and_lists_export_as_pdf(): void

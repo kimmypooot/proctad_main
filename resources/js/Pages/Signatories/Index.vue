@@ -20,6 +20,8 @@ const props = defineProps({
     signatories: { type: Array, required: true },
     fieldOffices: { type: Array, required: true },
     testingCenters: { type: Array, required: true },
+    imis: { type: Boolean, required: true },
+    imisSignatories: { type: Array, required: true },
     can: { type: Object, required: true },
 });
 
@@ -32,6 +34,7 @@ const form = useForm({
     position: '',
     field_office_id: '',
     testing_center_id: '',
+    source_id: '',
     active: true,
     signature: null,
     remove_signature: false,
@@ -98,6 +101,14 @@ const currentSignatureUrl = computed(() => {
     return editing.value?.signature_url ?? null;
 });
 
+/** An IMIS entry: only its e-signature is edited here. */
+const locked = computed(() => !!editing.value?.from_imis);
+/** With IMIS connected, adding means giving a testing center to one of its signatories. */
+const assigning = computed(() => props.imis && !editing.value);
+
+const syncForm = useForm({});
+const sync = () => syncForm.post('/signatories/sync-imis', { preserveScroll: true });
+
 const submit = () => {
     const transform = (data) => ({
         ...data,
@@ -132,8 +143,11 @@ const confirmDelete = () => {
             subtitle="Authorized signatories for PROCTAD IDs and certificates. Changes never affect previously issued documents."
         >
             <template v-if="can.create" #actions>
+                <BaseButton v-if="can.sync" variant="outline" size="sm" :loading="syncForm.processing" :disabled="syncForm.processing" @click="sync">
+                    Sync from IMIS
+                </BaseButton>
                 <BaseButton variant="primary" size="sm" icon="plus" @click="openCreate">
-                    Add Signatory
+                    {{ imis ? 'Assign to Testing Center' : 'Add Signatory' }}
                 </BaseButton>
             </template>
         </DashboardPageHeader>
@@ -175,7 +189,7 @@ const confirmDelete = () => {
                 </div>
                 <div v-if="signatory.can_manage" class="mt-3 flex flex-wrap gap-1 border-t border-border pt-3">
                     <IconButton icon="pencil" label="Edit" @click="openEdit(signatory)" />
-                    <IconButton icon="trash" label="Remove" variant="danger" @click="deleting = signatory" />
+                    <IconButton v-if="!signatory.from_imis || signatory.testing_center_id" icon="trash" label="Remove" variant="danger" @click="deleting = signatory" />
                 </div>
             </BaseCard>
         </div>
@@ -227,7 +241,7 @@ const confirmDelete = () => {
                         <td class="px-3 py-2 text-center">
                             <div v-if="signatory.can_manage" class="inline-flex gap-1">
                                 <IconButton icon="pencil" label="Edit" @click="openEdit(signatory)" />
-                                <IconButton icon="trash" label="Remove" variant="danger" @click="deleting = signatory" />
+                                <IconButton v-if="!signatory.from_imis || signatory.testing_center_id" icon="trash" label="Remove" variant="danger" @click="deleting = signatory" />
                             </div>
                         </td>
                     </tr>
@@ -242,29 +256,47 @@ const confirmDelete = () => {
         </div>
 
         <!-- Create / edit modal -->
-        <BaseModal :show="showForm" :title="editing ? 'Edit Signatory' : 'Add Signatory'" @close="showForm = false">
+        <BaseModal :show="showForm" :title="editing ? 'Edit Signatory' : (imis ? 'Assign to Testing Center' : 'Add Signatory')" @close="showForm = false">
             <form id="signatory-form" class="space-y-4" novalidate @submit.prevent="submit">
                 <FormErrorSummary
                     :errors="form.errors"
                     :labels="{ name: 'Full Name', field_office_id: 'Field Office', signature: 'Signature Image' }"
                 />
-                <TextInput v-model="form.name" name="name" label="Full Name" required :error="form.errors.name" placeholder="e.g. Atty. Juana D. Reyes" />
-                <TextInput v-model="form.position" name="position" label="Position" required :error="form.errors.position" placeholder="e.g. Director IV" />
-                <SelectInput
-                    v-model="form.field_office_id" name="field_office_id"
-                    label="Scope"
-                    required
-                    :options="scopeOptions"
-                    :error="form.errors.field_office_id"
-                />
-                <SelectInput
-                    v-model="form.testing_center_id" name="testing_center_id"
-                    label="Testing Center"
-                    optional
-                    placeholder="Not specific to a testing center"
-                    :options="testingCenters.map((center) => ({ value: center.id, label: center.name }))"
-                    :error="form.errors.testing_center_id"
-                />
+                <p v-if="locked" class="rounded-lg border border-border bg-surface-muted p-3 text-sm text-text-muted">
+                    <strong class="text-text">{{ editing.name }}</strong>, {{ editing.position }}. Name and position come from IMIS.
+                </p>
+                <template v-else-if="assigning">
+                    <SelectInput
+                        v-model="form.source_id" name="source_id" label="Signatory (from IMIS)" required
+                        :options="imisSignatories.map((person) => ({ value: person.id, label: `${person.name} - ${person.position}` }))"
+                        :error="form.errors.source_id"
+                    />
+                    <SelectInput
+                        v-model="form.testing_center_id" name="testing_center_id" label="Testing Center" required
+                        :options="testingCenters.map((center) => ({ value: center.id, label: center.name }))"
+                        :error="form.errors.testing_center_id"
+                    />
+                </template>
+                <template v-else>
+                    <TextInput v-model="form.name" name="name" label="Full Name" required :error="form.errors.name" placeholder="e.g. Atty. Juana D. Reyes" />
+                    <TextInput v-model="form.position" name="position" label="Position" required :error="form.errors.position" placeholder="e.g. Director IV" />
+                    <SelectInput
+                        v-model="form.field_office_id" name="field_office_id"
+                        label="Scope"
+                        required
+                        :options="scopeOptions"
+                        :error="form.errors.field_office_id"
+                    />
+                    <SelectInput
+                        v-model="form.testing_center_id" name="testing_center_id"
+                        label="Testing Center"
+                        optional
+                        placeholder="Not specific to a testing center"
+                        :options="testingCenters.map((center) => ({ value: center.id, label: center.name }))"
+                        :error="form.errors.testing_center_id"
+                    />
+                </template>
+
                 <div>
                     <p class="mb-1.5 block text-sm font-medium text-text">
                         E-Signature <span class="font-normal text-text-muted">(optional)</span>
@@ -293,7 +325,7 @@ const confirmDelete = () => {
                     </p>
                 </div>
 
-                <CheckboxInput v-model="form.active" name="active">Active (used on newly issued IDs and certificates)</CheckboxInput>
+                <CheckboxInput v-if="!locked && !assigning" v-model="form.active" name="active">Active (used on newly issued IDs and certificates)</CheckboxInput>
             </form>
             <template #footer>
                 <BaseButton variant="outline" size="sm" @click="showForm = false">Cancel</BaseButton>
@@ -305,7 +337,7 @@ const confirmDelete = () => {
                     :loading="form.processing"
                     :disabled="form.processing"
                 >
-                    {{ editing ? 'Save Changes' : 'Add Signatory' }}
+                    {{ editing ? 'Save Changes' : (imis ? 'Assign' : 'Add Signatory') }}
                 </BaseButton>
             </template>
         </BaseModal>

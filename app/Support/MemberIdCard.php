@@ -4,6 +4,7 @@ namespace App\Support;
 
 use App\Models\Member;
 use App\Models\Signatory;
+use Illuminate\Support\Facades\Storage;
 
 class MemberIdCard
 {
@@ -30,7 +31,13 @@ class MemberIdCard
             'photo_url' => $member->user?->google_avatar
                 ?? ($member->photo_path ? route('members.photo', $member) : null),
             'qr_value' => route('verify', $member->proctad_id),
-            'signatory' => $signatory?->only('name', 'position'),
+            // Embedded, not linked: the signature route is for signatory managers only.
+            'signatory' => $signatory ? [
+                ...$signatory->only('name', 'position'),
+                'signature' => $signatory->signature_path && Storage::disk('local')->exists($signatory->signature_path)
+                    ? 'data:image/png;base64,'.base64_encode(Storage::disk('local')->get($signatory->signature_path))
+                    : null,
+            ] : null,
         ];
     }
 }

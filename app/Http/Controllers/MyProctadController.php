@@ -126,6 +126,7 @@ class MyProctadController extends Controller
                 ->with([
                     'examination:id,title,type,exam_date',
                     'examinationSchool.school:id,name',
+                    'fieldOffice:id,name',
                     'room:id,room_number,designation,examination_school_id',
                     'confirmedBy:id,name',
                     // Eager-loaded for the needs_evaluation flag below — a lazy
@@ -162,6 +163,7 @@ class MyProctadController extends Controller
                         'exam_type' => $assignment->examination?->type,
                         'exam_date' => $assignment->examination?->exam_date?->format('M d, Y'),
                         'role_label' => $assignment->role->label(),
+                        'field_office' => $assignment->fieldOffice?->name,
                         'status_label' => $assignment->status->label(),
                         'status_variant' => $assignment->status->badgeVariant(),
                         // The school served at, not the member's testing center —
@@ -212,7 +214,7 @@ class MyProctadController extends Controller
 
         abort_unless($member, 404);
 
-        $member->load('fieldOffice:id,name,code', 'testingCenter:id,name', 'assignments.examination:id,title,exam_type_id,exam_date');
+        $member->load('fieldOffice:id,name,code', 'testingCenter:id,name', 'assignments.examination:id,title,exam_type_id,exam_date', 'assignments.fieldOffice:id,name');
 
         return view('members.service-history-print', [
             'member' => $member,

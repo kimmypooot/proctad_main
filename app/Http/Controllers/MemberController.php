@@ -232,6 +232,7 @@ class MemberController extends Controller
             'testingCenter:id,name',
             'requirements',
             'assignments.examination:id,title,type,exam_date',
+            'assignments.fieldOffice:id,name',
         );
 
         $requirements = collect(EligibilityRequirement::cases())->map(function ($requirement) use ($member) {
@@ -274,6 +275,7 @@ class MemberController extends Controller
                         'exam_type' => $assignment->examination?->type,
                         'exam_date' => $assignment->examination?->exam_date?->format('M d, Y'),
                         'role_label' => $assignment->role->label(),
+                        'field_office' => $assignment->fieldOffice?->name,
                         'attended' => (bool) $assignment->attendance_confirmed_at,
                         'rating_label' => $rating?->label(),
                         'rating_variant' => $rating?->badgeVariant(),
@@ -312,7 +314,7 @@ class MemberController extends Controller
     {
         Gate::authorize('view', $member);
 
-        $member->load('fieldOffice:id,name,code', 'testingCenter:id,name', 'assignments.examination:id,title,exam_type_id,exam_date');
+        $member->load('fieldOffice:id,name,code', 'testingCenter:id,name', 'assignments.examination:id,title,exam_type_id,exam_date', 'assignments.fieldOffice:id,name');
 
         return view('members.service-history-print', [
             'member' => $member,

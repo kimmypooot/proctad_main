@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-#[Fillable(['field_office_id', 'testing_center_id', 'name', 'position', 'signature_path', 'active'])]
+#[Fillable(['field_office_id', 'testing_center_id', 'name', 'position', 'signature_path', 'active', 'imis_user_id'])]
 class Signatory extends Model
 {
     use Auditable;

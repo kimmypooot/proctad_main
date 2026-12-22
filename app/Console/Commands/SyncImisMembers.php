@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Services\ImisSignatorySync;
 use App\Services\ImisSync;
 use Illuminate\Console\Command;
 
@@ -16,9 +17,14 @@ class SyncImisMembers extends Command
 
     protected $description = 'Update Commission employees\' PROCTAD accounts and test-administrator records from IMIS';
 
-    public function handle(ImisSync $sync): int
+    public function handle(ImisSync $sync, ImisSignatorySync $signatories): int
     {
         $dry = (bool) $this->option('dry-run');
+
+        $signing = $signatories->run($dry);
+        foreach ($signing ?? ['The signatory list could not be read from IMIS; left as it is.'] as $line) {
+            $this->line("  signatory {$line}");
+        }
         $result = $sync->run($dry);
 
         if ($result === null) {

@@ -33,6 +33,36 @@ class ImisDirectory
     }
 
     /**
+     * The office heads who sign (IMIS GET /api/v1/proctad/signatories). Not
+     * cached: only a sync reads it. Null when IMIS cannot answer.
+     *
+     * @return Collection<int, array{id: int, name: string, position: string, office_code: string, office_type: string}>|null
+     */
+    public function signatories(): ?Collection
+    {
+        if (! $this->enabled()) {
+            return null;
+        }
+
+        $url = preg_replace('#/users/?$#', '/signatories', (string) config('services.imis.directory_url'));
+
+        try {
+            $response = Http::withToken((string) config('services.imis.directory_token'))->acceptJson()->timeout(8)->get($url);
+        } catch (Throwable $e) {
+            Log::warning('IMIS signatories unreachable', ['message' => $e->getMessage()]);
+
+            return null;
+        }
+
+        $rows = $response->successful() ? $response->json('data') : null;
+
+        return is_array($rows)
+            ? collect($rows)->filter(fn ($row) => is_array($row) && is_int($row['id'] ?? null)
+                && filled($row['name'] ?? null) && isset($row['position'], $row['office_code'], $row['office_type']))->values()
+            : null;
+    }
+
+    /**
      * Commission staff: every role except the PROCTAD Member.
      *
      * @return Collection<int, array<string, mixed>>|null

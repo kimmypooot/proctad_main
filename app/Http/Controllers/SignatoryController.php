@@ -6,16 +6,20 @@ use App\Models\Certificate;
 use App\Models\FieldOffice;
 use App\Models\Signatory;
 use App\Models\TestingCenter;
+use App\Services\ImisDirectory;
+use App\Services\ImisSignatorySync;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class SignatoryController extends Controller
 {
-    public function index(Request $request): Response
+    public function index(Request $request, ImisDirectory $directory): Response
     {
         Gate::authorize('viewAny', Signatory::class);
 
@@ -29,6 +33,7 @@ class SignatoryController extends Controller
                 ->get()
                 ->map(fn (Signatory $signatory) => [
                     ...$signatory->only('id', 'name', 'position', 'active', 'field_office_id', 'testing_center_id'),
+                    'from_imis' => $signatory->imis_user_id !== null,
                     'testing_center' => $signatory->testingCenter?->only('id', 'name'),
                     'field_office' => $signatory->fieldOffice?->only('id', 'name', 'code'),
                     'can_manage' => $user->can('update', $signatory),
@@ -41,15 +46,37 @@ class SignatoryController extends Controller
                 ->when($user->role->isFieldOfficeScoped(), fn ($q) => $q->whereIn('id', $user->scopedTestingCenterIds()))
                 ->orderBy('name')
                 ->get(['id', 'name']),
-            'can' => ['create' => $user->can('create', Signatory::class)],
+            'imis' => $directory->enabled(),
+            // Who a testing center can be given to: the people IMIS says sign.
+            'imisSignatories' => Signatory::whereNotNull('imis_user_id')->where('active', true)->orderBy('name')
+                ->get(['id', 'name', 'position'])
+                ->unique(fn (Signatory $signatory) => $signatory->name.$signatory->position)->values(),
+            'can' => [
+                'create' => $user->can('create', Signatory::class),
+                'sync' => $directory->enabled() && $user->can('create', Signatory::class) && $user->role->isRegionWide(),
+            ],
         ]);
     }
 
-    public function store(Request $request): RedirectResponse
+    public function sync(Request $request, ImisSignatorySync $sync): RedirectResponse
+    {
+        Gate::authorize('create', Signatory::class);
+        abort_unless($request->user()->role->isRegionWide(), 403);
+
+        $changes = $sync->run();
+
+        return $changes === null
+            ? back()->with('error', 'IMIS could not be read, so the signatories were left as they are.')
+            : back()->with('success', $changes === [] ? 'Signatories already match IMIS.' : count($changes).' change(s) from IMIS.');
+    }
+
+    public function store(Request $request, ImisDirectory $directory): RedirectResponse
     {
         Gate::authorize('create', Signatory::class);
 
-        $attributes = $this->validated($request);
+        // With IMIS connected the only entry made by hand is a testing center
+        // assignment; who the person is stays IMIS's to say.
+        $attributes = $directory->enabled() ? $this->assignment($request) : $this->validated($request);
 
         if ($request->hasFile('signature')) {
             $attributes['signature_path'] = $request->file('signature')->store('signatures', 'local');
@@ -64,7 +91,10 @@ class SignatoryController extends Controller
     {
         Gate::authorize('update', $signatory);
 
-        $attributes = $this->validated($request);
+        // For an IMIS entry only the e-signature is ours to change.
+        $attributes = $signatory->imis_user_id !== null
+            ? Arr::except($request->validate(['signature' => $this->signatureRules()]), 'signature')
+            : $this->validated($request);
 
         if ($request->hasFile('signature')) {
             $this->deleteSignatureFile($signatory);
@@ -82,6 +112,10 @@ class SignatoryController extends Controller
     public function destroy(Signatory $signatory): RedirectResponse
     {
         Gate::authorize('delete', $signatory);
+
+        if ($signatory->imis_user_id !== null && $signatory->testing_center_id === null) {
+            return back()->with('error', 'This signatory comes from IMIS. Change the office head there.');
+        }
 
         $this->deleteSignatureFile($signatory);
         $signatory->delete();
@@ -118,9 +152,46 @@ class SignatoryController extends Controller
 
         $stillReferenced = Certificate::where('signatory_signature_path', $signatory->signature_path)->exists();
 
-        if (! $stillReferenced) {
+        $shared = Signatory::where('signature_path', $signatory->signature_path)->whereKeyNot($signatory->id)->exists();
+
+        if (! $stillReferenced && ! $shared) {
             Storage::disk('local')->delete($signatory->signature_path);
         }
+    }
+
+    private function signatureRules(): array
+    {
+        return ['nullable', 'image', 'mimes:png', 'max:2048', 'dimensions:max_width=2000,max_height=1000'];
+    }
+
+    /** A testing center given to one of the IMIS signatories. */
+    private function assignment(Request $request): array
+    {
+        $user = $request->user();
+
+        $validated = $request->validate([
+            'source_id' => ['required', Rule::exists('signatories', 'id')->whereNotNull('imis_user_id')->where('active', true)],
+            'testing_center_id' => [
+                'required',
+                'exists:testing_centers,id',
+                function (string $attribute, mixed $value, \Closure $fail) use ($user) {
+                    if ($user->role->isFieldOfficeScoped() && ! in_array((int) $value, $user->scopedTestingCenterIds(), true)) {
+                        $fail('You can only set signatories for your own testing centers.');
+                    }
+                },
+            ],
+            'signature' => $this->signatureRules(),
+        ]);
+
+        $source = Signatory::findOrFail($validated['source_id']);
+
+        return [
+            ...$source->only('imis_user_id', 'name', 'position', 'signature_path'),
+            // Keeps a field office's admins able to manage their own assignment.
+            'field_office_id' => $user->role->isFieldOfficeScoped() ? $user->field_office_id : null,
+            'testing_center_id' => $validated['testing_center_id'],
+            'active' => true,
+        ];
     }
 
     private function validated(Request $request): array
@@ -134,7 +205,7 @@ class SignatoryController extends Controller
             // PNG only: the image overlays the certificate's printed name, so it
             // needs a transparent background — a JPEG would stamp a white box
             // over the text beneath it.
-            'signature' => ['nullable', 'image', 'mimes:png', 'max:2048', 'dimensions:max_width=2000,max_height=1000'],
+            'signature' => $this->signatureRules(),
             'testing_center_id' => [
                 'nullable',
                 'exists:testing_centers,id',
