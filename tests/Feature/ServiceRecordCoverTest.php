@@ -62,7 +62,7 @@ class ServiceRecordCoverTest extends TestCase
         $alternate = $this->seat(ExamRole::AlternateExaminer, $alternateMember);
 
         $activator->markAbsent($vacant, User::factory()->create(['role' => UserRole::FoAdmin]));
-        $activator->activate($alternate, $vacant);
+        $activator->activate($alternate, $vacant, User::factory()->create());
 
         return [$vacant->fresh(), $alternate->fresh()];
     }

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Certificate;
 use App\Models\Letterhead;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -61,6 +62,11 @@ class LetterheadController extends Controller
     public function destroy(Letterhead $letterhead): RedirectResponse
     {
         Gate::authorize('delete', Letterhead::class);
+
+        // Issued certificates are built from their letterhead's file.
+        if (Certificate::where('letterhead_id', $letterhead->id)->exists()) {
+            return back()->with('error', 'This letterhead is on issued certificates and cannot be removed.');
+        }
 
         Storage::disk('local')->delete($letterhead->file_path);
         $letterhead->delete();

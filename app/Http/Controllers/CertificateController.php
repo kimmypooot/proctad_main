@@ -12,11 +12,9 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response as HttpResponse;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
-use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class CertificateController extends Controller
 {
@@ -126,8 +124,7 @@ class CertificateController extends Controller
     }
 
     /**
-     * Re-render a single released certificate's stored PDF from the current
-     * template and active letterhead, without touching its certificate_no,
+     * Move a single released certificate onto the active letterhead, without touching its certificate_no,
      * status, signatory, or release date. The per-row counterpart to the
      * `certificates:regenerate-pdfs` command — for refreshing one certificate
      * after a letterhead/template change straight from the list.
@@ -141,16 +138,11 @@ class CertificateController extends Controller
         return back()->with('success', "Regenerated {$certificate->certificate_no}.");
     }
 
-    public function download(Certificate $certificate): StreamedResponse
+    public function download(Certificate $certificate, CertificateService $certificates): HttpResponse
     {
         Gate::authorize('download', $certificate);
 
-        abort_unless($certificate->pdf_path && Storage::disk('local')->exists($certificate->pdf_path), 404);
-
-        return Storage::disk('local')->download(
-            $certificate->pdf_path,
-            "{$certificate->certificate_no}.pdf",
-        );
+        return $this->pdfResponse($certificate, $certificates, 'attachment');
     }
 
     /**
@@ -158,16 +150,19 @@ class CertificateController extends Controller
      * authorization as download() but rendered in the browser instead of
      * forcing an attachment.
      */
-    public function view(Certificate $certificate): StreamedResponse
+    public function view(Certificate $certificate, CertificateService $certificates): HttpResponse
     {
         Gate::authorize('download', $certificate);
 
-        abort_unless($certificate->pdf_path && Storage::disk('local')->exists($certificate->pdf_path), 404);
+        return $this->pdfResponse($certificate, $certificates, 'inline');
+    }
 
-        return Storage::disk('local')->response(
-            $certificate->pdf_path,
-            "{$certificate->certificate_no}.pdf",
-        );
+    private function pdfResponse(Certificate $certificate, CertificateService $certificates, string $disposition): HttpResponse
+    {
+        return response($certificates->pdf($certificate), 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => "{$disposition}; filename=\"{$certificate->certificate_no}.pdf\"",
+        ]);
     }
 
     /**

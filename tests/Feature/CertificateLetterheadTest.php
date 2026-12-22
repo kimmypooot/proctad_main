@@ -50,7 +50,8 @@ class CertificateLetterheadTest extends TestCase
 
         $certificate->refresh();
         $this->assertSame(CertificateStatus::Released, $certificate->status);
-        Storage::disk('local')->assertExists($certificate->pdf_path);
+        $this->assertNull($certificate->pdf_path);
+        $this->assertStringStartsWith('%PDF', app(CertificateService::class)->pdf($certificate));
     }
 
     public function test_certificate_composites_the_active_letterhead(): void
@@ -66,7 +67,8 @@ class CertificateLetterheadTest extends TestCase
 
         $certificate->refresh();
         $this->assertSame(CertificateStatus::Released, $certificate->status);
-        Storage::disk('local')->assertExists($certificate->pdf_path);
+        $this->assertNull($certificate->pdf_path);
+        $this->assertStringStartsWith('%PDF', app(CertificateService::class)->pdf($certificate));
     }
 
     public function test_missing_letterhead_file_falls_back_gracefully(): void
@@ -114,5 +116,25 @@ class CertificateLetterheadTest extends TestCase
         $this->assertStringNotContainsString('class="sig-image"', $unsigned);
         // No overlay class on an unsigned cert — the name keeps its full gap.
         $this->assertStringNotContainsString('class="signatory signatory-signed"', $unsigned);
+    }
+
+    public function test_an_issued_certificate_survives_its_assignment_being_removed(): void
+    {
+        Storage::fake('local');
+        Mail::fake();
+        $admin = User::factory()->create(['role' => UserRole::SuperAdmin]);
+        $assignment = ExamAssignment::factory()->create();
+        $certificates = app(CertificateService::class);
+
+        $certificate = $certificates->release(
+            $certificates->generatePending(CertificateType::Appearance, $assignment, $admin),
+            $admin,
+        );
+        $this->assertNull($certificate->pdf_path);
+
+        $this->actingAs($admin)->delete("/assignments/{$assignment->id}")->assertRedirect();
+
+        Storage::disk('local')->assertExists($certificate->fresh()->pdf_path);
+        $this->actingAs($admin)->get("/certificates/{$certificate->id}/download")->assertOk();
     }
 }

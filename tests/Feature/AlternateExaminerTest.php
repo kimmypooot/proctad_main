@@ -3,8 +3,11 @@
 namespace Tests\Feature;
 
 use App\Enums\AssignmentStatus;
+use App\Enums\CertificateStatus;
+use App\Enums\CertificateType;
 use App\Enums\ExamRole;
 use App\Enums\UserRole;
+use App\Models\Certificate;
 use App\Models\ExamAssignment;
 use App\Models\Examination;
 use App\Models\ExaminationSchool;
@@ -272,5 +275,51 @@ class AlternateExaminerTest extends TestCase
         $this->actingAs(User::factory()->create(['role' => UserRole::Member]))
             ->post("/assignments/{$proctor->id}/absent")
             ->assertForbidden();
+    }
+
+    public function test_calling_in_an_alternate_queues_the_exam_day_certificates(): void
+    {
+        $vacant = $this->assignment(ExamRole::Proctor, ExamRoom::factory()->create(['examination_school_id' => $this->venue->id]));
+        $alternate = $this->assignment(ExamRole::AlternateExaminer);
+        $admin = $this->admin();
+
+        $this->actingAs($admin)->post("/assignments/{$vacant->id}/absent");
+        $this->actingAs($admin)->post("/assignments/{$vacant->id}/alternate", ['alternate_assignment_id' => $alternate->id]);
+
+        $this->assertSame(['appearance', 'appreciation'], $this->certificateTypes($alternate));
+        $this->assertSame([], $this->certificateTypes($vacant));
+    }
+
+    public function test_editing_attendance_queues_and_withdraws_but_keeps_the_designation_order(): void
+    {
+        $assignment = $this->assignment(ExamRole::Proctor);
+        $admin = $this->admin();
+        Certificate::create([
+            'type' => CertificateType::DesignationOrder,
+            'certifiable_type' => ExamAssignment::class,
+            'certifiable_id' => $assignment->id,
+            'member_id' => $assignment->member_id,
+            'field_office_id' => $assignment->field_office_id,
+            'status' => CertificateStatus::Pending,
+            'requested_by' => $admin->id,
+        ]);
+        $edit = fn (bool $attended) => $this->actingAs($admin)->put("/assignments/{$assignment->id}", [
+            'role' => 'proctor',
+            'attended' => $attended,
+            'examination_school_id' => $assignment->examination_school_id,
+        ])->assertSessionHasNoErrors();
+
+        $edit(true);
+        $this->assertSame(['appearance', 'appreciation', 'designation_order'], $this->certificateTypes($assignment));
+
+        $edit(false);
+        $this->assertSame(['designation_order'], $this->certificateTypes($assignment));
+    }
+
+    /** @return list<string> */
+    private function certificateTypes(ExamAssignment $assignment): array
+    {
+        return Certificate::whereMorphedTo('certifiable', $assignment)->get()
+            ->map(fn (Certificate $c) => $c->type->value)->sort()->values()->all();
     }
 }

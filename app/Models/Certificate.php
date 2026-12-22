@@ -19,7 +19,7 @@ use Illuminate\Support\Carbon;
     'certifiable_type', 'certifiable_id', 'status', 'requested_by',
     'approved_by', 'approved_at', 'disapproval_remarks',
     'signatory_name', 'signatory_position', 'signatory_signature_path',
-    'pdf_path', 'released_at', 'release_queued_at',
+    'pdf_path', 'letterhead_id', 'released_at', 'release_queued_at',
 ])]
 class Certificate extends Model
 {
@@ -59,6 +59,11 @@ class Certificate extends Model
     public function approvedBy(): BelongsTo
     {
         return $this->belongsTo(User::class, 'approved_by');
+    }
+
+    public function letterhead(): BelongsTo
+    {
+        return $this->belongsTo(Letterhead::class);
     }
 
     /**

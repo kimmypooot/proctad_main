@@ -654,7 +654,7 @@ class ExamAssignmentController extends Controller
             return back()->with('error', $refusal);
         }
 
-        $activator->activate($alternate, $assignment);
+        $activator->activate($alternate, $assignment, $request->user());
 
         return back()->with('success', sprintf(
             '%s is now serving as %s in place of %s.',
@@ -677,11 +677,12 @@ class ExamAssignmentController extends Controller
         return back()->with('success', "{$assignment->member?->name} returned to the standby pool.");
     }
 
-    public function update(Request $request, ExamAssignment $assignment, AssignmentConfirmationSender $confirmationSender): RedirectResponse
+    public function update(Request $request, ExamAssignment $assignment, AssignmentConfirmationSender $confirmationSender, CertificateService $certificates): RedirectResponse
     {
         Gate::authorize('update', $assignment);
 
         $hadVenue = $assignment->examination_school_id !== null;
+        $hadAttended = $assignment->attendance_confirmed_at !== null;
 
         $validated = $request->validate([
             'role' => [
@@ -735,6 +736,14 @@ class ExamAssignmentController extends Controller
 
         $this->syncCoveredSchools($assignment->fresh(), $validated['covered_school_ids'] ?? []);
 
+        // Only on a change of attendance: re-saving an old record must not queue a backlog.
+        $kept = 0;
+        if ($validated['attended'] && ! $hadAttended) {
+            $certificates->queueForExamDay($assignment, $request->user());
+        } elseif (! $validated['attended'] && $hadAttended) {
+            $kept = $certificates->withdrawAttendanceCertificates($assignment)['kept'];
+        }
+
         // Only notify the first time a venue is set here — re-editing an
         // already-notified assignment (e.g. tweaking remarks) shouldn't spam
         // another confirmation email.
@@ -742,7 +751,9 @@ class ExamAssignmentController extends Controller
             $confirmationSender->send($assignment, $request->user());
         }
 
-        return back()->with('success', 'Service record updated.');
+        return back()->with('success', 'Service record updated.'.($kept > 0
+            ? ' A certificate had already been released and was left in place.'
+            : ''));
     }
 
     /**
@@ -782,10 +793,11 @@ class ExamAssignmentController extends Controller
         return back()->with('success', 'Room assignment updated.');
     }
 
-    public function destroy(ExamAssignment $assignment): RedirectResponse
+    public function destroy(ExamAssignment $assignment, CertificateService $certificates): RedirectResponse
     {
         Gate::authorize('delete', $assignment);
 
+        $certificates->keepCopies(ExamAssignment::class, [$assignment->id]);
         $assignment->delete();
 
         return back()->with('success', 'Assignment removed.');
@@ -881,6 +893,7 @@ class ExamAssignmentController extends Controller
             'status' => $a->status->value,
         ]);
 
+        app(CertificateService::class)->keepCopies(ExamAssignment::class, $validated['assignment_ids']);
         ExamAssignment::whereIn('id', $validated['assignment_ids'])->delete();
 
         AuditLog::create([

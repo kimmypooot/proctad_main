@@ -108,7 +108,7 @@ class CertificateBulkResignTest extends TestCase
         $certificate->refresh();
         $this->assertSame('New Signatory', $certificate->signatory_name);
         $this->assertSame('Director IV', $certificate->signatory_position);
-        Storage::disk('local')->assertExists($certificate->pdf_path);
+        $this->assertStringStartsWith('%PDF', app(CertificateService::class)->pdf($certificate));
     }
 
     public function test_pending_certificates_are_skipped_not_resigned(): void

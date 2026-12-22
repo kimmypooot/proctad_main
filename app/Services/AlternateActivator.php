@@ -26,6 +26,8 @@ use Illuminate\Support\Facades\DB;
  */
 class AlternateActivator
 {
+    public function __construct(private CertificateService $certificates) {}
+
     /**
      * Reasons an activation can be refused, as user-facing sentences. Null on
      * success. Returned rather than thrown: both callers turn these into a
@@ -125,7 +127,7 @@ class AlternateActivator
     /**
      * Move an alternate into a vacant seat, inheriting its designation and room.
      */
-    public function activate(ExamAssignment $alternate, ExamAssignment $vacant): void
+    public function activate(ExamAssignment $alternate, ExamAssignment $vacant, User $by): void
     {
         DB::transaction(function () use ($alternate, $vacant) {
             $alternate->update([
@@ -140,6 +142,9 @@ class AlternateActivator
                 'status' => AssignmentStatus::Confirmed,
             ]);
         });
+
+        // Activation records attendance, so it earns what a scan would.
+        $this->certificates->queueForExamDay($alternate, $by);
     }
 
     /**

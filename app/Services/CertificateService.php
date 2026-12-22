@@ -29,6 +29,45 @@ use Throwable;
 
 class CertificateService
 {
+    /** What serving on an examination day earns (spec 3.1); both wait for approval. */
+    public const EXAM_DAY = [CertificateType::Appearance, CertificateType::Appreciation];
+
+    /** Idempotent, so every route that records exam attendance can call it. */
+    public function queueForExamDay(ExamAssignment $assignment, User $requestedBy): void
+    {
+        foreach (self::EXAM_DAY as $type) {
+            $this->generatePending($type, $assignment, $requestedBy);
+        }
+    }
+
+    /**
+     * Take back what recording attendance queued, when that attendance is undone.
+     *
+     * Only the ones still awaiting approval: a released certificate has a
+     * number and has already been emailed to the member, and deleting the row
+     * would not unsend it. Those are counted and reported instead, so nobody is
+     * told the undo was clean when it was not. A Designation Order comes from
+     * the assignment, not from attendance, so it is never touched.
+     *
+     * @return array{withdrawn: int, kept: int}
+     */
+    public function withdrawAttendanceCertificates(ExamAssignment|TrainingAssignment $source): array
+    {
+        $certificates = Certificate::where('certifiable_type', $source::class)
+            ->where('certifiable_id', $source->id)
+            ->where('type', '!=', CertificateType::DesignationOrder)
+            ->get();
+
+        [$pending, $issued] = $certificates->partition(
+            fn (Certificate $certificate) => $certificate->status === CertificateStatus::Pending,
+        );
+
+        // One at a time, through the model, so Auditable records each removal.
+        $pending->each(fn (Certificate $certificate) => $certificate->delete());
+
+        return ['withdrawn' => $pending->count(), 'kept' => $issued->count()];
+    }
+
     /**
      * Queue a certificate for approval. Idempotent per (type, source record):
      * re-scans never create duplicates. Types with no approver (currently
@@ -94,9 +133,9 @@ class CertificateService
             // image must never re-sign certificates already issued.
             'signatory_signature_path' => $signatory?->signature_path,
             'released_at' => now(),
+            // No PDF is saved: it is built when asked for (see pdf()).
+            'letterhead_id' => Letterhead::active()?->id,
         ]);
-
-        $certificate->update(['pdf_path' => $this->renderPdf($certificate)]);
 
         if ($quietly) {
             return $certificate;
@@ -122,10 +161,8 @@ class CertificateService
      */
     public function resign(Certificate $certificate, Signatory $signatory): Certificate
     {
-        // Archive before the update: re-signing changes whose name appears on an
-        // already-issued certificate, so the superseded copy matters more here
-        // than for a plain re-render.
-        $this->archiveCurrentPdf($certificate);
+        // Before the update: a saved copy bears the superseded signatory.
+        $this->discardSavedPdf($certificate);
 
         $certificate->update([
             'signatory_name' => $signatory->name,
@@ -133,26 +170,19 @@ class CertificateService
             'signatory_signature_path' => $signatory->signature_path,
         ]);
 
-        $certificate->update(['pdf_path' => $this->renderPdf($certificate)]);
-
         return $certificate;
     }
 
     /**
-     * Re-render and overwrite a released certificate's stored PDF without
-     * changing its certificate_no/status/signatory — used when the active
-     * letterhead or template geometry changes and already-issued certificates
-     * need to reflect it (see `certificates:regenerate-pdfs`).
+     * Move a released certificate onto the current letterhead, without
+     * changing its certificate_no/status/signatory (see
+     * `certificates:regenerate-pdfs`).
      */
     public function regeneratePdf(Certificate $certificate, bool $notifyMember = true): Certificate
     {
-        // renderPdf() writes to certificates/{certificate_no}.pdf, so the old
-        // file is overwritten in place. A member may already be holding a copy
-        // of it, and the number stays the same — keep the superseded version so
-        // two differing PDFs bearing one number can always be reconciled.
-        $this->archiveCurrentPdf($certificate);
+        $this->discardSavedPdf($certificate);
 
-        $certificate->update(['pdf_path' => $this->renderPdf($certificate)]);
+        $certificate->update(['letterhead_id' => Letterhead::active()?->id]);
 
         // The member's copy has changed under them; nothing else tells them.
         if ($notifyMember) {
@@ -162,19 +192,51 @@ class CertificateService
         return $certificate;
     }
 
-    /** Copy the current PDF aside before it is overwritten. No-op if there isn't one. */
-    private function archiveCurrentPdf(Certificate $certificate): void
+    /** The certificate's PDF: the saved copy where one exists, otherwise built now. */
+    public function pdf(Certificate $certificate): string
     {
-        $current = $certificate->pdf_path;
+        return $this->hasSavedPdf($certificate)
+            ? Storage::disk('local')->get($certificate->pdf_path)
+            : $this->renderBytes($certificate);
+    }
 
-        if (! $current || ! Storage::disk('local')->exists($current)) {
-            return;
+    /**
+     * Save released certificates to disk before the record they are built from
+     * is deleted — without it they could no longer be produced.
+     *
+     * @param  class-string  $sourceClass
+     * @param  iterable<int>  $sourceIds
+     */
+    public function keepCopies(string $sourceClass, iterable $sourceIds): void
+    {
+        Certificate::where('certifiable_type', $sourceClass)
+            ->whereIn('certifiable_id', collect($sourceIds))
+            ->where('status', CertificateStatus::Released)
+            ->get()
+            ->reject(fn (Certificate $certificate) => $this->hasSavedPdf($certificate))
+            ->each(function (Certificate $certificate) {
+                $path = "certificates/{$certificate->certificate_no}.pdf";
+                Storage::disk('local')->put($path, $this->renderBytes($certificate));
+                $certificate->update(['pdf_path' => $path]);
+            });
+    }
+
+    private function hasSavedPdf(Certificate $certificate): bool
+    {
+        return $certificate->pdf_path && Storage::disk('local')->exists($certificate->pdf_path);
+    }
+
+    /** A saved copy is now out of date: keep it in history, then stop serving it. */
+    private function discardSavedPdf(Certificate $certificate): void
+    {
+        if ($this->hasSavedPdf($certificate)) {
+            Storage::disk('local')->move(
+                $certificate->pdf_path,
+                "certificates/history/{$certificate->certificate_no}-".now()->format('Ymd-His').'.pdf',
+            );
         }
 
-        Storage::disk('local')->copy(
-            $current,
-            "certificates/history/{$certificate->certificate_no}-".now()->format('Ymd-His').'.pdf',
-        );
+        $certificate->update(['pdf_path' => null]);
     }
 
     private function notifyMemberOfReissue(Certificate $certificate): void
@@ -262,16 +324,6 @@ class CertificateService
         );
     }
 
-    private function renderPdf(Certificate $certificate): string
-    {
-        $bytes = $this->renderBytes($certificate);
-        $path = "certificates/{$certificate->certificate_no}.pdf";
-
-        Storage::disk('local')->put($path, $bytes);
-
-        return $path;
-    }
-
     /**
      * Render a live, non-persisted preview of what this certificate's PDF
      * would look like right now — before it's approved/released, so an
@@ -296,11 +348,26 @@ class CertificateService
         return $this->renderBytes($preview, watermark: true);
     }
 
+    /** A PDF built later must still find records that have since been archived. */
+    private function loadForRender(Certificate $certificate): void
+    {
+        $archived = fn ($query) => $query->withTrashed();
+
+        $certificate->loadMissing(['member' => $archived, 'member.fieldOffice', 'certifiable']);
+        $source = $certificate->certifiable;
+
+        if ($source instanceof ExamAssignment) {
+            $source->loadMissing(['examination' => $archived]);
+        } elseif ($source instanceof TrainingAssignment) {
+            $source->loadMissing(['training' => $archived, 'training.exam' => $archived]);
+        }
+    }
+
     private function renderBytes(Certificate $certificate, bool $watermark = false): string
     {
-        $certificate->loadMissing('member.fieldOffice', 'certifiable');
+        $this->loadForRender($certificate);
 
-        $letterhead = Letterhead::active();
+        $letterhead = $certificate->letterhead ?? Letterhead::active();
 
         // A PDF letterhead (e.g. the official CSC RO VIII template) can't be
         // composited as an HTML <img> background, so it gets its own FPDI
@@ -316,7 +383,7 @@ class CertificateService
             'certificate' => $certificate,
             'qrDataUri' => $this->qrDataUri(route('verify-certificate', $certificate->certificate_no)),
             'verifyUrl' => route('verify-certificate', $certificate->certificate_no),
-            'letterheadDataUri' => $this->letterheadDataUri(),
+            'letterheadDataUri' => $this->letterheadDataUri($letterhead),
             'signatureDataUri' => $this->signatureDataUri($certificate),
             'watermark' => $watermark,
             'fontDir' => $this->fontDir(),
@@ -1030,10 +1097,8 @@ class CertificateService
         return 'data:image/png;base64,'.base64_encode(Storage::disk('local')->get($path));
     }
 
-    private function letterheadDataUri(): ?string
+    private function letterheadDataUri(?Letterhead $letterhead): ?string
     {
-        $letterhead = Letterhead::active();
-
         if ($letterhead === null || ! Storage::disk('local')->exists($letterhead->file_path)) {
             return null;
         }

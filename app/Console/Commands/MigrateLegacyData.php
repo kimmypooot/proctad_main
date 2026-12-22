@@ -1034,7 +1034,7 @@ class MigrateLegacyData extends Command
                 'signatory_signature_path' => $this->signatureByName[$this->signatoryKey($row->signatory_name)] ?? null,
                 // Legacy rendered most certificates on demand and kept files for
                 // few, under a path this app does not have. None is carried over:
-                // `certificates:regenerate-pdfs --missing` renders them all.
+                // they are built when opened.
                 'pdf_path' => null,
                 // Approval was release in legacy; its email_sent flag was never
                 // set, so it cannot be what dates the release.

@@ -58,7 +58,7 @@ class SettleLegacyBacklogTest extends TestCase
             $this->assertSame(CertificateStatus::Released, $certificate->status);
             $this->assertNotNull($certificate->certificate_no);
             $this->assertSame($this->director->id, $certificate->approved_by);
-            Storage::disk('local')->assertExists($certificate->pdf_path);
+            $this->assertNull($certificate->pdf_path);
         }
 
         Mail::assertNothingSent();
@@ -91,28 +91,6 @@ class SettleLegacyBacklogTest extends TestCase
 
         $this->assertSame(CertificateStatus::Pending, $certificate->fresh()->status);
         $this->assertNull($training->fresh()->completed_at);
-    }
-
-    public function test_regenerate_missing_renders_only_released_certificates_without_a_stored_pdf(): void
-    {
-        $withFile = $this->pending();
-        $withFile->update(['status' => CertificateStatus::Released, 'released_at' => now(), 'certificate_no' => 'RO8-COA-2026-00001', 'pdf_path' => 'certificates/RO8-COA-2026-00001.pdf']);
-        Storage::disk('local')->put('certificates/RO8-COA-2026-00001.pdf', 'existing');
-
-        // As imported: released in legacy, no file, or a path this app lacks.
-        $noPath = $this->pending();
-        $noPath->update(['status' => CertificateStatus::Released, 'released_at' => now(), 'certificate_no' => 'RO8-COA-2026-00002']);
-        $deadPath = $this->pending();
-        $deadPath->update(['status' => CertificateStatus::Released, 'released_at' => now(), 'certificate_no' => 'RO8-COA-2026-00003', 'pdf_path' => 'generated_certificates/old.pdf']);
-
-        $this->artisan('certificates:regenerate-pdfs', ['--missing' => true])
-            ->expectsOutputToContain('Regenerated 2 certificate PDF(s).')
-            ->assertSuccessful();
-
-        $this->assertSame('existing', Storage::disk('local')->get('certificates/RO8-COA-2026-00001.pdf'));
-        Storage::disk('local')->assertExists($noPath->fresh()->pdf_path);
-        Storage::disk('local')->assertExists($deadPath->fresh()->pdf_path);
-        Notification::assertNothingSent();
     }
 
     public function test_refuses_without_an_active_staff_approver(): void

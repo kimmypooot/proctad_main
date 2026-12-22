@@ -6,6 +6,7 @@ use App\Enums\BlacklistStatus;
 use App\Models\Member;
 use App\Models\Training;
 use App\Models\TrainingAssignment;
+use App\Services\CertificateService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -76,6 +77,7 @@ class TrainingAssignmentController extends Controller
     {
         Gate::authorize('delete', $assignment);
 
+        app(CertificateService::class)->keepCopies(TrainingAssignment::class, [$assignment->id]);
         $assignment->delete();
 
         return back()->with('success', 'Assignment removed.');

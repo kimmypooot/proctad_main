@@ -10,6 +10,7 @@ use App\Models\ExamAssignment;
 use App\Models\Signatory;
 use App\Models\User;
 use App\Notifications\CertificateReissued;
+use App\Services\CertificateService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Notification;
@@ -70,7 +71,7 @@ class BackfillCertificateSignaturesTest extends TestCase
 
         $certificate->refresh();
         $this->assertSame($path, $certificate->signatory_signature_path);
-        Storage::disk('local')->assertExists($certificate->pdf_path);
+        $this->assertStringStartsWith('%PDF', app(CertificateService::class)->pdf($certificate));
     }
 
     public function test_skips_certificates_whose_signatory_has_no_signature_file(): void

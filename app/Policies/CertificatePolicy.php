@@ -78,7 +78,7 @@ class CertificatePolicy
     }
 
     /**
-     * Re-render an already-issued certificate's stored PDF (same number,
+     * Refresh an already-issued certificate (same number,
      * signatory, and release date — only the rendering is refreshed, e.g.
      * after a letterhead or template change).
      */

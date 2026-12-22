@@ -5,32 +5,21 @@ namespace App\Console\Commands;
 use App\Models\Certificate;
 use App\Services\CertificateService;
 use Illuminate\Console\Command;
-use Illuminate\Support\Facades\Storage;
 
 /**
- * Re-renders every released certificate's stored PDF — needed after
- * changing the active letterhead or certificate template geometry, since
- * `pdf_path` is otherwise only (re)written on release/resign.
- *
- * `--missing` renders only the released certificates that have no stored PDF,
- * as after the legacy import, which carries no files over.
+ * Moves every released certificate onto the active letterhead. Each keeps the
+ * letterhead it was released on until this is run.
  */
 class RegenerateCertificatePdfs extends Command
 {
     protected $signature = 'certificates:regenerate-pdfs
-        {--missing : Only certificates with no stored PDF}
         {--notify : Also bell-notify every affected member}';
 
-    protected $description = 'Re-render and overwrite released certificates\' stored PDFs';
+    protected $description = 'Move released certificates onto the active letterhead';
 
     public function handle(CertificateService $service): int
     {
         $certificates = Certificate::whereNotNull('released_at')->get();
-
-        if ($this->option('missing')) {
-            $disk = Storage::disk('local');
-            $certificates = $certificates->filter(fn (Certificate $c) => ! $c->pdf_path || ! $disk->exists($c->pdf_path))->values();
-        }
 
         $notify = (bool) $this->option('notify');
 
@@ -44,7 +33,7 @@ class RegenerateCertificatePdfs extends Command
         });
 
         $this->newLine(2);
-        $this->info("Regenerated {$certificates->count()} certificate PDF(s).");
+        $this->info("Regenerated {$certificates->count()} certificate(s).");
         $this->line($notify
             ? 'Affected members were notified.'
             : 'Members were not notified. Re-run with --notify if they should be.');

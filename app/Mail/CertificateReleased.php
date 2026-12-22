@@ -4,13 +4,13 @@ namespace App\Mail;
 
 use App\Models\Certificate;
 use App\Models\EmailTemplate;
+use App\Services\CertificateService;
 use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Attachment;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 use Illuminate\Queue\SerializesModels;
-use Illuminate\Support\Facades\Storage;
 
 /**
  * Subject/body are sourced entirely from the admin-editable 'certificate_released'
@@ -62,13 +62,11 @@ class CertificateReleased extends Mailable
 
     public function attachments(): array
     {
-        if (! $this->certificate->pdf_path || ! Storage::disk('local')->exists($this->certificate->pdf_path)) {
-            return [];
-        }
-
         return [
-            Attachment::fromStorageDisk('local', $this->certificate->pdf_path)
-                ->as("{$this->certificate->certificate_no}.pdf")
+            Attachment::fromData(
+                fn () => app(CertificateService::class)->pdf($this->certificate),
+                "{$this->certificate->certificate_no}.pdf",
+            )
                 ->withMime('application/pdf'),
         ];
     }

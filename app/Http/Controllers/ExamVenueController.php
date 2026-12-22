@@ -2,9 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\ExamAssignment;
 use App\Models\Examination;
 use App\Models\ExaminationSchool;
 use App\Models\School;
+use App\Services\CertificateService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -53,6 +55,8 @@ class ExamVenueController extends Controller
     {
         Gate::authorize('delete', $venue);
 
+        // The venue's name is printed on its assignees' certificates.
+        app(CertificateService::class)->keepCopies(ExamAssignment::class, ExamAssignment::where('examination_school_id', $venue->id)->pluck('id'));
         $venue->delete();
 
         return back()->with('success', 'Venue removed.');

@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Enums\AssignmentStatus;
-use App\Enums\CertificateStatus;
 use App\Enums\CertificateType;
 use App\Enums\ExamRole;
 use App\Http\Middleware\ResolveScannerSession;
@@ -40,9 +39,6 @@ use Symfony\Component\HttpFoundation\Response as HttpResponse;
 
 class ScannerController extends Controller
 {
-    /** What serving on an examination day earns (spec 3.1); both wait for approval. */
-    private const EXAM_CERTIFICATES = [CertificateType::Appearance, CertificateType::Appreciation];
-
     public function __construct(
         private CertificateService $certificates,
         private RoomStaffingCalculator $roomStaffing,
@@ -310,7 +306,7 @@ class ScannerController extends Controller
             return back()->with('error', $refusal);
         }
 
-        $activator->activate($alternate, $vacant);
+        $activator->activate($alternate, $vacant, $user);
 
         return back()->with('success', sprintf(
             '%s is now serving as %s in place of %s.',
@@ -503,7 +499,7 @@ class ScannerController extends Controller
 
         return [
             'name' => $assignment->member?->name,
-            'certificates' => $this->withdrawQueuedCertificates($assignment),
+            'certificates' => $this->certificates->withdrawAttendanceCertificates($assignment),
         ];
     }
 
@@ -522,7 +518,7 @@ class ScannerController extends Controller
 
         return [
             'name' => $assignment->member?->name,
-            'certificates' => $this->withdrawQueuedCertificates($assignment),
+            'certificates' => $this->certificates->withdrawAttendanceCertificates($assignment),
         ];
     }
 
@@ -565,32 +561,6 @@ class ScannerController extends Controller
         $attendance->delete();
 
         return ['name' => $name, 'certificates' => ['withdrawn' => 0, 'kept' => 0]];
-    }
-
-    /**
-     * Take back the certificates that check-in queued.
-     *
-     * Only the ones still awaiting approval: a released certificate has a
-     * number and has already been emailed to the member, and deleting the row
-     * would not unsend it. Those are counted and reported instead, so nobody is
-     * told the undo was clean when it was not.
-     *
-     * @return array{withdrawn: int, kept: int}
-     */
-    private function withdrawQueuedCertificates(ExamAssignment|TrainingAssignment $source): array
-    {
-        $certificates = Certificate::where('certifiable_type', $source::class)
-            ->where('certifiable_id', $source->id)
-            ->get();
-
-        [$pending, $issued] = $certificates->partition(
-            fn (Certificate $certificate) => $certificate->status === CertificateStatus::Pending,
-        );
-
-        // One at a time, through the model, so Auditable records each removal.
-        $pending->each(fn (Certificate $certificate) => $certificate->delete());
-
-        return ['withdrawn' => $pending->count(), 'kept' => $issued->count()];
     }
 
     /**
@@ -674,7 +644,7 @@ class ScannerController extends Controller
                 $certificateTypes = $this->trainingCertificateTypes(Training::find($validated['training_id']));
             } else {
                 $query = ExamAssignment::where('examination_id', $validated['examination_id']);
-                $certificateTypes = self::EXAM_CERTIFICATES;
+                $certificateTypes = CertificateService::EXAM_DAY;
             }
 
             $assignments = $query
@@ -1204,7 +1174,7 @@ class ScannerController extends Controller
             'attendance_confirmed_by' => $user->id,
         ]);
 
-        foreach (self::EXAM_CERTIFICATES as $type) {
+        foreach (CertificateService::EXAM_DAY as $type) {
             $this->pendingCertificates[] = [$type, $assignment, $user];
         }
 

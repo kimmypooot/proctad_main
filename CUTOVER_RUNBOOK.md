@@ -156,12 +156,11 @@ No open parity gaps found.
    php artisan proctad:register-imis-members --dry-run   # then without
    php artisan proctad:sync-imis-members --dry-run       # then without
    php artisan proctad:settle-legacy-backlog --by=<Regional Director's email> --dry-run   # then without
-   php artisan certificates:regenerate-pdfs --missing
+   php artisan certificates:regenerate-pdfs
    ```
-   `regenerate-pdfs --missing` renders the certificates legacy had already
-   released: the import carries no PDF files over (legacy kept few, at paths
-   this app does not have), and a certificate without a stored PDF cannot be
-   downloaded. ≈4,500 renders; no notifications.
+   `regenerate-pdfs` records the active letterhead on every released
+   certificate, the imported ones included. No PDF files are written
+   (certificates are built when opened) and no notifications are sent.
    `register-imis-members` links only the employees holding a PROCTAD role in
    IMIS (27 in the rehearsal); `sync-imis-members` then adopts the rest by
    name and refreshes positions from IMIS (54 linked after it).
@@ -171,8 +170,8 @@ No open parity gaps found.
    Completion its TEA attendees are owed, and approves and releases every
    certificate still pending, under the Director's name. **It sends no email
    and no notification**: the certificates simply appear under My Certificates.
-   It renders a PDF per certificate (≈2,650 locally, several minutes) on the
-   active letterhead, `New_Letterhead_2026`, which the import carries over.
+   It writes no PDF files; certificates are built on the
+  active letterhead, `New_Letterhead_2026`, which the import carries over.
 
    It is a one-time import, not a sync: anything entered in legacy after the
    dump is not carried over, which is why legacy is frozen first.
