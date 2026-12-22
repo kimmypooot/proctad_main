@@ -322,6 +322,7 @@ Route::middleware(['auth', 'password.changed'])->group(function () {
         // request. A few concurrent calls exhaust the PHP-FPM pool, so they are
         // capped well above what a person clicks and well below a script.
         Route::middleware('throttle:exports')->group(function () {
+            Route::get('/reports/export/statistics', [ReportController::class, 'exportStatistics'])->name('reports.export.statistics');
             Route::get('/reports/export/members', [ReportController::class, 'exportMembers'])->name('reports.export.members');
             Route::get('/reports/export/service-records', [ReportController::class, 'exportServiceRecords'])
                 ->name('reports.export.service-records');

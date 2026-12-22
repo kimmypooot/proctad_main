@@ -15,7 +15,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-#[Fillable(['title', 'type', 'training_date', 'session', 'venue', 'completed_at', 'field_office_id', 'exam_id'])]
+#[Fillable(['title', 'type', 'training_date', 'session', 'venue', 'completed_at', 'field_office_id', 'exam_id', 'signatory_id'])]
 class Training extends Model
 {
     /** @use HasFactory<TrainingFactory> */
@@ -79,6 +79,12 @@ class Training extends Model
     public function fieldOffice(): BelongsTo
     {
         return $this->belongsTo(FieldOffice::class);
+    }
+
+    /** Who signs this training's certificates, when not the office's usual one. */
+    public function signatory(): BelongsTo
+    {
+        return $this->belongsTo(Signatory::class);
     }
 
     public function exam(): BelongsTo

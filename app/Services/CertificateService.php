@@ -120,7 +120,7 @@ class CertificateService
      */
     public function release(Certificate $certificate, User $approver, bool $quietly = false): Certificate
     {
-        $signatory = Signatory::currentFor($certificate->administeringFieldOfficeId());
+        $signatory = $this->signatoryFor($certificate);
 
         $certificate->update([
             'status' => CertificateStatus::Released,
@@ -338,7 +338,7 @@ class CertificateService
         $preview->certificate_no = $preview->certificate_no ?: $this->mintNumber($certificate);
 
         if (! $preview->signatory_name) {
-            $signatory = Signatory::currentFor($certificate->administeringFieldOfficeId());
+            $signatory = $this->signatoryFor($certificate);
             $preview->signatory_name = $signatory?->name;
             $preview->signatory_position = $signatory?->position;
         }
@@ -346,6 +346,15 @@ class CertificateService
         $preview->released_at ??= now();
 
         return $this->renderBytes($preview, watermark: true);
+    }
+
+    /** The training's own signatory while still active, else the office's. */
+    private function signatoryFor(Certificate $certificate): ?Signatory
+    {
+        $source = $certificate->certifiable;
+        $chosen = $source instanceof TrainingAssignment ? $source->training?->signatory : null;
+
+        return $chosen?->active ? $chosen : Signatory::currentFor($certificate->administeringFieldOfficeId());
     }
 
     /** A PDF built later must still find records that have since been archived. */

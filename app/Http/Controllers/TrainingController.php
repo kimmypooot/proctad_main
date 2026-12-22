@@ -9,9 +9,12 @@ use App\Enums\TrainingType;
 use App\Models\Examination;
 use App\Models\Member;
 use App\Models\ScannerSession;
+use App\Models\Signatory;
 use App\Models\Training;
 use App\Models\TrainingAssignment;
+use App\Models\User;
 use App\Services\CertificateService;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -42,6 +45,7 @@ class TrainingController extends Controller
                     'session' => $training->session->value,
                     'session_label' => $training->session->shortLabel(),
                     'completed' => $training->completed_at !== null,
+                    'signatory_id' => $training->signatory_id,
                     'field_office' => $training->relationLoaded('fieldOffice') ? $training->fieldOffice?->only('id', 'name') : null,
                     'exam' => $training->relationLoaded('exam') && $training->exam
                         ? $training->exam->only('id', 'title', 'exam_date')
@@ -57,6 +61,13 @@ class TrainingController extends Controller
                 ->map(fn (Examination $exam) => [
                     'value' => $exam->id,
                     'label' => "{$exam->title} — {$exam->exam_date->format('F j, Y')}",
+                ]),
+            'signatories' => $this->selectableSignatories($user)
+                ->orderBy('name')
+                ->get()
+                ->map(fn (Signatory $signatory) => [
+                    'value' => $signatory->id,
+                    'label' => "{$signatory->name} — {$signatory->position}",
                 ]),
             'can' => ['manage' => $user->can('create', Training::class)],
         ]);
@@ -163,7 +174,7 @@ class TrainingController extends Controller
     {
         Gate::authorize('update', $training);
 
-        $training->update($this->validated($request));
+        $training->update($this->validated($request, $training));
 
         return back()->with('success', 'Training updated.');
     }
@@ -217,8 +228,21 @@ class TrainingController extends Controller
             : 'Training marked as completed. Every attendee already holds their Certificate of Completion.');
     }
 
-    private function validated(Request $request): array
+    /** A field office may pick its own signatories or the regional ones. */
+    private function selectableSignatories(User $user): Builder
     {
+        return Signatory::where('active', true)
+            ->when($user->role->isFieldOfficeScoped(), fn (Builder $q) => $q->where(fn (Builder $own) => $own
+                ->whereNull('field_office_id')
+                ->orWhere('field_office_id', $user->field_office_id)));
+    }
+
+    private function validated(Request $request, ?Training $training = null): array
+    {
+        $allowed = $this->selectableSignatories($request->user())->pluck('id')
+            // Keeping the one already on the training is always fine.
+            ->push($training?->signatory_id)->filter()->all();
+
         return $request->validate([
             'title' => ['required', 'string', 'max:255'],
             'type' => ['required', Rule::enum(TrainingType::class)],
@@ -226,6 +250,7 @@ class TrainingController extends Controller
             'session' => ['required', Rule::enum(TrainingSession::class)],
             'venue' => ['nullable', 'string', 'max:255'],
             'exam_id' => ['required', 'integer', 'exists:examinations,id'],
+            'signatory_id' => ['nullable', 'integer', Rule::in($allowed)],
         ]);
     }
 }

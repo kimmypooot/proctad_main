@@ -19,6 +19,7 @@ import ViewTrainingModal from './Partials/ViewTrainingModal.vue';
 const props = defineProps({
     trainings: { type: Array, required: true },
     types: { type: Array, required: true },
+    signatories: { type: Array, required: true },
     sessions: { type: Array, required: true },
     exams: { type: Array, required: true },
     can: { type: Object, required: true },
@@ -35,6 +36,7 @@ const form = useForm({
     session: 'whole_day',
     venue: '',
     exam_id: '',
+    signatory_id: '',
 });
 
 useFormErrors(form);
@@ -55,6 +57,7 @@ const openEdit = (training) => {
     form.session = training.session;
     form.venue = training.venue ?? '';
     form.exam_id = training.exam?.id ?? '';
+    form.signatory_id = training.signatory_id ?? '';
     showForm.value = true;
 };
 
@@ -178,6 +181,7 @@ const submit = () => {
                      PM trainings, each with its own roster and scanner link. -->
                 <SelectInput v-model="form.session" name="session" label="Session" required :options="sessions" :error="form.errors.session" />
                 <TextInput v-model="form.venue" name="venue" label="Venue" optional :error="form.errors.venue" />
+                <SelectInput v-model="form.signatory_id" name="signatory_id" label="Certificate Signatory" optional placeholder="Field Office's current signatory" :options="signatories" :error="form.errors.signatory_id" />
                 <SelectInput v-model="form.exam_id" name="exam_id" label="Connected Exam" required placeholder="Select an exam" :options="exams" :error="form.errors.exam_id" />
             </form>
             <template #footer>

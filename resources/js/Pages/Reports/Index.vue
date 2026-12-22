@@ -104,6 +104,9 @@ const attendanceRate = (total, attended) => (total > 0 ? Math.round((attended / 
 
         <!-- Exports -->
         <div class="mt-6 flex flex-wrap gap-3">
+            <BaseButton variant="outline" size="sm" external :href="exportUrl('/reports/export/statistics')">
+                Export Statistics (PDF)
+            </BaseButton>
             <BaseButton variant="outline" size="sm" external :href="exportUrl('/reports/export/members')">
                 Export Members (Excel)
             </BaseButton>

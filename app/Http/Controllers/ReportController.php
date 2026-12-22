@@ -14,7 +14,9 @@ use App\Models\ExamType;
 use App\Models\FieldOffice;
 use App\Models\Member;
 use App\Models\TrainingAssignment;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response as HttpResponse;
 use Illuminate\Support\Collection;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -31,6 +33,28 @@ class ReportController extends Controller
 {
     public function index(Request $request): Response
     {
+        return Inertia::render('Reports/Index', $this->statistics($request));
+    }
+
+    public function exportStatistics(Request $request): HttpResponse
+    {
+        $data = $this->statistics($request);
+        ['field_office_id' => $office, 'year' => $year, 'exam_type_id' => $examType, 'sex' => $sex] = $data['filters'];
+
+        $data['filterSummary'] = implode(' · ', [
+            $office ? FieldOffice::whereKey($office)->value('name') : 'All field offices',
+            $year ?: 'All years',
+            $examType ? ExamType::whereKey($examType)->value('name') : 'All exam types',
+            $sex ? ucfirst($sex) : 'All genders',
+        ]);
+
+        return Pdf::loadView('reports.statistics', $data)
+            ->setPaper('a4', 'portrait')
+            ->download('proctad-statistics-'.now()->format('Ymd').'.pdf');
+    }
+
+    private function statistics(Request $request): array
+    {
         ['fieldOfficeId' => $fieldOfficeId, 'year' => $year, 'examTypeId' => $examTypeId, 'sex' => $sex] = $this->resolveFilters($request);
         $user = $request->user();
 
@@ -44,7 +68,7 @@ class ReportController extends Controller
             ->when($sex, fn ($q) => $q->whereHas('member', fn ($qq) => $qq->where('sex', $sex)))
             ->get();
 
-        return Inertia::render('Reports/Index', [
+        return [
             'filters' => [
                 'field_office_id' => $fieldOfficeId,
                 'year' => $year,
@@ -71,7 +95,7 @@ class ReportController extends Controller
             'byYear' => $this->byYear($assignments),
             'trainingStats' => $this->trainingStats($fieldOfficeId, $year),
             'venueReadiness' => $this->venueReadiness($fieldOfficeId, $year, $examTypeId),
-        ]);
+        ];
     }
 
     public function exportMembers(Request $request): BinaryFileResponse
