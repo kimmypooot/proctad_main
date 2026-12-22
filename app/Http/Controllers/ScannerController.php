@@ -40,6 +40,9 @@ use Symfony\Component\HttpFoundation\Response as HttpResponse;
 
 class ScannerController extends Controller
 {
+    /** What serving on an examination day earns (spec 3.1); both wait for approval. */
+    private const EXAM_CERTIFICATES = [CertificateType::Appearance, CertificateType::Appreciation];
+
     public function __construct(
         private CertificateService $certificates,
         private RoomStaffingCalculator $roomStaffing,
@@ -671,7 +674,7 @@ class ScannerController extends Controller
                 $certificateTypes = $this->trainingCertificateTypes(Training::find($validated['training_id']));
             } else {
                 $query = ExamAssignment::where('examination_id', $validated['examination_id']);
-                $certificateTypes = [CertificateType::Appreciation];
+                $certificateTypes = self::EXAM_CERTIFICATES;
             }
 
             $assignments = $query
@@ -1201,7 +1204,9 @@ class ScannerController extends Controller
             'attendance_confirmed_by' => $user->id,
         ]);
 
-        $this->pendingCertificates[] = [CertificateType::Appreciation, $assignment, $user];
+        foreach (self::EXAM_CERTIFICATES as $type) {
+            $this->pendingCertificates[] = [$type, $assignment, $user];
+        }
 
         return [
             'outcome' => 'confirmed',

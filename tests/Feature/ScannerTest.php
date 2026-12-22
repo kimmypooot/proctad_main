@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Enums\UserRole;
+use App\Models\Certificate;
 use App\Models\ExamAssignment;
 use App\Models\Examination;
 use App\Models\ExaminationSchool;
@@ -77,6 +78,8 @@ class ScannerTest extends TestCase
         $this->actingAs($admin)
             ->get("/scanner?code={$member->proctad_id}&examination_id={$exam->id}")
             ->assertInertia(fn (Assert $page) => $page->where('attendance.outcome', 'already_confirmed'));
+
+        $this->assertExamCertificatesPending($assignment);
     }
 
     public function test_scan_confirmation_reports_venue_and_room(): void
@@ -252,5 +255,16 @@ class ScannerTest extends TestCase
 
         $this->assertNotNull($a->fresh()->attendance_confirmed_at);
         $this->assertNotNull($b->fresh()->attendance_confirmed_at);
+        $this->assertExamCertificatesPending($a);
+        $this->assertExamCertificatesPending($b);
+    }
+
+    private function assertExamCertificatesPending(ExamAssignment $assignment): void
+    {
+        $this->assertEqualsCanonicalizing(
+            ['appearance:pending', 'appreciation:pending'],
+            Certificate::whereMorphedTo('certifiable', $assignment)->get()
+                ->map(fn (Certificate $c) => "{$c->type->value}:{$c->status->value}")->all(),
+        );
     }
 }
