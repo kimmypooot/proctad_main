@@ -14,7 +14,7 @@ class MemberIdCard
     public static function data(Member $member): array
     {
         $member->loadMissing('fieldOffice:id,name,code', 'testingCenter:id,name', 'user:id,google_avatar');
-        $signatory = Signatory::currentFor($member->administeringFieldOfficeId());
+        $signatory = Signatory::currentFor($member->administeringFieldOfficeId(), $member->testing_center_id);
 
         return [
             'proctad_id' => $member->proctad_id,

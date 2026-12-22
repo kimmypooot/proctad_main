@@ -169,6 +169,14 @@ const maxDateOfBirth = (() => {
 
         <div class="grid gap-5 sm:grid-cols-2">
             <TextInput
+                v-model="form.affiliations"
+                name="affiliations"
+                label="Affiliations"
+                optional
+                placeholder="Organizations or associations"
+                :error="form.errors.affiliations"
+            />
+            <TextInput
                 v-model="form.agency"
                 name="agency"
                 label="Agency"

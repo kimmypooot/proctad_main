@@ -19,7 +19,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 #[Fillable([
     'first_name', 'middle_name', 'last_name', 'suffix', 'sex', 'date_of_birth', 'email',
-    'mobile_number', 'agency', 'position', 'photo_path', 'field_office_id', 'testing_center_id',
+    'mobile_number', 'agency', 'affiliations', 'position', 'photo_path', 'field_office_id', 'testing_center_id',
     'status', 'disqualification_remarks', 'user_id',
 ])]
 class Member extends Model

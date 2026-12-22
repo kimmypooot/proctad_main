@@ -34,6 +34,7 @@ const form = useForm({
     email: '',
     mobile_number: '',
     agency: '',
+    affiliations: '',
     position: '',
     field_office_id: '',
     testing_center_id: '',
@@ -71,6 +72,7 @@ const fetchEditData = async () => {
         form.email = json.member.email ?? '';
         form.mobile_number = json.member.mobile_number ?? '';
         form.agency = json.member.agency ?? '';
+        form.affiliations = json.member.affiliations ?? '';
         form.position = json.member.position ?? '';
         form.field_office_id = json.member.field_office_id ?? '';
         form.testing_center_id = json.member.testing_center_id ?? '';

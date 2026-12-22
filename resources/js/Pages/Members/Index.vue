@@ -323,7 +323,7 @@ const downloadSelectedIdCards = async () => {
             v-if="loading || members.data.length"
             class="mt-6"
             :loading="loading"
-            :skeleton-columns="7"
+            :skeleton-columns="9"
         >
             <template #head>
                     <tr>
@@ -341,6 +341,8 @@ const downloadSelectedIdCards = async () => {
                         <th class="hidden px-3 py-2 md:table-cell">Type / Agency</th>
                         <th class="hidden px-3 py-2 sm:table-cell">Serves</th>
                         <th class="hidden px-3 py-2 xl:table-cell">Last Exam Served</th>
+                        <th class="hidden px-3 py-2 xl:table-cell">Times Served</th>
+                        <th class="hidden px-3 py-2 lg:table-cell">Rating</th>
                         <th class="px-3 py-2">Status</th>
                     </tr>
             </template>
@@ -392,6 +394,14 @@ const downloadSelectedIdCards = async () => {
                                 <p class="text-text">{{ member.last_served.title }}</p>
                                 <p class="text-xs text-text-muted">{{ member.last_served.date }}</p>
                             </template>
+                            <span v-else class="text-text-muted">—</span>
+                        </td>
+                        <td class="hidden px-3 py-2 xl:table-cell">
+                            <button v-if="member.times_served" class="text-link hover:underline" :aria-label="`Service history of ${member.name}`" @click="viewMember(member.id)">{{ member.times_served }}</button>
+                            <span v-else class="text-text-muted">0</span>
+                        </td>
+                        <td class="hidden px-3 py-2 lg:table-cell">
+                            <BaseBadge v-if="member.rating_label" :variant="member.rating_variant">{{ member.rating_label }}</BaseBadge>
                             <span v-else class="text-text-muted">—</span>
                         </td>
                         <td class="px-3 py-2">

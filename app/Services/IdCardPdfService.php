@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Member;
 use App\Models\OtherExaminationPersonnel;
+use App\Models\Signatory;
 use App\Support\BrandedQrCode;
 use Illuminate\Support\Facades\Storage;
 use setasign\Fpdi\Fpdi;
@@ -197,6 +198,27 @@ class IdCardPdfService
         $pdf->SetTextColor(30, 30, 30);
         $pdf->SetXY($x + 5, $y + self::CARD_H - 32);
         $pdf->MultiCell($nameMaxWidth, $nameLineH, $card['name'], 0, 'C');
+
+        if ($signatory = $card['signatory'] ?? null) {
+            $this->drawSignatory($pdf, $signatory, $x, $y);
+        }
+    }
+
+    /** Between the holder's name and the bottom artwork. */
+    private function drawSignatory(Fpdi $pdf, Signatory $signatory, float $x, float $y): void
+    {
+        $path = $signatory->signature_path;
+        if ($path && Storage::disk('local')->exists($path)) {
+            // Width 0 scales to the given height; centred on a typical signature shape.
+            $pdf->Image(Storage::disk('local')->path($path), $x + self::CARD_W / 2 - 8, $y + self::CARD_H - 28, 0, 6, 'PNG');
+        }
+
+        $pdf->SetFont('Helvetica', 'B', 7);
+        $pdf->SetXY($x, $y + self::CARD_H - 22.5);
+        $pdf->Cell(self::CARD_W, 3, $this->latin1(mb_strtoupper($signatory->name)), 0, 0, 'C');
+        $pdf->SetFont('Helvetica', '', 6);
+        $pdf->SetXY($x, $y + self::CARD_H - 19.5);
+        $pdf->Cell(self::CARD_W, 3, $this->latin1($signatory->position), 0, 0, 'C');
     }
 
     private function drawBack(Fpdi $pdf, float $x, float $y): void
@@ -233,6 +255,7 @@ class IdCardPdfService
                 : null,
             'qr_value' => route('verify', $member->proctad_id),
             'qr_logo' => true,
+            'signatory' => Signatory::currentFor($member->administeringFieldOfficeId(), $member->testing_center_id),
         ];
     }
 

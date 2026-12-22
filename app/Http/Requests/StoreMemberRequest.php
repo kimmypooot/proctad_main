@@ -34,6 +34,7 @@ class StoreMemberRequest extends FormRequest
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', $this->emailUniqueRule()],
             'mobile_number' => ['required', 'string', 'regex:/^(\+639|09)\d{9}$/'],
             'agency' => ['required', 'string', 'max:255'],
+            'affiliations' => ['nullable', 'string', 'max:500'],
             'position' => ['nullable', 'string', 'max:255'],
             // Optional, and only for the minority of members who are also CSC
             // employees. A field office says who someone works for; an external

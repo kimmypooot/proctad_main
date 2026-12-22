@@ -1281,9 +1281,7 @@ class ScannerController extends Controller
      */
     private function trainingCertificateTypes(?Training $training): array
     {
-        return $training?->type?->issuesCompletionCertificate()
-            ? [CertificateType::Appearance, CertificateType::Completion]
-            : [CertificateType::Appearance];
+        return $training?->type->certificateTypes() ?? [CertificateType::Appearance];
     }
 
     /**

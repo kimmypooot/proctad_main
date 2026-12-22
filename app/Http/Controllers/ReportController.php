@@ -14,6 +14,7 @@ use App\Models\ExamType;
 use App\Models\FieldOffice;
 use App\Models\Member;
 use App\Models\TrainingAssignment;
+use App\Support\TablePdf;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response as HttpResponse;
@@ -21,7 +22,7 @@ use Illuminate\Support\Collection;
 use Inertia\Inertia;
 use Inertia\Response;
 use Maatwebsite\Excel\Facades\Excel;
-use Symfony\Component\HttpFoundation\BinaryFileResponse;
+use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 
 /**
  * Region-wide / per-Field-Office statistics (spec §5 "Statistical dashboards",
@@ -98,36 +99,42 @@ class ReportController extends Controller
         ];
     }
 
-    public function exportMembers(Request $request): BinaryFileResponse
+    public function exportMembers(Request $request): SymfonyResponse
     {
         $filters = $this->resolveFilters($request);
         $status = $request->string('status')->value() ?: null;
 
-        return Excel::download(
-            new MembersExport($filters['fieldOfficeId'], $status),
-            'proctad-members-'.now()->format('Ymd').'.xlsx',
-        );
+        return $this->download($request, new MembersExport($filters['fieldOfficeId'], $status), 'proctad-members', 'PROCTAD Members');
     }
 
-    public function exportServiceRecords(Request $request): BinaryFileResponse
+    public function exportServiceRecords(Request $request): SymfonyResponse
     {
         $filters = $this->resolveFilters($request);
 
-        return Excel::download(
-            new ServiceRecordsExport($filters['fieldOfficeId'], $filters['year'], $filters['examTypeId']),
-            'proctad-service-records-'.now()->format('Ymd').'.xlsx',
-        );
+        return $this->download($request, new ServiceRecordsExport($filters['fieldOfficeId'], $filters['year'], $filters['examTypeId']), 'proctad-service-records', 'PROCTAD Service Records');
     }
 
-    public function exportTrainingAttendance(Request $request): BinaryFileResponse
+    public function exportTrainingAttendance(Request $request): SymfonyResponse
     {
         $filters = $this->resolveFilters($request);
         $trainingId = $request->integer('training_id') ?: null;
 
-        return Excel::download(
-            new TrainingAttendanceExport($filters['fieldOfficeId'], $filters['year'], $trainingId),
-            'proctad-training-attendance-'.now()->format('Ymd').'.xlsx',
-        );
+        return $this->download($request, new TrainingAttendanceExport($filters['fieldOfficeId'], $filters['year'], $trainingId), 'proctad-training-attendance', 'PROCTAD Training Attendance');
+    }
+
+    /** Excel by default, the same rows as PDF with ?format=pdf (spec 5). */
+    private function download(Request $request, MembersExport|ServiceRecordsExport|TrainingAttendanceExport $export, string $name, string $title): SymfonyResponse
+    {
+        $name .= '-'.now()->format('Ymd');
+
+        if ($request->query('format') !== 'pdf') {
+            return Excel::download($export, "{$name}.xlsx");
+        }
+
+        return response(TablePdf::render($title, $export->headings(), $export->collection()->map(fn ($row) => $export->map($row))), 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => "attachment; filename=\"{$name}.pdf\"",
+        ]);
     }
 
     /**

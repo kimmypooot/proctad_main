@@ -306,6 +306,9 @@ Route::middleware(['auth', 'password.changed'])->group(function () {
             ->name('members.edit-data');
         Route::get('/members/{member}/id-card/download', [MemberController::class, 'downloadIdCard'])
             ->name('members.id-card.download');
+        Route::post('/members/{member}/id-card/email', [MemberController::class, 'emailIdCard'])
+            ->middleware('throttle:10,1')
+            ->name('members.id-card.email');
         Route::post('/members/id-cards/download-bulk', [MemberController::class, 'downloadIdCardBulk'])
             ->name('members.id-cards.download-bulk');
         Route::put('/members/{member}/requirements/{requirement}', [MemberRequirementController::class, 'update'])
@@ -433,6 +436,8 @@ Route::middleware(['auth', 'password.changed'])->group(function () {
         Route::post('/venues/{venue}/staffing/clear', [StaffingController::class, 'clear'])
             ->name('venues.staffing.clear');
 
+        Route::get('/examinations/{examination}/attendance-sheet', [ExaminationReportController::class, 'attendanceSheet'])
+            ->name('examinations.attendance-sheet');
         Route::get('/examinations/{examination}/reports/room-assignment', [ExaminationReportController::class, 'roomAssignment'])
             ->name('examinations.reports.room-assignment');
         Route::get('/examinations/{examination}/reports/room-assignment/precheck', [ExaminationReportController::class, 'roomAssignmentPrecheck'])

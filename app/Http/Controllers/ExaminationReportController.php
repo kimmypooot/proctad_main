@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\AuditLog;
+use App\Models\ExamAssignment;
 use App\Models\Examination;
 use App\Services\Reports\PayrollPostingReportService;
 use App\Services\Reports\PayrollReportService;
@@ -13,10 +14,28 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
+use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class ExaminationReportController extends Controller
 {
+    /** A printable sign-in sheet per venue (spec 3.1). */
+    public function attendanceSheet(Request $request, Examination $examination): View
+    {
+        Gate::authorize('view', $examination);
+        $user = $request->user();
+
+        $venues = ExamAssignment::where('examination_id', $examination->id)
+            ->when($user->role->isFieldOfficeScoped(), fn ($q) => $q->inJurisdictionOf($user))
+            ->with('member', 'room', 'examinationSchool.school:id,name')
+            ->get()
+            ->sortBy(fn (ExamAssignment $a) => $a->member?->name)
+            ->groupBy(fn (ExamAssignment $a) => $a->examinationSchool?->school?->name ?? 'No venue yet')
+            ->sortKeys();
+
+        return view('reports.attendance-sheet', compact('examination', 'venues'));
+    }
+
     public function roomAssignment(Request $request, Examination $examination, RoomAssignmentReportService $service): BinaryFileResponse|RedirectResponse
     {
         Gate::authorize('view', $examination);

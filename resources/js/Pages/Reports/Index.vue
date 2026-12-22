@@ -57,6 +57,8 @@ const queryString = computed(() => {
 
 const exportUrl = (path) => `${path}${queryString.value ? `?${queryString.value}` : ''}`;
 
+const pdfUrl = (path) => `${path}?${queryString.value ? `${queryString.value}&` : ''}format=pdf`;
+
 const attendanceRate = (total, attended) => (total > 0 ? Math.round((attended / total) * 100) : null);
 </script>
 
@@ -110,11 +112,20 @@ const attendanceRate = (total, attended) => (total > 0 ? Math.round((attended / 
             <BaseButton variant="outline" size="sm" external :href="exportUrl('/reports/export/members')">
                 Export Members (Excel)
             </BaseButton>
+            <BaseButton variant="outline" size="sm" external :href="pdfUrl('/reports/export/members')">
+                Export Members (PDF)
+            </BaseButton>
             <BaseButton variant="outline" size="sm" external :href="exportUrl('/reports/export/service-records')">
                 Export Service Records (Excel)
             </BaseButton>
+            <BaseButton variant="outline" size="sm" external :href="pdfUrl('/reports/export/service-records')">
+                Export Service Records (PDF)
+            </BaseButton>
             <BaseButton variant="outline" size="sm" external :href="exportUrl('/reports/export/training-attendance')">
                 Export Training Attendance (Excel)
+            </BaseButton>
+            <BaseButton variant="outline" size="sm" external :href="pdfUrl('/reports/export/training-attendance')">
+                Export Training Attendance (PDF)
             </BaseButton>
         </div>
 

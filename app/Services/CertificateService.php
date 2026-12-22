@@ -354,7 +354,16 @@ class CertificateService
         $source = $certificate->certifiable;
         $chosen = $source instanceof TrainingAssignment ? $source->training?->signatory : null;
 
-        return $chosen?->active ? $chosen : Signatory::currentFor($certificate->administeringFieldOfficeId());
+        if ($chosen?->active) {
+            return $chosen;
+        }
+
+        // An examination is signed for where it was held, not where the member is based.
+        $center = $source instanceof ExamAssignment
+            ? $source->examinationSchool?->school?->testing_center_id
+            : null;
+
+        return Signatory::currentFor($certificate->administeringFieldOfficeId(), $center ?? $certificate->testing_center_id);
     }
 
     /** A PDF built later must still find records that have since been archived. */

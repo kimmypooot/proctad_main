@@ -4,6 +4,7 @@ namespace App\Mail;
 
 use App\Models\EmailTemplate;
 use Illuminate\Bus\Queueable;
+use Illuminate\Mail\Attachment;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
@@ -20,8 +21,11 @@ class TemplatedMail extends Mailable
 
     private array $rendered;
 
-    /** @param array<string, string> $data */
-    public function __construct(EmailTemplate $template, array $data)
+    /**
+     * @param  array<string, string>  $data
+     * @param  list<Attachment>  $files
+     */
+    public function __construct(EmailTemplate $template, array $data, private array $files = [])
     {
         $this->rendered = $template->render($data);
     }
@@ -34,5 +38,10 @@ class TemplatedMail extends Mailable
     public function content(): Content
     {
         return new Content(htmlString: $this->rendered['html']);
+    }
+
+    public function attachments(): array
+    {
+        return $this->files;
     }
 }

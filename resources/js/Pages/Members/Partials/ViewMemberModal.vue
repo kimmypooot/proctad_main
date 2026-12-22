@@ -136,6 +136,15 @@ const onFileChange = (req, event) => {
 
 const printCard = () => window.print();
 
+const emailing = ref(false);
+const emailCard = () => {
+    emailing.value = true;
+    router.post(`/members/${props.memberId}/id-card/email`, {}, {
+        preserveScroll: true,
+        onFinish: () => (emailing.value = false),
+    });
+};
+
 const qrRef = ref(null);
 const showQrModal = ref(false);
 
@@ -155,6 +164,8 @@ const detailItems = (m) => [
     ['Email', m.email],
     ['Mobile Number', m.mobile_number],
     ['Agency', m.agency],
+    ['Affiliations', m.affiliations ?? '—'],
+    ['Periods of Service', m.periods_of_service ?? '—'],
     // The center a member serves is their jurisdiction; the field office only
     // applies to the members who are CSC staff, so it follows rather than
     // standing in for the center.
@@ -340,6 +351,7 @@ const detailItems = (m) => [
                         <div class="flex items-center justify-between gap-2 print:hidden">
                             <h4 class="text-base font-semibold text-text">ID Card</h4>
                             <BaseButton variant="outline" size="sm" @click="printCard">Print ID Card</BaseButton>
+                            <BaseButton v-if="can().update" variant="outline" size="sm" :loading="emailing" :disabled="emailing" @click="emailCard">Email ID Card</BaseButton>
                         </div>
                         <div id="print-id-card" class="mt-4 flex flex-1 items-center justify-center">
                             <MemberIdCard :card="idCard()" />

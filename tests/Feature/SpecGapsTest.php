@@ -6,13 +6,17 @@ use App\Enums\CertificateType;
 use App\Enums\EligibilityRequirement;
 use App\Enums\TrainingType;
 use App\Enums\UserRole;
+use App\Mail\TemplatedMail;
 use App\Models\Certificate;
 use App\Models\ExamAssignment;
+use App\Models\Member;
 use App\Models\Signatory;
+use App\Models\TestingCenter;
 use App\Models\Training;
 use App\Models\TrainingAssignment;
 use App\Models\User;
 use App\Services\CertificateService;
+use Database\Seeders\EmailTemplateSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Notification;
@@ -91,5 +95,73 @@ class SpecGapsTest extends TestCase
         $this->assertSame($attended->id, $certificate->certifiable_id);
         $this->assertSame(CertificateType::Appearance, $certificate->type);
         Notification::assertNothingSent();
+    }
+
+    public function test_editing_training_attendance_issues_and_withdraws_certificates(): void
+    {
+        Mail::fake();
+        $admin = User::factory()->create(['role' => UserRole::SuperAdmin]);
+        $assignment = $this->teaAssignment();
+
+        $this->actingAs($admin)->put("/training-assignments/{$assignment->id}", ['attended' => true]);
+        $this->assertEqualsCanonicalizing(
+            ['appearance', 'completion'],
+            Certificate::all()->map(fn (Certificate $c) => $c->type->value)->all(),
+        );
+
+        // The released Completion stays; the unapproved Appearance is taken back.
+        $this->actingAs($admin)->put("/training-assignments/{$assignment->id}", ['attended' => false]);
+        $this->assertSame(CertificateType::Completion, Certificate::sole()->type);
+    }
+
+    public function test_the_proctad_id_is_emailed_as_a_pdf(): void
+    {
+        Mail::fake();
+        $this->seed(EmailTemplateSeeder::class);
+        $member = Member::factory()->create();
+
+        $this->actingAs(User::factory()->create(['role' => UserRole::SuperAdmin]))
+            ->post("/members/{$member->id}/id-card/email")
+            ->assertSessionHas('success');
+
+        Mail::assertSent(TemplatedMail::class, fn (TemplatedMail $mail) => $mail->hasTo($member->email)
+            && count($mail->attachments()) === 1);
+    }
+
+    public function test_a_testing_center_signatory_wins_only_at_its_center(): void
+    {
+        $center = TestingCenter::factory()->create();
+        $default = Signatory::create(['name' => 'Region', 'position' => 'Director', 'active' => true]);
+        $local = Signatory::create(['name' => 'Center', 'position' => 'Director', 'active' => true, 'testing_center_id' => $center->id]);
+
+        $this->assertSame($local->id, Signatory::currentFor(null, $center->id)->id);
+        $this->assertSame($default->id, Signatory::currentFor(null)->id);
+    }
+
+    public function test_member_list_and_details_show_service(): void
+    {
+        $assignment = ExamAssignment::factory()->create(['attendance_confirmed_at' => now()]);
+        $admin = User::factory()->create(['role' => UserRole::EsdAdmin]);
+        $year = (string) $assignment->examination->exam_date->year;
+
+        $this->actingAs($admin)->get('/members')->assertInertia(fn ($page) => $page
+            ->where('members.data.0.times_served', 1));
+        $this->actingAs($admin)->getJson("/members/{$assignment->member_id}/details")
+            ->assertJsonPath('member.periods_of_service', $year);
+    }
+
+    public function test_attendance_sheet_lists_the_assigned_and_lists_export_as_pdf(): void
+    {
+        $assignment = ExamAssignment::factory()->create();
+        $admin = User::factory()->create(['role' => UserRole::EsdAdmin]);
+
+        $this->actingAs($admin)->get("/examinations/{$assignment->examination_id}/attendance-sheet")
+            ->assertOk()
+            ->assertSee($assignment->member->proctad_id);
+
+        foreach (['members', 'service-records', 'training-attendance'] as $list) {
+            $response = $this->actingAs($admin)->get("/reports/export/{$list}?format=pdf")->assertOk();
+            $this->assertStringStartsWith('%PDF', $response->getContent());
+        }
     }
 }

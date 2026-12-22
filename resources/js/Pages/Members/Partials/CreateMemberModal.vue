@@ -38,6 +38,7 @@ const form = useForm({
     email: '',
     mobile_number: '',
     agency: '',
+    affiliations: '',
     position: '',
     field_office_id: '',
     testing_center_id: '',

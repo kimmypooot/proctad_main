@@ -27,7 +27,7 @@ class MembersExport implements FromCollection, WithHeadings, WithMapping
 
     public function headings(): array
     {
-        return ['PROCTAD ID', 'Name', 'Sex', 'Email', 'Mobile Number', 'Agency', 'Position', 'Field Office', 'Status', 'Registered'];
+        return ['PROCTAD ID', 'Name', 'Sex', 'Email', 'Mobile Number', 'Agency', 'Affiliations', 'Position', 'Field Office', 'Status', 'Registered'];
     }
 
     public function map($member): array
@@ -39,6 +39,7 @@ class MembersExport implements FromCollection, WithHeadings, WithMapping
             $member->email,
             $member->mobile_number,
             $member->agency,
+            $member->affiliations,
             $member->position,
             $member->fieldOffice?->name,
             $member->status->label(),

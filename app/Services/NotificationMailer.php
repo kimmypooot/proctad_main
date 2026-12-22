@@ -26,6 +26,7 @@ class NotificationMailer
         string $emailType,
         array $data,
         ?User $sentBy = null,
+        array $attachments = [],
     ): EmailLog {
         $template = EmailTemplate::where('code', $templateCode)->where('is_active', true)->first();
 
@@ -78,7 +79,7 @@ class NotificationMailer
         }
 
         try {
-            Mail::to($toEmail)->send(new TemplatedMail($template, $data));
+            Mail::to($toEmail)->send(new TemplatedMail($template, $data, $attachments));
 
             return EmailLog::create([
                 'recipient_email' => $toEmail,

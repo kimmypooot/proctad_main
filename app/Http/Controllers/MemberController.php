@@ -14,6 +14,7 @@ use App\Models\TestingCenter;
 use App\Models\User;
 use App\Services\IdCardPdfService;
 use App\Services\ImisDirectory;
+use App\Services\NotificationMailer;
 use App\Services\PerformanceRatingCalculator;
 use App\Support\ImisMemberProfile;
 use App\Support\MemberIdCard;
@@ -22,6 +23,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response as HttpResponse;
+use Illuminate\Mail\Attachment;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
@@ -53,6 +55,9 @@ class MemberController extends Controller
         $user = $request->user();
         $regionWide = $user->role->isRegionWide();
 
+        // One calculator for the page, so each examination's evaluations load once.
+        $ratings = app(PerformanceRatingCalculator::class);
+
         $members = Member::query()
             ->with('fieldOffice:id,name,code', 'testingCenter:id,name', 'user:id,role,imis_user_id,google_avatar,field_office_id', 'user.fieldOffice:id,is_regional')
             ->with(['assignments' => fn ($q) => $q
@@ -82,7 +87,7 @@ class MemberController extends Controller
             ->orderBy('first_name')
             ->paginate(15)
             ->withQueryString()
-            ->through(fn (Member $member) => $this->presentForList($member));
+            ->through(fn (Member $member) => $this->presentForList($member, $ratings));
 
         /*
          * People IMIS has cleared as test administrators who are not in the
@@ -279,6 +284,25 @@ class MemberController extends Controller
         ]);
     }
 
+    public function emailIdCard(Request $request, Member $member, NotificationMailer $mailer, IdCardPdfService $idCards): RedirectResponse
+    {
+        Gate::authorize('update', $member);
+
+        $log = $mailer->send(
+            'proctad_id',
+            $member->email,
+            $member->nameFirstLast(),
+            'proctad_id',
+            ['member_name' => $member->nameFirstLast(), 'proctad_id' => $member->proctad_id],
+            $request->user(),
+            [Attachment::fromData(fn () => $idCards->renderMember($member), "{$member->proctad_id}.pdf")->withMime('application/pdf')],
+        );
+
+        return $log->status === 'sent'
+            ? back()->with('success', "PROCTAD ID emailed to {$member->email}.")
+            : back()->with('error', "The PROCTAD ID was not sent: {$log->error_message}");
+    }
+
     /**
      * Printable service-history report for one member (Phase 8 — derived,
      * not stored). A plain print-friendly Blade view rather than an Inertia
@@ -320,7 +344,7 @@ class MemberController extends Controller
         return response()->json([
             'member' => $member->only([
                 'id', 'proctad_id', 'first_name', 'middle_name', 'last_name', 'suffix',
-                'sex', 'date_of_birth', 'email', 'mobile_number', 'agency', 'position', 'field_office_id',
+                'sex', 'date_of_birth', 'email', 'mobile_number', 'agency', 'affiliations', 'position', 'field_office_id',
                 'testing_center_id', 'status', 'disqualification_remarks',
             ]),
             'fieldOffices' => $this->assignableFieldOffices($request->user(), $member->field_office_id),
@@ -499,11 +523,25 @@ class MemberController extends Controller
             ->all();
     }
 
-    private function presentForList(Member $member): array
+    private function presentForList(Member $member, ?PerformanceRatingCalculator $ratings = null): array
     {
         $lastServed = $member->relationLoaded('assignments') ? $member->lastServed() : null;
 
+        $rating = $lastServed
+            ? (($ratings?->computeFor($lastServed)['rating'] ?? null) ?? $lastServed->performance_rating)
+            : null;
+        $served = $member->relationLoaded('assignments')
+            ? $member->assignments->whereNotNull('attendance_confirmed_at')
+            : collect();
+        $years = $served->map(fn ($a) => $a->examination?->exam_date?->year)->filter();
+
         return [
+            'times_served' => $served->count(),
+            'periods_of_service' => $years->isEmpty() ? null
+                : ($years->min() === $years->max() ? (string) $years->min() : "{$years->min()} – {$years->max()}"),
+            'rating_label' => $rating?->label(),
+            'rating_variant' => $rating?->badgeVariant(),
+            'affiliations' => $member->affiliations,
             'last_served' => $lastServed ? [
                 'title' => $lastServed->examination?->title,
                 'date' => $lastServed->examination?->exam_date?->format('M d, Y'),

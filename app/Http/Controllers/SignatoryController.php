@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Certificate;
 use App\Models\FieldOffice;
 use App\Models\Signatory;
+use App\Models\TestingCenter;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -21,13 +22,14 @@ class SignatoryController extends Controller
         $user = $request->user();
 
         return Inertia::render('Signatories/Index', [
-            'signatories' => Signatory::with('fieldOffice:id,name,code')
+            'signatories' => Signatory::with('fieldOffice:id,name,code', 'testingCenter:id,name')
                 ->orderByRaw('field_office_id is not null')
                 ->orderBy('field_office_id')
                 ->orderByDesc('active')
                 ->get()
                 ->map(fn (Signatory $signatory) => [
-                    ...$signatory->only('id', 'name', 'position', 'active', 'field_office_id'),
+                    ...$signatory->only('id', 'name', 'position', 'active', 'field_office_id', 'testing_center_id'),
+                    'testing_center' => $signatory->testingCenter?->only('id', 'name'),
                     'field_office' => $signatory->fieldOffice?->only('id', 'name', 'code'),
                     'can_manage' => $user->can('update', $signatory),
                     'signature_url' => $signatory->signature_path
@@ -35,6 +37,10 @@ class SignatoryController extends Controller
                         : null,
                 ]),
             'fieldOffices' => $this->assignableScopes($user),
+            'testingCenters' => TestingCenter::query()
+                ->when($user->role->isFieldOfficeScoped(), fn ($q) => $q->whereIn('id', $user->scopedTestingCenterIds()))
+                ->orderBy('name')
+                ->get(['id', 'name']),
             'can' => ['create' => $user->can('create', Signatory::class)],
         ]);
     }
@@ -129,6 +135,15 @@ class SignatoryController extends Controller
             // needs a transparent background — a JPEG would stamp a white box
             // over the text beneath it.
             'signature' => ['nullable', 'image', 'mimes:png', 'max:2048', 'dimensions:max_width=2000,max_height=1000'],
+            'testing_center_id' => [
+                'nullable',
+                'exists:testing_centers,id',
+                function (string $attribute, mixed $value, \Closure $fail) use ($user) {
+                    if ($user->role->isFieldOfficeScoped() && ! in_array((int) $value, $user->scopedTestingCenterIds(), true)) {
+                        $fail('You can only set signatories for your own testing centers.');
+                    }
+                },
+            ],
             'field_office_id' => [
                 'nullable',
                 'exists:field_offices,id',

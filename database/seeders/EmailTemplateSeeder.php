@@ -86,6 +86,29 @@ class EmailTemplateSeeder extends Seeder
         );
 
         EmailTemplate::query()->firstOrCreate(
+            ['code' => 'proctad_id'],
+            [
+                'name' => 'PROCTAD ID',
+                'subject' => 'Your PROCTAD ID: {proctad_id}',
+                'body_html' => $this->buildEmail(
+                    eyebrow: 'PROCTAD ID',
+                    eyebrowColor: '#8f9adf',
+                    body: '<p style="margin:0 0 16px;font-size:15px;line-height:1.7;color:#334155;">Dear <strong>{member_name}</strong>,</p>'
+                        .'<p style="margin:0 0 24px;font-size:15px;line-height:1.7;color:#334155;">'
+                        .'Your PROCTAD ID card is attached to this email as a PDF. Please print it and bring it when you serve.</p>'
+                        .$this->infoCard(['PROCTAD ID' => '{proctad_id}']),
+                ),
+                'body_plain' => "Dear {member_name},\n\nYour PROCTAD ID card ({proctad_id}) is attached to this email as a PDF. "
+                    .'Please print it and bring it when you serve.',
+                'variables' => [
+                    'member_name' => 'Full name of the PROCTAD member',
+                    'proctad_id' => 'Member ID',
+                ],
+                'is_active' => true,
+            ],
+        );
+
+        EmailTemplate::query()->firstOrCreate(
             ['code' => 'certificate_released'],
             [
                 'name' => 'Certificate Released',

@@ -19,6 +19,7 @@ import TextInput from '@/Components/TextInput.vue';
 const props = defineProps({
     signatories: { type: Array, required: true },
     fieldOffices: { type: Array, required: true },
+    testingCenters: { type: Array, required: true },
     can: { type: Object, required: true },
 });
 
@@ -30,6 +31,7 @@ const form = useForm({
     name: '',
     position: '',
     field_office_id: '',
+    testing_center_id: '',
     active: true,
     signature: null,
     remove_signature: false,
@@ -81,6 +83,7 @@ const openEdit = (signatory) => {
     form.name = signatory.name;
     form.position = signatory.position;
     form.field_office_id = signatory.field_office_id ?? 'region';
+    form.testing_center_id = signatory.testing_center_id ?? '';
     form.active = signatory.active;
     form.signature = null;
     form.remove_signature = false;
@@ -99,6 +102,7 @@ const submit = () => {
     const transform = (data) => ({
         ...data,
         field_office_id: data.field_office_id === 'region' ? null : data.field_office_id,
+        testing_center_id: data.testing_center_id || null,
         // PHP can't parse a multipart PUT body, so edits go out as POST with
         // Laravel's method override — required now that this form carries a file.
         ...(editing.value ? { _method: 'put' } : {}),
@@ -152,7 +156,7 @@ const confirmDelete = () => {
                 </div>
                 <div class="mt-2 flex items-center gap-3">
                     <BaseBadge :variant="signatory.field_office ? 'neutral' : 'brand'">
-                        {{ signatory.field_office?.name ?? 'Region-wide' }}
+                        {{ signatory.testing_center?.name ?? signatory.field_office?.name ?? 'Region-wide' }}
                     </BaseBadge>
                     <img
                         v-if="signatory.signature_url"
@@ -212,7 +216,7 @@ const confirmDelete = () => {
                         </td>
                         <td class="hidden px-3 py-2 md:table-cell">
                             <BaseBadge :variant="signatory.field_office ? 'neutral' : 'brand'">
-                                {{ signatory.field_office?.name ?? 'Region-wide' }}
+                                {{ signatory.testing_center?.name ?? signatory.field_office?.name ?? 'Region-wide' }}
                             </BaseBadge>
                         </td>
                         <td class="px-3 py-2">
@@ -252,6 +256,14 @@ const confirmDelete = () => {
                     required
                     :options="scopeOptions"
                     :error="form.errors.field_office_id"
+                />
+                <SelectInput
+                    v-model="form.testing_center_id" name="testing_center_id"
+                    label="Testing Center"
+                    optional
+                    placeholder="Not specific to a testing center"
+                    :options="testingCenters.map((center) => ({ value: center.id, label: center.name }))"
+                    :error="form.errors.testing_center_id"
                 />
                 <div>
                     <p class="mb-1.5 block text-sm font-medium text-text">

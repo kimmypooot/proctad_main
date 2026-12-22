@@ -61,6 +61,8 @@ class TrainingAssignmentController extends Controller
             'attended' => ['required', 'boolean'],
         ]);
 
+        $hadAttended = $assignment->attendance_confirmed_at !== null;
+
         $assignment->update([
             'attendance_confirmed_at' => $validated['attended']
                 ? ($assignment->attendance_confirmed_at ?? now())
@@ -70,7 +72,20 @@ class TrainingAssignmentController extends Controller
                 : null,
         ]);
 
-        return back()->with('success', 'Training record updated.');
+        // Only on a change of attendance, as for examination records.
+        $certificates = app(CertificateService::class);
+        $kept = 0;
+        if ($validated['attended'] && ! $hadAttended) {
+            foreach ($assignment->training->type->certificateTypes() as $type) {
+                $certificates->generatePending($type, $assignment, $request->user());
+            }
+        } elseif (! $validated['attended'] && $hadAttended) {
+            $kept = $certificates->withdrawAttendanceCertificates($assignment)['kept'];
+        }
+
+        return back()->with('success', 'Training record updated.'.($kept > 0
+            ? ' A certificate had already been released and was left in place.'
+            : ''));
     }
 
     public function destroy(TrainingAssignment $assignment): RedirectResponse

@@ -15,6 +15,7 @@ export const memberFieldLabels = {
     email: 'Email Address',
     mobile_number: 'Mobile Number',
     agency: 'Agency',
+    affiliations: 'Affiliations',
     position: 'Position',
     field_office_id: 'Field Office',
     testing_center_id: 'Testing Center',

@@ -23,6 +23,14 @@ enum TrainingType: string
         };
     }
 
+    /** @return list<CertificateType> what attending this training earns (spec 3.1) */
+    public function certificateTypes(): array
+    {
+        return $this->issuesCompletionCertificate()
+            ? [CertificateType::Appearance, CertificateType::Completion]
+            : [CertificateType::Appearance];
+    }
+
     /**
      * TEA is a course a participant completes, so confirmed attendance earns a
      * Certificate of Completion on top of the Appearance certificate every

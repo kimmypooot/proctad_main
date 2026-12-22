@@ -125,6 +125,9 @@ const jumpTo = (key) => (currentStep.value = key);
                 </span>
             </template>
             <template v-if="can.assign" #actions>
+                <BaseButton external :href="`/examinations/${examination.id}/attendance-sheet`" target="_blank" variant="outline" size="sm">
+                    Attendance Sheet
+                </BaseButton>
                 <BaseButton :href="`/scanner?examination_id=${examination.id}`" variant="primary" size="sm" icon="qr-code">
                     Scan Attendance
                 </BaseButton>
